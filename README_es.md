@@ -184,6 +184,14 @@ py-svg2tikz`):
   `--no-styles`, `--style-threshold N`, `--no-hoist`, `--colors
   smart|inline`, `--gradients shade|flat|ignore`, `--markers
   arrows|ignore`, `--no-pics`.
+* **Colores**: `--color-model HTML|rgb|RGB|cmyk|gray`, `--color-filter
+  none|grayscale|sepia|invert|monochrome`, `--brightness`, `--contrast`,
+  `--saturation`, `--hue GRADOS`, `--replace-color DE=A` (todos los colores
+  del dibujo: rellenos, trazos, degradados, texto, puntas de flecha).
+* **Transformaciones** (del dibujo entero, antes de reconocer figuras):
+  `--mirror horizontal|vertical|both`, `--rotate GRADOS`, `--skew-x`,
+  `--skew-y`, `--stretch-x`, `--stretch-y`, `--transform LISTA` (cualquier
+  lista de transformaciones de SVG).
 * **Texto**: `--text node|path|ignore`, `--texmode math|escape|raw`,
   `--texmode-attribute NOMBRE` (un atributo, como `data-texmode`, que fija
   el modo de un elemento y de lo que contiene), `--subsup text|math`,
@@ -251,7 +259,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 216 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 226 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes y las herramientas
 de publicación; cada SVG de `tests/data/` se convierte con tres niveles de

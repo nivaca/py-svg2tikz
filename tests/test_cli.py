@@ -145,3 +145,13 @@ def test_keep_canvas(tmp_path, capsys):
     main([str(p), "--no-header", "--keep-canvas"])
     out = capsys.readouterr().out
     assert "\\useasboundingbox (0,0) rectangle (2.646,2.646);" in out and "(1.323,1.058)" in out
+
+
+def test_replace_color_in_config_and_command_line(tmp_path, capsys):
+    p = write(tmp_path)
+    conf = tmp_path / "c.toml"
+    conf.write_text('replace-color = ["red=navy"]\ncolor-model = "RGB"\n')
+    assert main([str(p), "--config", str(conf), "--no-header"]) == 0
+    assert "\\fill[navy]" in capsys.readouterr().out
+    assert main([str(p), "--no-config", "--no-header", "--replace-color", "red=#123456", "--color-model", "RGB"]) == 0
+    assert "\\definecolor{c123456}{RGB}{18,52,86}" in capsys.readouterr().out

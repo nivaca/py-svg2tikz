@@ -33,8 +33,11 @@ def test_converts(path, level, tmp_path):
 
 @pytest.mark.skipif(not shutil.which("lualatex"), reason="needs lualatex")
 @pytest.mark.parametrize("options", [{}, {"simplify": "high", "text": "ignore", "unit": "mm"},
-                                     {"styles": False, "colors": "inline", "pics": False}], ids=["default", "high",
-                                                                                                  "plain"])
+                                     {"styles": False, "colors": "inline", "pics": False},
+                                     {"color_model": "cmyk", "color_filter": "sepia", "mirror": "horizontal",
+                                      "rotate": 30, "colors": "smart"},
+                                     {"color_model": "gray", "colors": "inline", "skew_x": 15, "hue": 90}],
+                         ids=["default", "high", "plain", "cmyk-turned", "gray-skewed"])
 def test_compiles(options):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)

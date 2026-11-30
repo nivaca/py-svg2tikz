@@ -124,6 +124,50 @@ markers as arrows.meta tips (default) or left out
 .TP
 \fB\-\-no\-pics\fR
 repeat what <use> repeats instead of making pics
+.SH COLOURS
+.TP
+\fB\-\-color\-model\fR {HTML,rgb,RGB,cmyk,gray}
+the model of \edefinecolor, of inline colours and of shadings (default HTML; cmyk for print: by the usual naive conversion, without a colour profile)
+.TP
+\fB\-\-color\-filter\fR {none,grayscale,sepia,invert,monochrome}
+change every colour: to greys, to sepia, to its negative, or to black and white (default none)
+.TP
+\fB\-\-brightness\fR F
+multiply every colour by F (default 1; 0.8 darker, 1.2 lighter)
+.TP
+\fB\-\-contrast\fR F
+spread the colours away from mid grey by F (default 1)
+.TP
+\fB\-\-saturation\fR F
+multiply the saturation by F (default 1; 0 greys, 2 brighter colours)
+.TP
+\fB\-\-hue\fR DEGREES
+turn every colour's hue by DEGREES (default 0)
+.TP
+\fB\-\-replace\-color\fR FROM=TO
+replace a colour, before the other changes: red=navy, '#ff8800=black' (several times, or several separated by commas)
+.SH TRANSFORMATIONS (OF THE WHOLE DRAWING, AROUND THE CENTRE OF ITS CANVAS)
+.TP
+\fB\-\-mirror\fR {none,horizontal,vertical,both}
+flip the drawing left to right, upside down, or both (default none)
+.TP
+\fB\-\-rotate\fR DEGREES
+turn the drawing counter\-clockwise by DEGREES
+.TP
+\fB\-\-skew\-x\fR DEGREES
+slant it along x (as SVG's skewX)
+.TP
+\fB\-\-skew\-y\fR DEGREES
+slant it along y (as SVG's skewY)
+.TP
+\fB\-\-stretch\-x\fR F
+stretch it along x by F
+.TP
+\fB\-\-stretch\-y\fR F
+stretch it along y by F
+.TP
+\fB\-\-transform\fR LIST
+any SVG transform list, applied last: 'matrix(1 0 0.3 1 0 0)', 'rotate(30) scale(2 1)'
 .SH TEXT
 .TP
 \fB\-\-text\fR {node,path,ignore}

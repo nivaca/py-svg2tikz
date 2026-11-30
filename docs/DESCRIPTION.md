@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in eleven stages.
+Here I explain how it was made, in twelve stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -272,10 +272,40 @@ test reads the code with Python's parser, collects every text given to
 one too many. As this version brought a window, it became 0.2.0 rather
 than 0.1.1, which had not been released.
 
+12. Colours and transformations
+-------------------------------
+
+Then I wanted more control over the result: its colours and its shape.
+Every colour of the drawing (fills, strokes, gradient stops, text and
+arrow tips) now passes through one transformation on its way out: colours
+replaced first, then hue, saturation, brightness and contrast, then a
+filter (grayscale, sepia, invert, monochrome). It had to come before the
+writer decides anything from a colour: black is TikZ's default and is
+left out of a `\draw`, but after `invert` black is white and must be
+written. The colours can also be written in another model, `rgb`, `RGB`,
+`cmyk` or `gray` besides `HTML`, for `\definecolor`, for the colours
+written inline (with xcolor's colour expressions, which I compiled first
+to see that they give the colours they should) and for the shadings,
+which PGF makes in CMYK and in grey too.
+
+The transformations of the whole drawing (mirror, rotation, skews,
+stretches and any SVG transform list) are one more matrix at the root, in
+the SVG's pixels and around the centre of its canvas, so they reach every
+coordinate before shapes are recognised: a turned circle is still a
+`circle`, and a stretched one an `ellipse`. The first picture of a drawing
+mirrored and turned showed its text upside down: its angle was taken from
+the mirrored baseline, which runs backwards. TikZ can't mirror letters, so
+mirrored text is now set to read forward, along the turned baseline, with
+the ends of its anchor swapped. The same picture showed a needless
+warning: a round radial gradient was said to be turned, although a turned
+circle is the same circle. Distortions that are not affine (perspective,
+waves) were left out on purpose: they would turn every shape into Bézier
+curves, against what the program is for.
+
 Testing
 -------
 
-The program has 216 tests. They run with `uv run python tools/test.py`,
+The program has 226 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about half a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and

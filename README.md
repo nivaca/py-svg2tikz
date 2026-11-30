@@ -203,6 +203,14 @@ them all):
   `--tolerance`, `--no-styles`, `--style-threshold N`, `--no-hoist`,
   `--colors smart|inline`, `--gradients shade|flat|ignore`, `--markers
   arrows|ignore`, `--no-pics`.
+* **Colours**: `--color-model HTML|rgb|RGB|cmyk|gray`, `--color-filter
+  none|grayscale|sepia|invert|monochrome`, `--brightness`, `--contrast`,
+  `--saturation`, `--hue DEGREES`, `--replace-color FROM=TO` (every colour
+  of the drawing: fills, strokes, gradients, text, arrow tips).
+* **Transformations** (of the whole drawing, before shapes are
+  recognised): `--mirror horizontal|vertical|both`, `--rotate DEGREES`,
+  `--skew-x`, `--skew-y`, `--stretch-x`, `--stretch-y`, `--transform LIST`
+  (any SVG transform list).
 * **Text**: `--text node|path|ignore`, `--texmode math|escape|raw`,
   `--texmode-attribute NAME` (an attribute, such as `data-texmode`, that
   sets the mode of an element and what it holds), `--subsup text|math`,
@@ -270,7 +278,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 216 tests, each test file in a process of its own, all at once.
+runs the 226 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, and the release
 tools; every SVG of `tests/data/` is converted with three levels of

@@ -1,0 +1,16 @@
+\definecolor{c13598B}{cmyk}{0.8633,0.3597,0,0.4549}
+\definecolor{cE6EEFD}{cmyk}{0.0909,0.0593,0,0.0078}
+\definecolor{c555555}{cmyk}{0,0,0,0.6667}
+\begin{tikzpicture}[
+    line width=0.75pt,
+    miter limit=4,
+    box/.style={draw=c13598B, fill=cE6EEFD},
+  ]
+  \useasboundingbox (0,0) rectangle (7.938,1.852);
+  \filldraw[box, line width=1.13pt] (0.265,0.529) rectangle (1.587,1.323);
+  \filldraw[box, line width=1.13pt] (3.307,0.529) rectangle (4.63,1.323);
+  \filldraw[box, line width=2.26pt] (6.35,0.529) rectangle (7.673,1.323);
+  \draw[c555555] (1.587,0.926) -- (3.307,0.926);
+  \draw[c555555] (4.63,0.926) -- (6.35,0.926);
+  \draw[c555555] (0.926,1.323) -- (0.926,1.64) -- (7.011,1.64) -- (7.011,1.323);
+\end{tikzpicture}

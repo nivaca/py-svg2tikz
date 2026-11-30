@@ -122,19 +122,138 @@ def parse_color(text: str | None) -> tuple[Color, float] | None:
     return Color(*(max(0.0, min(1.0, v)) for v in (color.r, color.g, color.b))), max(0.0, min(1.0, alpha))
 
 
+MODELS = ("HTML", "rgb", "RGB", "cmyk", "gray")
+FILTERS = ("none", "grayscale", "sepia", "invert", "monochrome")
+
+
+def luma(c: Color) -> float:
+    """The brightness of C as the eye sees it (Rec. 709 weights)."""
+    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+
+
+def cmyk(c: Color) -> tuple[float, float, float, float]:
+    """C in CMYK, by the usual naive conversion (as xcolor does it): no colour profile."""
+    k = 1 - max(c.r, c.g, c.b)
+    if k >= 1 - 1e-12:
+        return 0.0, 0.0, 0.0, 1.0
+    return ((1 - c.r - k) / (1 - k), (1 - c.g - k) / (1 - k), (1 - c.b - k) / (1 - k), k)
+
+
+def _f(v: float) -> str:
+    """A component between 0 and 1, with up to four decimals."""
+    text = f"{max(0.0, min(1.0, v)):.4f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def spec(c: Color, model: str) -> str:
+    """C as the values of \\definecolor in MODEL (HTML: 4682B4; rgb: 0.2745,0.5098,0.7059; cmyk...)."""
+    if model == "HTML":
+        return c.hex.upper()
+    if model == "RGB":
+        return ",".join(str(int(c.hex[i:i + 2], 16)) for i in (0, 2, 4))
+    if model == "cmyk":
+        return ",".join(_f(v) for v in cmyk(c))
+    if model == "gray":
+        return _f(luma(c))
+    return ",".join(_f(v) for v in (c.r, c.g, c.b))
+
+
+def inline(c: Color, model: str) -> str:
+    """C written in an option, without \\definecolor (an expression of xcolor)."""
+    if model == "cmyk":
+        cy, m, y, k = cmyk(c)
+        return f"{{cmyk,1:cyan,{_f(cy)};magenta,{_f(m)};yellow,{_f(y)};black,{_f(k)}}}"
+    if model == "gray":
+        return f"{{gray,1:white,{_f(luma(c))}}}"
+    r, g, b = (int(c.hex[i:i + 2], 16) for i in (0, 2, 4))
+    return f"{{rgb,255:red,{r};green,{g};blue,{b}}}"
+
+
+class ColorTransform:
+    """Changes every colour of the drawing: replaced colours first, then hue, saturation, brightness and
+    contrast, then a filter (grayscale, sepia, invert, monochrome)."""
+
+    def __init__(self, filter: str = "none", brightness: float = 1.0, contrast: float = 1.0,
+                 saturation: float = 1.0, hue: float = 0.0, replace: dict[str, Color] | None = None):
+        self.filter = filter
+        self.brightness = brightness
+        self.contrast = contrast
+        self.saturation = saturation
+        self.hue = hue
+        self.replace = replace or {}
+
+    @property
+    def active(self) -> bool:
+        return bool(self.filter != "none" or self.brightness != 1 or self.contrast != 1 or self.saturation != 1
+                    or self.hue % 360 or self.replace)
+
+    def __call__(self, c: Color) -> Color:
+        if c.hex in self.replace:
+            c = self.replace[c.hex]
+        if self.hue % 360 or self.saturation != 1:
+            h, light, sat = colorsys.rgb_to_hls(c.r, c.g, c.b)
+            h = (h + self.hue / 360) % 1
+            sat = max(0.0, min(1.0, sat * self.saturation))
+            c = Color(*colorsys.hls_to_rgb(h, light, sat))
+        if self.brightness != 1:
+            c = Color(*(v * self.brightness for v in (c.r, c.g, c.b)))
+        if self.contrast != 1:
+            c = Color(*((v - 0.5) * self.contrast + 0.5 for v in (c.r, c.g, c.b)))
+        f = self.filter
+        if f == "grayscale":
+            y = luma(_clamp(c))
+            c = Color(y, y, y)
+        elif f == "sepia":
+            r, g, b = _clamp(c).r, _clamp(c).g, _clamp(c).b
+            # La matriz de sepia de los filtros de CSS
+            c = Color(0.393 * r + 0.769 * g + 0.189 * b, 0.349 * r + 0.686 * g + 0.168 * b,
+                      0.272 * r + 0.534 * g + 0.131 * b)
+        elif f == "invert":
+            c = _clamp(c)
+            c = Color(1 - c.r, 1 - c.g, 1 - c.b)
+        elif f == "monochrome":
+            # Blanco lo claro, negro lo demás
+            c = Color(1, 1, 1) if luma(_clamp(c)) >= 0.5 else Color(0, 0, 0)
+        return _clamp(c)
+
+
+def _clamp(c: Color) -> Color:
+    return Color(*(max(0.0, min(1.0, v)) for v in (c.r, c.g, c.b)))
+
+
+def parse_replacements(texts) -> dict[str, Color]:
+    """{hex: colour} from items like "red=navy" or "#ff0000=#000080", several per text, separated by commas or
+    spaces (raises ValueError)."""
+    import re
+
+    out: dict[str, Color] = {}
+    for text in texts or ():
+        for item in re.split(r"[,\s]+", str(text).strip()):
+            if not item:
+                continue
+            if "=" not in item:
+                raise ValueError(f"not a replacement: {item!r} (use FROM=TO, as red=navy)")
+            a, b = item.split("=", 1)
+            ca, cb = parse_color(a), parse_color(b)
+            if ca is None or cb is None:
+                raise ValueError(f"not a colour: {a if ca is None else b!r}")
+            out[ca[0].hex] = cb[0]
+    return out
+
+
 class ColorNames:
     """Gives each colour a name for xcolor, and remembers which ones need \\definecolor."""
 
-    def __init__(self, mode: str = "smart"):
+    def __init__(self, mode: str = "smart", model: str = "HTML"):
         self.mode = mode
-        self.defined: dict[str, str] = {}  # nombre -> hex, en orden de aparición
+        self.model = model
+        self.defined: dict[str, Color] = {}  # nombre -> color, en orden de aparición
 
     def name(self, color: Color) -> str:
         h = color.hex
         if self.mode == "inline":
-            # Sin \definecolor: el color escrito en la opción misma
-            r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
-            return f"{{rgb,255:red,{r};green,{g};blue,{b}}}"
+            # Sin \\definecolor: el color escrito en la opción misma
+            return inline(color, self.model)
         if self.mode == "smart" and h in XCOLOR_BASE:
             return XCOLOR_BASE[h]
         name = None
@@ -144,8 +263,8 @@ class ColorNames:
             name = f"svg{css}" if css in _XCOLOR_NAMES else css
         if name is None:
             name = f"c{h.upper()}"
-        self.defined.setdefault(name, h)
+        self.defined.setdefault(name, Color.from_hex(h))
         return name
 
     def definitions(self) -> list[str]:
-        return [f"\\definecolor{{{n}}}{{HTML}}{{{h.upper()}}}" for n, h in self.defined.items()]
+        return [f"\\definecolor{{{n}}}{{{self.model}}}{{{spec(c, self.model)}}}" for n, c in self.defined.items()]

@@ -81,7 +81,13 @@ def load_config(p: argparse.ArgumentParser, path: Path) -> dict:
         action = actions.get(dest)
         if action is None or dest in NOT_IN_CONFIG:
             raise ValueError(f"{path}: unknown option {key!r}")
-        if action.nargs == 0:
+        if isinstance(action, argparse._AppendAction):
+            # (una opción que se repite: un texto o una lista de textos)
+            items = [value] if isinstance(value, str) else value
+            if not isinstance(items, list) or not all(isinstance(x, str) for x in items):
+                raise ValueError(f"{path}: {key} takes a text or a list of texts")
+            value = items
+        elif action.nargs == 0:
             # Las opciones sin valor (--no-styles...) piden true o false
             if not isinstance(value, bool):
                 raise ValueError(f"{path}: {key} takes true or false")
@@ -169,6 +175,37 @@ def parser() -> argparse.ArgumentParser:
                     help="markers as arrows.meta tips (default) or left out")
     sh.add_argument("--no-pics", action="store_true", help="repeat what <use> repeats instead of making pics")
 
+    co = p.add_argument_group("colours")
+    co.add_argument("--color-model", choices=("HTML", "rgb", "RGB", "cmyk", "gray"), default="HTML",
+                    help="the model of \\definecolor, of inline colours and of shadings (default HTML; cmyk for "
+                         "print: by the usual naive conversion, without a colour profile)")
+    co.add_argument("--color-filter", choices=("none", "grayscale", "sepia", "invert", "monochrome"),
+                    default="none", help="change every colour: to greys, to sepia, to its negative, or to black "
+                                         "and white (default none)")
+    co.add_argument("--brightness", type=float, default=1.0, metavar="F",
+                    help="multiply every colour by F (default 1; 0.8 darker, 1.2 lighter)")
+    co.add_argument("--contrast", type=float, default=1.0, metavar="F",
+                    help="spread the colours away from mid grey by F (default 1)")
+    co.add_argument("--saturation", type=float, default=1.0, metavar="F",
+                    help="multiply the saturation by F (default 1; 0 greys, 2 brighter colours)")
+    co.add_argument("--hue", type=float, default=0.0, metavar="DEGREES",
+                    help="turn every colour's hue by DEGREES (default 0)")
+    co.add_argument("--replace-color", action="append", default=[], metavar="FROM=TO", dest="replace_color",
+                    help="replace a colour, before the other changes: red=navy, '#ff8800=black' (several "
+                         "times, or several separated by commas)")
+
+    gt = p.add_argument_group("transformations (of the whole drawing, around the centre of its canvas)")
+    gt.add_argument("--mirror", choices=("none", "horizontal", "vertical", "both"), default="none",
+                    help="flip the drawing left to right, upside down, or both (default none)")
+    gt.add_argument("--rotate", type=float, default=0.0, metavar="DEGREES",
+                    help="turn the drawing counter-clockwise by DEGREES")
+    gt.add_argument("--skew-x", type=float, default=0.0, metavar="DEGREES", help="slant it along x (as SVG's skewX)")
+    gt.add_argument("--skew-y", type=float, default=0.0, metavar="DEGREES", help="slant it along y (as SVG's skewY)")
+    gt.add_argument("--stretch-x", type=float, default=1.0, metavar="F", help="stretch it along x by F")
+    gt.add_argument("--stretch-y", type=float, default=1.0, metavar="F", help="stretch it along y by F")
+    gt.add_argument("--transform", default="", metavar="LIST",
+                    help="any SVG transform list, applied last: 'matrix(1 0 0.3 1 0 0)', 'rotate(30) scale(2 1)'")
+
     tx = p.add_argument_group("text")
     tx.add_argument("--text", choices=("node", "path", "ignore"), default="node",
                     help="text as TikZ nodes (default), as outlines (needs fontTools), or left out")
@@ -207,6 +244,10 @@ def options_from(args) -> Options:
         scale_text=not args.no_scale_text, only_id=args.id, tolerance=args.tolerance,
         standalone=args.standalone, header=not args.no_header, wrap=max(0, args.wrap),
         picture_options=args.picture_options.strip().strip(","),
+        color_model=args.color_model, color_filter=args.color_filter, brightness=args.brightness,
+        contrast=args.contrast, saturation=args.saturation, hue=args.hue, replace_colors=tuple(args.replace_color),
+        mirror=args.mirror, rotate=args.rotate, skew_x=args.skew_x, skew_y=args.skew_y, stretch_x=args.stretch_x,
+        stretch_y=args.stretch_y, transform=args.transform.strip(),
     )
     for name in ("width", "height"):
         value = getattr(args, name)

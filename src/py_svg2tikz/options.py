@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+
+# Una lista de transformaciones de SVG: matrix(...), translate(...), etc., separadas por espacios o comas
+_TRANSFORM_OK = re.compile(r"((matrix|translate|scale|rotate|skewX|skewY)\s*\([^()]*\)[\s,]*)+")
 
 UNITS = ("cm", "mm", "pt", "bp", "in")
 # Unidades de salida por píxel de SVG (96 por pulgada)
@@ -46,6 +50,22 @@ class Options:
     header: bool = True
     wrap: int = 100
     picture_options: str = ""  # opciones más para el tikzpicture
+    # Colores: modelo de salida y cambios (filtro, ajustes, reemplazos)
+    color_model: str = "HTML"  # HTML, rgb, RGB, cmyk, gray
+    color_filter: str = "none"  # none, grayscale, sepia, invert, monochrome
+    brightness: float = 1.0
+    contrast: float = 1.0
+    saturation: float = 1.0
+    hue: float = 0.0  # grados
+    replace_colors: tuple = ()  # textos "red=navy" (varios por texto, con comas)
+    # Geometría: se aplica a todo el dibujo, alrededor del centro del lienzo, antes de reconocer figuras
+    mirror: str = "none"  # none, horizontal, vertical, both
+    rotate: float = 0.0  # grados, en sentido antihorario
+    skew_x: float = 0.0  # grados
+    skew_y: float = 0.0
+    stretch_x: float = 1.0
+    stretch_y: float = 1.0
+    transform: str = ""  # una lista de transformaciones de SVG
 
     def __post_init__(self):
         # Por omisión el dibujo se recorta a lo que tiene; keep_canvas conserva el lienzo del SVG
@@ -63,6 +83,9 @@ class Options:
             "font_size": ("exact", "latex", "none"), "fonts": ("map", "none"),
             "gradients": ("shade", "flat", "ignore"), "markers": ("arrows", "ignore"),
             "images": ("include", "ignore"), "colors": ("smart", "inline"),
+            "color_model": ("HTML", "rgb", "RGB", "cmyk", "gray"),
+            "color_filter": ("none", "grayscale", "sepia", "invert", "monochrome"),
+            "mirror": ("none", "horizontal", "vertical", "both"),
         }
         for name, allowed in choices.items():
             if getattr(self, name) not in allowed:
@@ -76,6 +99,24 @@ class Options:
             value = getattr(self, name)
             if value is not None and not value > 0:
                 raise ValueError(f"{name} must be greater than 0")
+        for name in ("brightness", "contrast", "stretch_x", "stretch_y"):
+            if not getattr(self, name) > 0:
+                raise ValueError(f"{name} must be greater than 0")
+        if not 0 <= self.saturation <= 10:
+            raise ValueError("saturation must be between 0 and 10")
+        for name in ("skew_x", "skew_y"):
+            if not -89 <= getattr(self, name) <= 89:
+                raise ValueError(f"{name} must be between -89 and 89 degrees")
+        from .colors import parse_replacements
+
+        parse_replacements(self.replace_colors)
+        if self.transform:
+            from .pathdata import parse_transform
+
+            if not _TRANSFORM_OK.fullmatch(self.transform.strip()):
+                raise ValueError(f"not an SVG transform list: {self.transform!r}")
+            if abs(parse_transform(self.transform).det) < 1e-12:
+                raise ValueError("the transform flattens the drawing (its determinant is 0)")
         if self.style_threshold < 2:
             raise ValueError("style_threshold must be 2 or more")
         return self

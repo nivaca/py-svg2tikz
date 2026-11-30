@@ -14,7 +14,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from . import __version__
-from .colors import BLACK, Color, ColorNames
+from .colors import BLACK, Color, ColorNames, ColorTransform, parse_replacements, spec
 from .geometry import Arc, Cubic, Line, SubPath, dist, subpaths_bbox
 from .model import Drawing, Gradient, ImageItem, Item, Marker, PathItem, PicUse, Scope, TextItem, TextRun
 from .options import Options
@@ -59,7 +59,10 @@ class Writer:
         self.o = options  # (write() fija los decimales, si son automáticos)
         self.tol = 0.0
         self.source = source
-        self.colors = ColorNames(options.colors)
+        self.colors = ColorNames(options.colors, options.color_model)
+        # Los cambios de color, para todos los colores del dibujo
+        self.fx = ColorTransform(options.color_filter, options.brightness, options.contrast, options.saturation,
+                                 options.hue, parse_replacements(options.replace_colors))
         self.libraries: set[str] = set()
         self.shadings: dict[str, str] = {}  # especificación -> nombre
         self.declarations: list[str] = []
@@ -135,12 +138,13 @@ class Writer:
     def path_cmd(self, it: PathItem) -> Cmd | None:
         st = it.style
         stroke = st.stroke.average() if isinstance(st.stroke, Gradient) else st.stroke
-        fill = st.fill
+        stroke = self.fx(stroke) if stroke is not None else None
+        fill = st.fill if isinstance(st.fill, Gradient) or st.fill is None else self.fx(st.fill)
         shading = None
         if isinstance(fill, Gradient):
             shading = self.shading(fill, it.subpaths)
             if shading is None:
-                fill = fill.average()
+                fill = self.fx(fill.average())
         if stroke is None and fill is None:
             return None
         extra: list[str] = []
@@ -244,8 +248,8 @@ class Writer:
                 args.append("open")
             if m.reversed:
                 args.append("reversed")
-            if m.color is not None and m.color != stroke:
-                name = self.color(m.color)
+            if m.color is not None and self.fx(m.color) != stroke:
+                name = self.color(self.fx(m.color))
                 args.append(f"color={name}, fill={name}")
             if m.tip in ("Circle", "Square") or m.tip == "Bar":
                 args = args[1:] if m.tip == "Bar" else args
@@ -400,9 +404,9 @@ class Writer:
         u = (v[0] / length, v[1] / length)
         base = n1[0] * u[0] + n1[1] * u[1]
         positions = [50 + base + s.offset * length for s in g.stops]
-        spec = "; ".join(self.spread(positions, g.stops, 0, 100, self.stop_rgb))
+        colours = "; ".join(self.spread(positions, g.stops, 0, 100, self.stop_rgb, self.space))
         angle = math.degrees(math.atan2(v[1], v[0])) - 90
-        name = self.declare("vertical", spec, "{100bp}")
+        name = self.declare("vertical", colours, "{100bp}")
         out = {"opts": [f"shading={name}", f"shading angle={fmt(angle, 2)}"]}
         out["opts"] += self.fading(g, positions, 0, 100, "vertical", "{100bp}", angle)
         if rect:
@@ -421,6 +425,9 @@ class Writer:
             return None
         centred = math.hypot((g.p1[0] - cx) / w, (g.p1[1] - cy) / h) * 50 <= 0.25
         aligned = abs(ax[1]) <= 1e-6 * a and abs(ay[0]) <= 1e-6 * b
+        if not aligned and abs(a - b) <= 1e-6 * a and abs(ax[0] * ay[0] + ax[1] * ay[1]) <= 1e-6 * a * b:
+            # Un círculo girado sigue siendo el mismo círculo
+            aligned = True
         if not aligned and abs(ax[0]) <= 1e-6 * a and abs(ay[1]) <= 1e-6 * b:
             # Ejes cambiados (un giro de 90 grados): lo mismo, con los radios trocados
             aligned = True
@@ -440,7 +447,7 @@ class Writer:
             self.warn("a radial gradient turned on its shape is drawn as if it were not turned")
             rect, scale_bp = None, 25 * 2 * a / w
         positions = [s.offset * scale_bp for s in g.stops]
-        specs = self.spread(positions, g.stops, 0, 50, self.stop_rgb)
+        specs = self.spread(positions, g.stops, 0, 50, self.stop_rgb, self.space)
         f = g.focus or g.p1
         # El foco, en bp desde el centro, en el espacio normalizado
         fx, fy = (f[0] - g.p1[0]) / w * 50, (f[1] - g.p1[1]) / h * 50
@@ -453,10 +460,11 @@ class Writer:
         return out
 
     @staticmethod
-    def spread(positions, stops, lo, hi, value) -> list[str]:
+    def spread(positions, stops, lo, hi, value, space: str = "rgb") -> list[str]:
         """Colour specs from LO to HI bp: the first and last stops carried to the ends. VALUE gives the
-        (r,g,b) of a stop: its colour for a shading, its opacity as a grey for a fading."""
-        specs = [f"rgb({lo}bp)={value(stops[0])}"]
+        values of a stop in SPACE (rgb, cmyk, gray): its colour for a shading, its opacity as a grey for a
+        fading."""
+        specs = [f"{space}({lo}bp)={value(stops[0])}"]
         last = lo
         for p, s in zip(positions, stops):
             p = min(hi, max(lo, p))
@@ -464,14 +472,25 @@ class Writer:
                 p = last + 0.01 if last + 0.01 <= hi else last
             if p > hi:
                 continue
-            specs.append(f"rgb({fmt(p, 2)}bp)={value(s)}")
+            specs.append(f"{space}({fmt(p, 2)}bp)={value(s)}")
             last = p
         if last < hi:
-            specs.append(f"rgb({hi}bp)={value(stops[-1])}")
+            specs.append(f"{space}({hi}bp)={value(stops[-1])}")
         return specs
 
     def stop_rgb(self, s) -> str:
-        return self.rgb(s.color)
+        """The colour of a stop, changed by the colour settings, in the space of the shading."""
+        c = self.fx(s.color)
+        if self.space == "cmyk":
+            return f"({spec(c, 'cmyk')})"
+        if self.space == "gray":
+            return f"({spec(c, 'gray')})"
+        return self.rgb(c)
+
+    @property
+    def space(self) -> str:
+        """The colour space of the shadings: that of the colours, where PGF has it."""
+        return {"cmyk": "cmyk", "gray": "gray"}.get(self.o.color_model, "rgb")
 
     def fading(self, g: Gradient, positions, lo, hi, kind: str, arg: str, angle) -> list[str]:
         """Options of a PGF fading for the stops' opacities, when they differ (none otherwise).
@@ -537,8 +556,9 @@ class Writer:
         opts = []
         anchor = anchors.get(t.anchor, "base west")
         opts.append(f"anchor={anchor}")
-        if t.color is not None and t.color != BLACK:
-            opts.append(self.color_opt("text", t.color, False))
+        color = self.fx(t.color) if t.color is not None else None
+        if color is not None and color != BLACK:
+            opts.append(self.color_opt("text", color, False))
         if t.opacity < 1:
             opts.append(f"text opacity={fmt(t.opacity, 3)}")
         extra = []
@@ -561,17 +581,20 @@ class Writer:
         if r.italic is not None:
             text = f"{{\\{'itshape' if r.italic else 'upshape'} {text}}}"
         if r.color is not None:
-            name = self.color(r.color)
+            color = self.fx(r.color)
+            name = self.color(color)
             if name.startswith("{"):
-                # Sin nombre: \textcolor con el modelo RGB
-                rgb = ",".join(str(round(v * 255)) for v in (r.color.r, r.color.g, r.color.b))
-                text = f"\\textcolor[RGB]{{{rgb}}}{{{text}}}"
+                # Sin nombre: \textcolor con el modelo de los colores
+                model = self.o.color_model
+                text = f"\\textcolor[{model}]{{{spec(color, model)}}}{{{text}}}"
             else:
                 text = f"\\textcolor{{{name}}}{{{text}}}"
         return text
 
     def image_cmd(self, im: ImageItem) -> Cmd | None:
         self.has_nodes = True
+        if self.fx.active:
+            self.warn("the colour settings don't change raster images")
         opts = ["anchor=south west"]
         extra = []
         if abs(im.rotation) > 0.005:

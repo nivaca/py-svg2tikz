@@ -51,3 +51,39 @@ def test_selectors_and_specificity():
     assert fills == ["red", "green", "blue"]
     assert any("stroke" in r.declarations for r in rules)
     assert "a:hover" in sheet.ignored
+
+
+def test_color_transforms():
+    from py_svg2tikz.colors import ColorTransform, luma
+
+    steel = parse_color("steelblue")[0]
+    assert ColorTransform("invert")(steel).hex == "b97d4b"
+    grey = ColorTransform("grayscale")(steel)
+    assert grey.r == grey.g == grey.b and abs(grey.r - luma(steel)) < 1e-9
+    assert ColorTransform("monochrome")(parse_color("yellow")[0]).hex == "ffffff"
+    assert ColorTransform("monochrome")(parse_color("navy")[0]).hex == "000000"
+    assert ColorTransform(hue=120)(Color(1, 0, 0)).hex == "00ff00"
+    assert ColorTransform(saturation=0)(Color(1, 0, 0)).hex == "808080"
+    assert ColorTransform(brightness=0.5)(Color(1, 1, 1)).hex == "808080"
+    assert not ColorTransform().active and ColorTransform(contrast=2).active
+
+
+def test_models_and_replacements():
+    import pytest
+
+    from py_svg2tikz.colors import inline, parse_replacements, spec
+
+    steel = parse_color("steelblue")[0]
+    assert spec(steel, "cmyk") == "0.6111,0.2778,0,0.2941"
+    assert spec(steel, "RGB") == "70,130,180" and spec(steel, "gray") == "0.4739"
+    assert inline(steel, "cmyk").startswith("{cmyk,1:cyan,0.6111;")
+    assert ColorNames(model="rgb").definitions() == []
+    names = ColorNames(model="cmyk")
+    names.name(steel)
+    assert names.definitions() == ["\\definecolor{steelblue}{cmyk}{0.6111,0.2778,0,0.2941}"]
+    assert parse_replacements(["red=navy, #00ff00=black"]) == {"ff0000": parse_color("navy")[0],
+                                                               "00ff00": parse_color("black")[0]}
+    with pytest.raises(ValueError):
+        parse_replacements(["red"])
+    with pytest.raises(ValueError):
+        parse_replacements(["red=notacolour"])

@@ -1,0 +1,22 @@
+\definecolor{cA29070}{HTML}{A29070}
+\definecolor{cFFE9B6}{HTML}{FFE9B6}
+\definecolor{cFFECB8}{HTML}{FFECB8}
+\definecolor{c4A4234}{HTML}{4A4234}
+\definecolor{c4D4535}{HTML}{4D4535}
+\definecolor{cBEA984}{HTML}{BEA984}
+\begin{tikzpicture}[line width=0.75pt, miter limit=4]
+  \useasboundingbox (0,0) rectangle (8.42,4.866);
+  \filldraw[draw=cA29070, fill=cFFE9B6, line width=1.51pt] (7.48,4.542) -- (5.691,4.062) -- (5.965,3.04) -- (7.754,3.519)
+      -- cycle;
+  \draw (4.975,3.87) -- (3.595,3.501)
+      arc[start angle=105, end angle=195, radius=0.212] -- (3.61,2.628)
+      arc[start angle=-165, end angle=-75, radius=0.212]
+      -- (5.249,2.848) arc[start angle=-75, end angle=15, radius=0.212]
+      -- (5.235,3.721) arc[start angle=15, end angle=105, radius=0.212]
+      -- cycle;
+  \filldraw[fill=cFFECB8] (2.25,2.592) circle[radius=0.529];
+  \draw[c4A4234, dash pattern=on 3.01pt off 1.51pt] (7.065,2.513) ellipse[x radius=0.926, y radius=0.397];
+  \draw[c4D4535, line width=2.26pt] (5.506,1.684) arc[start angle=15, end angle=195, radius=0.794];
+  \fill[cBEA984] (2.72,1.349) circle[radius=0.397];
+  \draw[line join=round] (1.928,0.726) -- (1.212,1.355) -- (0.906,0.452) -- cycle;
+\end{tikzpicture}

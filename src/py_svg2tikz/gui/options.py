@@ -58,6 +58,29 @@ GROUPS: list[tuple[str, list[Setting]]] = [
         Setting("markers", "choice", N_("Markers"), ("arrows", "ignore"), default="arrows"),
         Setting("no-pics", "bool", N_("Pics for repeated elements"), invert=True, default=False),
     ]),
+    (N_("Colours"), [
+        Setting("color-model", "choice", N_("Colour model"), ("HTML", "rgb", "RGB", "cmyk", "gray"), default="HTML",
+                tip=N_("cmyk for print (a plain conversion, without a colour profile)")),
+        Setting("color-filter", "choice", N_("Filter"), ("none", "grayscale", "sepia", "invert", "monochrome"),
+                default="none"),
+        Setting("brightness", "float", N_("Brightness"), default=1.0, minimum=0.01, maximum=10),
+        Setting("contrast", "float", N_("Contrast"), default=1.0, minimum=0.01, maximum=10),
+        Setting("saturation", "float", N_("Saturation"), default=1.0, minimum=0, maximum=10),
+        Setting("hue", "float", N_("Hue rotation (degrees)"), default=0.0, minimum=-360, maximum=360),
+        Setting("replace-color", "text", N_("Replace colours"), default="",
+                tip=N_("For example: red=navy, #ff8800=black")),
+    ]),
+    (N_("Transformations"), [
+        Setting("mirror", "choice", N_("Mirror"), ("none", "horizontal", "vertical", "both"), default="none"),
+        Setting("rotate", "float", N_("Rotation (degrees)"), default=0.0, minimum=-360, maximum=360,
+                tip=N_("Counter-clockwise, around the centre of the canvas")),
+        Setting("skew-x", "float", N_("Skew along x (degrees)"), default=0.0, minimum=-89, maximum=89),
+        Setting("skew-y", "float", N_("Skew along y (degrees)"), default=0.0, minimum=-89, maximum=89),
+        Setting("stretch-x", "float", N_("Stretch along x"), default=1.0, minimum=0.01, maximum=100),
+        Setting("stretch-y", "float", N_("Stretch along y"), default=1.0, minimum=0.01, maximum=100),
+        Setting("transform", "text", N_("SVG transform"), default="",
+                tip=N_("Any SVG transform list, applied last, e.g. matrix(1 0 0.3 1 0 0)")),
+    ]),
     (N_("Text"), [
         Setting("text", "choice", N_("Text as"), ("node", "path", "ignore"), default="node",
                 tip=N_("path needs fontTools")),
@@ -104,6 +127,9 @@ def from_config(data: dict) -> dict:
             values[key] = float(value)
         elif s.kind == "text" and isinstance(value, str):
             values[key] = value
+        elif s.kind == "text" and isinstance(value, list) and all(isinstance(x, str) for x in value):
+            # (--replace-color puede venir como lista)
+            values[key] = ", ".join(value)
     return values
 
 

@@ -7,6 +7,17 @@ source packages, ZIPs and RPMs, are on
 
 ## 0.2.0 (unreleased)
 
+- Colours: an output model (`--color-model HTML|rgb|RGB|cmyk|gray`, for
+  `\definecolor`, inline colours and shadings), a filter
+  (`--color-filter grayscale|sepia|invert|monochrome`), adjustments
+  (`--brightness`, `--contrast`, `--saturation`, `--hue`) and
+  replacements (`--replace-color red=navy`), for every colour of the
+  drawing.
+- Transformations of the whole drawing: `--mirror`, `--rotate`,
+  `--skew-x`, `--skew-y`, `--stretch-x`, `--stretch-y` and `--transform`
+  (an SVG transform list), applied before shapes are recognised; mirrored
+  text is set to read forward. Both in the window too.
+
 - A window, `py-svg2tikz-gui` (PySide6, optional: the `gui` extra): the
   settings on the left; the SVG (drawn by rsvg-convert or Inkscape) and its
   TikZ (drawn by LaTeX) side by side; the code and the warnings below. It

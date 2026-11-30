@@ -151,28 +151,32 @@ class Reader:
     def read(self) -> Drawing:
         o = self.o
         vm, w_px, h_px = self.viewport()
+        # Las transformaciones pedidas (espejo, giro...), en píxeles, alrededor del centro del lienzo
+        geo = user_geometry(o, w_px, h_px)
+        corners_px = [geo.apply(p) for p in ((0, 0), (w_px, 0), (0, h_px), (w_px, h_px))]
+        x0, y0, x1, y1 = bbox(corners_px)
         k = UNIT_PER_PX[o.unit]
         user_scale = o.scale
-        # Con --width o --height, la escala que da ese tamaño
+        # Con --width o --height, la escala que da ese tamaño (el del lienzo ya transformado)
         fits = []
         if o.width:
-            fits.append(o.width / (w_px * k))
+            fits.append(o.width / ((x1 - x0) * k))
         if o.height:
-            fits.append(o.height / (h_px * k))
+            fits.append(o.height / ((y1 - y0) * k))
         if fits:
             user_scale = min(fits)
         self.user_scale = user_scale
         k *= user_scale
-        W, H = w_px * k, h_px * k
+        W, H = (x1 - x0) * k, (y1 - y0) * k
         if o.origin == "svg":
             out = Matrix(k, 0, 0, -k, 0, 0)
         elif o.origin == "center":
-            out = Matrix(k, 0, 0, -k, -W / 2, H / 2)
+            out = Matrix(k, 0, 0, -k, -(x0 + x1) / 2 * k, (y0 + y1) / 2 * k)
         else:
-            out = Matrix(k, 0, 0, -k, 0, H)
-        root_ctm = out @ vm
+            out = Matrix(k, 0, 0, -k, -x0 * k, y1 * k)
+        root_ctm = out @ geo @ vm
         self.pt_per_unit = PT_PER[o.unit]
-        canvas_corners = [out.apply(p) for p in ((0, 0), (w_px, 0), (0, h_px), (w_px, h_px))]
+        canvas_corners = [out.apply(p) for p in corners_px]
         self.drawing.canvas = bbox(canvas_corners)
         self.drawing.width, self.drawing.height = W, H
         title = self.root.find(f"{{{SVG_NS}}}title")
@@ -891,6 +895,30 @@ class Reader:
 
 
 # --------------------------------------------------------------------- ayudas
+
+
+def user_geometry(o: Options, w: float, h: float) -> Matrix:
+    """The transformation asked for (--stretch-x/y, --skew-x/y, --mirror, --rotate, --transform, applied in
+    that order) in the SVG's pixels, around the centre of its W x H canvas. Rotation is counter-clockwise, as
+    seen; skews and --transform are as in SVG (y going down)."""
+    from .geometry import rotate, scale, skew_x, skew_y
+
+    m = scale(o.stretch_x, o.stretch_y)
+    if o.skew_x:
+        m = skew_x(o.skew_x) @ m
+    if o.skew_y:
+        m = skew_y(o.skew_y) @ m
+    flip = {"horizontal": (-1, 1), "vertical": (1, -1), "both": (-1, -1)}.get(o.mirror)
+    if flip:
+        m = scale(*flip) @ m
+    if o.rotate:
+        # (en SVG el eje y va hacia abajo: un giro visto en sentido antihorario es negativo)
+        m = rotate(-o.rotate) @ m
+    if o.transform:
+        m = pathdata.parse_transform(o.transform) @ m
+    if m.is_translation(1e-15) and not (m.e or m.f):
+        return IDENTITY
+    return translate(w / 2, h / 2) @ m @ translate(-w / 2, -h / 2)
 
 
 def number(text, default: float) -> float:

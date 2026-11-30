@@ -152,3 +152,16 @@ def test_options_round_trip():
     values["width"] = "8 furlongs"
     with pytest.raises(ValueError):
         opt.options(values)
+
+
+def test_colour_and_transformation_settings(app, window):
+    window.load(SHOWCASE)
+    before = converted(app, window)
+    mirror = window.controls["mirror"]
+    mirror.setCurrentIndex(mirror.findData("vertical"))
+    window.controls["color-model"].setCurrentIndex(window.controls["color-model"].findData("cmyk"))
+    after = converted(app, window, before)
+    assert "{cmyk}" in after and after != before
+    from py_svg2tikz.gui import options as opt
+
+    assert opt.from_config({"replace-color": ["red=navy", "blue=black"]})["replace-color"] == "red=navy, blue=black"

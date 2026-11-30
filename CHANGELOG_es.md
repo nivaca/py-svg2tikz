@@ -7,6 +7,17 @@ fuente, ZIP y RPM, están en
 
 ## 0.2.0 (sin publicar)
 
+- Colores: un modelo de salida (`--color-model HTML|rgb|RGB|cmyk|gray`,
+  para `\definecolor`, los colores en las opciones y los sombreados), un
+  filtro (`--color-filter grayscale|sepia|invert|monochrome`), ajustes
+  (`--brightness`, `--contrast`, `--saturation`, `--hue`) y reemplazos
+  (`--replace-color red=navy`), para todos los colores del dibujo.
+- Transformaciones del dibujo entero: `--mirror`, `--rotate`, `--skew-x`,
+  `--skew-y`, `--stretch-x`, `--stretch-y` y `--transform` (una lista de
+  transformaciones de SVG), aplicadas antes de reconocer las figuras; el
+  texto reflejado se escribe para leerse hacia adelante. Las dos, también
+  en la ventana.
+
 - Una ventana, `py-svg2tikz-gui` (PySide6, opcional: el extra `gui`): los
   ajustes a la izquierda; el SVG (dibujado por rsvg-convert o Inkscape) y
   su TikZ (dibujado por LaTeX) lado a lado; el código y los avisos debajo.

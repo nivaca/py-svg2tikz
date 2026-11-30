@@ -159,9 +159,15 @@ class TextBuilder:
             r.warn("mirrored text is set unmirrored")
         pos = m.apply(chunk["pos"])
         v = m.apply_vector((1, 0))
+        anchor = base.get("text-anchor", "start")
+        if m.det > 0 and v[0] < 0:
+            # Texto reflejado: se escribe sin reflejar, leyendo de izquierda a derecha; su línea va entonces al
+            # revés, y el principio y el fin del ancla se truecan
+            v = (-v[0], -v[1])
+            anchor = {"start": "end", "end": "start"}.get(anchor, anchor)
         rotation = math.degrees(math.atan2(v[1], v[0]))
         size = base["_font_px"] * size_factor
-        item = TextItem(pos=pos, anchor=base.get("text-anchor", "start"), rotation=rotation, size=size,
+        item = TextItem(pos=pos, anchor=anchor, rotation=rotation, size=size,
                         family=family_of(base.get("font-family")) if o.fonts == "map" else "",
                         bold=is_bold(base), italic=is_italic(base), color=color,
                         opacity=opacity * float_or(base.get("fill-opacity"), 1.0))

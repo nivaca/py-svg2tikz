@@ -329,3 +329,43 @@ def test_varying_opacity_becomes_a_fading():
     assert "path fading=svgfade1, fading angle=-90" in out and not warnings
     out, warnings = tikz_warn(body, gradients="flat")
     assert "fading" not in out and any("varying opacity" in w for w in warnings)
+
+
+def test_color_settings_change_every_colour():
+    body = ('<defs><linearGradient id="g"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="red"/>'
+            '</linearGradient></defs><rect width="10" height="10" fill="url(#g)" stroke="black"/>'
+            '<path d="M0 50 H 90" stroke="black"/><text x="5" y="90" fill="blue">t</text>')
+    out = tikz(body, color_filter="invert")
+    # El negro ya no es el color por omisión: se escribe; el degradado y el texto, invertidos
+    assert "\\draw[white]" in out and "rgb(0bp)=(0,0,0)" in out and "text=yellow" in out
+    out = tikz(body, color_model="cmyk", replace_colors=("blue=green",))
+    assert "cmyk(0bp)=(0,0,0,0)" in out and "text=svggreen" in out
+
+
+def test_mirror_rotate_and_stretch_keep_shapes():
+    body = '<rect x="10" y="10" width="40" height="20" fill="red"/><circle cx="70" cy="70" r="10"/>'
+    plain = tikz(body, origin="canvas")
+    mirrored = tikz(body, origin="canvas", mirror="horizontal")
+    assert "(0.265,1.852) rectangle (1.323,2.381)" in plain
+    assert "(1.323,1.852) rectangle (2.381,2.381)" in mirrored
+    turned = tikz(body, rotate=90)
+    assert "rectangle" in turned and "circle[radius=0.265]" in turned
+    stretched = tikz(body, stretch_x=2)
+    assert "ellipse[x radius=0.529, y radius=0.265]" in stretched
+    skewed = tikz(body, skew_x=20)
+    assert "rectangle" not in skewed.split("\\fill[red]")[1].split(";")[0]
+
+
+def test_transform_option():
+    body = '<rect x="10" y="10" width="40" height="20" fill="red"/>'
+    assert tikz(body, transform="rotate(90)") == tikz(body, rotate=-90)
+    with pytest.raises(ValueError):
+        Options(transform="bad(3)").validate()
+    with pytest.raises(ValueError):
+        Options(transform="scale(0 1)").validate()
+
+
+def test_mirrored_text_reads_forward():
+    out, warnings = tikz_warn('<text x="10" y="50">Hi</text>', mirror="horizontal")
+    assert "anchor=base east" in out and "rotate" not in out
+    assert any("mirrored" in w for w in warnings)

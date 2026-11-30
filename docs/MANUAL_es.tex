@@ -400,6 +400,58 @@ centímetros, la unidad de TikZ. El grosor de las líneas va en puntos.
   como \texttt{"scale=0.5, transform shape"}.
 \end{description}
 
+\section{Colores y transformaciones}
+\label{sec:transform}
+
+\index{colores!cambios}\index{colores!modelos}%
+Todos los colores del dibujo (rellenos, trazos, paradas de los degradados,
+texto y puntas de flecha) pueden cambiarse en su camino a TikZ. Las
+imágenes de píxeles quedan como están, con un aviso.
+\begin{description}
+\item[\opt{color-filter}] grises (el brillo que ve el ojo), sepia,
+  invertir (el negativo) o monocromo (blanco lo claro, negro lo demás).
+\item[\opt{brightness}, \opt{contrast}, \opt{saturation}, \opt{hue}]
+  multiplican los colores por un factor, los alejan del gris medio,
+  multiplican su saturación (0 los vuelve grises) o giran su tono unos
+  grados. Se aplican antes del filtro.
+\item[\opt{replace-color} DE=A] reemplaza un color por otro, antes que todo
+  lo demás: \texttt{red=navy}, \texttt{'\#ff8800=black'}; puede darse
+  varias veces, o con varios reemplazos separados por comas.
+\item[\opt{color-model}] \index{cmyk@CMYK}el modelo en que se escriben los
+  colores: \texttt{HTML} (por omisión), \texttt{rgb}, \texttt{RGB},
+  \texttt{cmyk} o \texttt{gray}. Rige \verb|\definecolor|, los colores
+  escritos en las opciones mismas (\opt{colors inline}) y los sombreados de
+  los degradados, que PGF también puede hacer en CMYK y en gris. A CMYK se
+  llega por la conversión simple de siempre, la de xcolor, sin perfil de
+  color.
+\end{description}
+
+\index{transformaciones}\index{reflejo}\index{giro}%
+El dibujo entero puede además reflejarse (\opt{mirror} horizontal, vertical
+o ambos), girarse (\opt{rotate}, en sentido antihorario, en grados),
+inclinarse (\opt{skew-x}, \opt{skew-y}, como \verb|skewX| y \verb|skewY|
+de SVG), estirarse (\opt{stretch-x}, \opt{stretch-y}) o recibir cualquier
+lista de transformaciones de SVG (\opt{transform}, como
+\texttt{"matrix(1 0 0.3 1 0 0)"}), en ese orden, alrededor del centro de
+su lienzo. Se aplican antes de reconocer las figuras: un círculo reflejado
+o girado sigue siendo un \verb|circle|, uno estirado pasa a
+\verb|ellipse|, y un rectángulo girado en un ángulo que no sea recto pasa
+a polígono. TikZ no puede reflejar letras: el texto reflejado se escribe
+para leerse hacia adelante, en su lugar reflejado (\opt{text path} refleja
+también las letras, como contornos). La figura~\ref{fig:transformed}
+muestra un dibujo girado, reflejado y en sepia, y la
+figura~\ref{fig:cmyk}, uno en CMYK con los tonos girados media vuelta.
+
+\example{transformed}{SVG (Inkscape)}{TikZ, \opt{rotate 15} \opt{mirror
+  horizontal} \opt{color-filter sepia}}{El dibujo de la
+  figura~\ref{fig:shapes}, girado, reflejado y en sepia.}
+
+\example{cmyk}{SVG (Inkscape)}{TikZ, \opt{color-model cmyk} \opt{hue
+  180}}{El dibujo de la figura~\ref{fig:styles}, en CMYK, con los tonos
+  girados.}
+
+\VerbatimInput[lastline=8]{manual/cmyk.tikz}
+
 \section{Simplificar}
 \label{sec:simplify}
 

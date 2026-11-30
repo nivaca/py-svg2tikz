@@ -31,7 +31,15 @@ EXAMPLES = {
     "gradients": ["--keep-canvas"],
     "fading": ["--keep-canvas"],
     "simplify": ["--keep-canvas", "--simplify", "high"],
+    # (un ejemplo hecho con el SVG de otro: NOMBRE=SVG)
+    "transformed=shapes": ["--keep-canvas", "--rotate", "15", "--mirror", "horizontal", "--color-filter", "sepia"],
+    "cmyk=styles": ["--keep-canvas", "--color-model", "cmyk", "--hue", "180"],
 }
+
+
+def svg_of(name: str) -> tuple[str, str]:
+    """(the example's name, the name of its SVG)."""
+    return tuple(name.split("=", 1)) if "=" in name else (name, name)
 LEVELS = ("none", "low", "medium", "high", "extreme")
 
 
@@ -39,8 +47,9 @@ def tikz(name: str, extra: list[str]) -> str:
     """The TikZ of an example, as the command line gives it."""
     from py_svg2tikz.cli import main
 
+    name, svg = svg_of(name)
     out = HERE / f".{name}.tmp"
-    if main([str(HERE / f"{name}.svg"), "-q", "--no-config", "--no-header", "--wrap", "66", "-o", str(out),
+    if main([str(HERE / f"{svg}.svg"), "-q", "--no-config", "--no-header", "--wrap", "66", "-o", str(out),
              *extra]) != 0:
         raise SystemExit(f"manual_examples.py: {name}.svg did not convert")
     text = out.read_text(encoding="utf-8")
@@ -62,7 +71,7 @@ def table() -> str:
 
 
 def made() -> dict[Path, str]:
-    out = {HERE / f"{name}.tikz": tikz(name, extra) for name, extra in EXAMPLES.items()}
+    out = {HERE / f"{svg_of(name)[0]}.tikz": tikz(name, extra) for name, extra in EXAMPLES.items()}
     out[HERE / "simplify-table.tex"] = table()
     return out
 
@@ -72,8 +81,9 @@ def pictures():
     inkscape = str(appimage) if appimage.is_file() else shutil.which("inkscape")
     if not inkscape:
         raise SystemExit("manual_examples.py: --pictures needs Inkscape")
-    for name in EXAMPLES:
-        subprocess.run([inkscape, str(HERE / f"{name}.svg"), "--export-type=png",
+    for full in EXAMPLES:
+        name, svg = svg_of(full)
+        subprocess.run([inkscape, str(HERE / f"{svg}.svg"), "--export-type=png",
                         f"--export-filename={HERE / f'{name}-svg.png'}", "--export-dpi=300",
                         "--export-background=white", "--export-background-opacity=1"], capture_output=True,
                        check=True)

@@ -382,6 +382,60 @@ own unit. Lines keep their widths in points.
   \texttt{"scale=0.5, transform shape"}.
 \end{description}
 
+\section{Colours and transformations}
+\label{sec:transform}
+
+\index{colours!changes}\index{colours!models}%
+Every colour of the drawing (fills, strokes, gradient stops, text and
+arrow tips) can be changed on its way to TikZ. Raster images are left as
+they are, with a warning.
+\begin{description}
+\item[\opt{color-filter}] grayscale (the brightness the eye sees),
+  sepia, invert (the negative) or monochrome (white what is light, black
+  the rest).
+\item[\opt{brightness}, \opt{contrast}, \opt{saturation}, \opt{hue}]
+  multiply the colours by a factor, spread them away from mid grey,
+  multiply their saturation (0 makes them grey), or turn their hue by some
+  degrees. They are applied before the filter.
+\item[\opt{replace-color} FROM=TO] replaces a colour by another, before
+  everything else: \texttt{red=navy}, \texttt{'\#ff8800=black'}; it may
+  be given several times, or with several replacements separated by
+  commas.
+\item[\opt{color-model}] \index{cmyk@CMYK}the model in which colours are
+  written: \texttt{HTML} (the default), \texttt{rgb}, \texttt{RGB},
+  \texttt{cmyk} or \texttt{gray}. It governs \verb|\definecolor|, the
+  colours written inline (\opt{colors inline}) and the shadings of
+  gradients, which PGF can make in CMYK and in grey as well. CMYK is
+  reached by the usual plain conversion, the one xcolor makes, without a
+  colour profile.
+\end{description}
+
+\index{transformations}\index{mirror}\index{rotation}%
+The drawing as a whole can also be mirrored (\opt{mirror} horizontal,
+vertical or both), turned (\opt{rotate}, counter-clockwise, in degrees),
+slanted (\opt{skew-x}, \opt{skew-y}, as SVG's \verb|skewX| and
+\verb|skewY|), stretched (\opt{stretch-x}, \opt{stretch-y}) or given any
+SVG transform list (\opt{transform}, as \texttt{"matrix(1 0 0.3 1 0
+0)"}), in that order, around the centre of its canvas. They are applied
+before shapes are recognised: a mirrored or turned circle is still a
+\verb|circle|, a stretched one becomes an \verb|ellipse|, and a rectangle
+turned by any angle but a right one becomes a polygon. TikZ can't mirror
+letters: mirrored text is set to read forward, at its mirrored place
+(\opt{text path} mirrors the letters too, as outlines).
+Figure~\ref{fig:transformed} shows a drawing turned, mirrored and in
+sepia, and figure~\ref{fig:cmyk} one in CMYK with its hues turned half a
+circle.
+
+\example{transformed}{SVG (Inkscape)}{TikZ, \opt{rotate 15} \opt{mirror
+  horizontal} \opt{color-filter sepia}}{The drawing of
+  figure~\ref{fig:shapes}, turned, mirrored and in sepia.}
+
+\example{cmyk}{SVG (Inkscape)}{TikZ, \opt{color-model cmyk} \opt{hue
+  180}}{The drawing of figure~\ref{fig:styles}, in CMYK, with its hues
+  turned.}
+
+\VerbatimInput[lastline=8]{manual/cmyk.tikz}
+
 \section{Simplifying}
 \label{sec:simplify}
 

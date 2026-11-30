@@ -16,7 +16,8 @@ Después de la primera versión se pidió una revisión para ganar precisión, f
 de usuario, en inglés y en español, hechos con la plantilla de pdfLaTeX de los demás manuales del autor.
 
 Para la versión 0.2.0 se pidió además una ventana sencilla para manejar el programa: ajustar las opciones y ver
-el resultado. Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
+el resultado. Después, más opciones: cambiar los colores (modelo de salida, filtros, ajustes,
+reemplazos) y transformar el dibujo entero (reflejo, giro, inclinación, estiramiento). Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
 suele traer márgenes en blanco), y no perder los degradados de opacidad variable.
 
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
@@ -97,6 +98,14 @@ después de un pedido más nuevo se descarta, y las conversiones tienen un hilo 
 LaTeX. El SVG lo dibuja rsvg-convert o Inkscape (el dibujo de Qt, SVG Tiny, es el último recurso). Los textos están
 en inglés y, por `locale/es.xml`, en español, con el módulo de lengua de py-redact.
 
+### Colores y transformaciones
+
+Todos los colores pasan por una sola transformación antes de que el escritor decida nada con ellos (el negro se
+omite por ser el de TikZ, pero tras invertir ya no es negro): reemplazos, tono, saturación, brillo, contraste y un
+filtro. Pueden escribirse en HTML, rgb, RGB, cmyk o gray, también en los sombreados de PGF. Las transformaciones del
+dibujo son una matriz más en la raíz, alrededor del centro del lienzo, así que llegan antes del reconocimiento de
+figuras; el texto reflejado se escribe para leerse hacia adelante.
+
 ### Simplificación
 
 Ramer–Douglas–Peucker para las poligonales; unión de cúbicas por mínimos cuadrados (método de Schneider), sin
@@ -104,7 +113,7 @@ cruzar esquinas; menos decimales y fuera las motas en los niveles altos.
 
 ## Validación
 
-Hay 216 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 226 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en unos treinta segundos. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus

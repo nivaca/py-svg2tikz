@@ -40,6 +40,10 @@
     <tr>Acerca de py-svg2tikz</tr>
   </text>
   <text>
+    <en>Any SVG transform list, applied last, e.g. matrix(1 0 0.3 1 0 0)</en>
+    <tr>Cualquier lista de transformaciones de SVG, aplicada al final, p. ej. matrix(1 0 0.3 1 0 0)</tr>
+  </text>
+  <text>
     <en>Attribute with the text mode</en>
     <tr>Atributo con el modo del texto</tr>
   </text>
@@ -56,8 +60,20 @@
     <tr>Partir los trazados a los (caracteres)</tr>
   </text>
   <text>
+    <en>Brightness</en>
+    <tr>Brillo</tr>
+  </text>
+  <text>
     <en>By default the picture is cropped to what is drawn</en>
     <tr>Por omisión, el dibujo se recorta a lo dibujado</tr>
+  </text>
+  <text>
+    <en>cmyk for print (a plain conversion, without a colour profile)</en>
+    <tr>cmyk para imprimir (una conversión simple, sin perfil de color)</tr>
+  </text>
+  <text>
+    <en>Colour model</en>
+    <tr>Modelo de color</tr>
   </text>
   <text>
     <en>Colours</en>
@@ -80,6 +96,10 @@
     <tr>Compilando con {engine}…</tr>
   </text>
   <text>
+    <en>Contrast</en>
+    <tr>Contraste</tr>
+  </text>
+  <text>
     <en>Converted.</en>
     <tr>Convertido.</tr>
   </text>
@@ -90,6 +110,10 @@
   <text>
     <en>Copy the code</en>
     <tr>Copiar el código</tr>
+  </text>
+  <text>
+    <en>Counter-clockwise, around the centre of the canvas</en>
+    <tr>En sentido antihorario, alrededor del centro del lienzo</tr>
   </text>
   <text>
     <en>Decimals</en>
@@ -108,6 +132,10 @@
     <tr>dibujado por {name}</tr>
   </text>
   <text>
+    <en>Filter</en>
+    <tr>Filtro</tr>
+  </text>
+  <text>
     <en>Font families</en>
     <tr>Familias de letra</tr>
   </text>
@@ -120,6 +148,10 @@
     <tr>Por ejemplo 8cm, 50mm o 3in (vacío: ninguno)</tr>
   </text>
   <text>
+    <en>For example: red=navy, #ff8800=black</en>
+    <tr>Por ejemplo: red=navy, #ff8800=black</tr>
+  </text>
+  <text>
     <en>For example: scale=0.5, transform shape</en>
     <tr>Por ejemplo: scale=0.5, transform shape</tr>
   </text>
@@ -130,6 +162,10 @@
   <text>
     <en>Height</en>
     <tr>Alto</tr>
+  </text>
+  <text>
+    <en>Hue rotation (degrees)</en>
+    <tr>Giro del tono (grados)</tr>
   </text>
   <text>
     <en>Images</en>
@@ -166,6 +202,10 @@
   <text>
     <en>math keeps $...$; escape escapes all; raw leaves the text as it is</en>
     <tr>math conserva $...$; escape lo escapa todo; raw deja el texto como está</tr>
+  </text>
+  <text>
+    <en>Mirror</en>
+    <tr>Reflejar</tr>
   </text>
   <text>
     <en>More picture options</en>
@@ -240,6 +280,18 @@
     <tr>Volver a leer</tr>
   </text>
   <text>
+    <en>Replace colours</en>
+    <tr>Reemplazar colores</tr>
+  </text>
+  <text>
+    <en>Rotation (degrees)</en>
+    <tr>Giro (grados)</tr>
+  </text>
+  <text>
+    <en>Saturation</en>
+    <tr>Saturación</tr>
+  </text>
+  <text>
     <en>Save as my defaults</en>
     <tr>Guardar como mis valores</tr>
   </text>
@@ -288,8 +340,24 @@
     <tr>Tamaño y coordenadas</tr>
   </text>
   <text>
+    <en>Skew along x (degrees)</en>
+    <tr>Inclinar en x (grados)</tr>
+  </text>
+  <text>
+    <en>Skew along y (degrees)</en>
+    <tr>Inclinar en y (grados)</tr>
+  </text>
+  <text>
     <en>Special characters</en>
     <tr>Caracteres especiales</tr>
+  </text>
+  <text>
+    <en>Stretch along x</en>
+    <tr>Estirar en x</tr>
+  </text>
+  <text>
+    <en>Stretch along y</en>
+    <tr>Estirar en y</tr>
   </text>
   <text>
     <en>Superscripts</en>
@@ -302,6 +370,10 @@
   <text>
     <en>SVG files (*.svg *.svgz);;All files (*)</en>
     <tr>Archivos SVG (*.svg *.svgz);;Todos los archivos (*)</tr>
+  </text>
+  <text>
+    <en>SVG transform</en>
+    <tr>Transformación de SVG</tr>
   </text>
   <text>
     <en>Text</en>
@@ -330,6 +402,10 @@
   <text>
     <en>Tolerance of recognition</en>
     <tr>Tolerancia del reconocimiento</tr>
+  </text>
+  <text>
+    <en>Transformations</en>
+    <tr>Transformaciones</tr>
   </text>
   <text>
     <en>Unit</en>
