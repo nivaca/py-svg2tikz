@@ -90,3 +90,49 @@ def test_version_and_module():
     done = subprocess.run([sys.executable, "-m", "py_svg2tikz", "--version"], capture_output=True, text=True,
                           env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"})
     assert done.stdout.strip() == f"py-svg2tikz {__version__}"
+
+
+def test_output_dir_keeps_inputs_of_the_same_name(tmp_path):
+    for d in ("16", "32"):
+        (tmp_path / d).mkdir()
+        write(tmp_path / d, "icon.svg")
+    out = tmp_path / "out"
+    assert main([str(tmp_path / "16" / "icon.svg"), str(tmp_path / "32" / "icon.svg"), "-d", str(out), "-q"]) == 0
+    assert sorted(p.name for p in out.iterdir()) == ["16_icon.tex", "32_icon.tex"]
+
+
+def test_parallel_jobs_keep_the_order(tmp_path, capsys):
+    files = [str(write(tmp_path, f"f{i}.svg")) for i in range(6)]
+    assert main(files + ["-j", "3", "-d", str(tmp_path / "o")]) == 0
+    err = capsys.readouterr().err.splitlines()
+    assert [line.split(" -> ")[0] for line in err] == files
+
+
+def test_config_file(tmp_path, capsys, monkeypatch):
+    conf = tmp_path / "c.toml"
+    conf.write_text('unit = "mm"\nno-header = true\nprecision = "auto"\nsimplify = "low"\n')
+    p = write(tmp_path)
+    assert main([str(p), "--config", str(conf)]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("\\begin{tikzpicture}[x=1mm, y=1mm]")
+    # La línea de órdenes manda sobre el archivo
+    main([str(p), "--config", str(conf), "-u", "pt"])
+    assert "x=1pt" in capsys.readouterr().out
+    # El de ~/.config, solo si existe; --no-config lo deja de lado
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    (tmp_path / "xdg" / "py-svg2tikz").mkdir(parents=True)
+    (tmp_path / "xdg" / "py-svg2tikz" / "config.toml").write_text('unit = "in"\n')
+    main([str(p)])
+    assert "x=1in" in capsys.readouterr().out
+    main([str(p), "--no-config"])
+    assert "x=1in" not in capsys.readouterr().out
+
+
+def test_bad_config(tmp_path, capsys):
+    conf = tmp_path / "c.toml"
+    p = write(tmp_path)
+    for text, said in (('colour = "red"', "unknown option"), ('unit = "furlong"', "must be one of"),
+                       ("no-styles = 3", "true or false"), ("unit = ", "c.toml")):
+        conf.write_text(text)
+        assert main([str(p), "--config", str(conf)]) == 2
+        assert said in capsys.readouterr().err

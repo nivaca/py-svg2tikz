@@ -103,6 +103,7 @@ class Reader:
         self.pic_keys: dict[tuple, tuple] = {}
         self.marker_cache: dict[tuple, Marker | None] = {}
         self.depth = 0
+        self._viewport = None
         for el in root.iter():
             for child in el:
                 self.parent[child] = el
@@ -126,7 +127,12 @@ class Reader:
     # ----------------------------------------------------------------- el lienzo
 
     def viewport(self) -> tuple[Matrix, float, float]:
-        """The matrix from the root's user space to px, and the canvas size in px."""
+        """The matrix from the root's user space to px, and the canvas size in px (read once)."""
+        if self._viewport is None:
+            self._viewport = self._read_viewport()
+        return self._viewport
+
+    def _read_viewport(self) -> tuple[Matrix, float, float]:
         root = self.root
         vb = numbers(root.get("viewBox"))
         has_vb = len(vb) == 4 and vb[2] > 0 and vb[3] > 0
@@ -548,6 +554,7 @@ class Reader:
         return st
 
     def diagonal(self) -> float:
+        """The normalised diagonal of the canvas, for lengths in % (SVG 1.1, 7.10)."""
         _, w, h = self.viewport()
         return math.hypot(w, h) / math.sqrt(2)
 
@@ -668,14 +675,14 @@ class Reader:
             p2 = base.apply((coord(attr("x2"), "100%"), coord(attr("y2"), "0%")))
             if math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 1e-12:
                 return stops[-1].color
-            return Gradient("linear", stops, p1, p2, spread=spread)
+            return Gradient("linear", stops, p1, p2, spread=spread, obb=units == "objectBoundingBox")
         cx, cy = coord(attr("cx"), "50%"), coord(attr("cy"), "50%")
         r = coord(attr("r"), "50%")
         fx, fy = coord(attr("fx"), None) if attr("fx") else cx, coord(attr("fy"), None) if attr("fy") else cy
         if r <= 0:
             return stops[-1].color
         return Gradient("radial", stops, base.apply((cx, cy)), base.apply((cx + r, cy)),
-                        base.apply((fx, fy)), spread)
+                        base.apply((fx, fy)), spread, base.apply((cx, cy + r)), units == "objectBoundingBox")
 
     # ----------------------------------------------------------------- marcadores
 
@@ -997,10 +1004,20 @@ def classify_marker(subs: list[SubPath], kinds: list[str], filled: bool) -> str:
 
 
 def flat(sp: SubPath) -> bool:
-    """Whether SP encloses no area: all its points on one straight line."""
-    from .geometry import point_line_distance
+    """Whether SP encloses no area: all its points on one straight line.
 
-    pts = sample(sp, 4)
+    The control points are enough: a cubic stays inside them, so if they all lie on a line, so does the curve.
+    An arc is never flat.
+    """
+    from .geometry import Arc, Cubic, point_line_distance
+
+    pts = [sp.start]
+    for s in sp.segments:
+        if isinstance(s, Arc):
+            return False
+        if isinstance(s, Cubic):
+            pts += [s.c1, s.c2]
+        pts.append(s.end)
     far = max(pts, key=lambda p: math.dist(p, pts[0]))
     if math.dist(far, pts[0]) < 1e-12:
         return True

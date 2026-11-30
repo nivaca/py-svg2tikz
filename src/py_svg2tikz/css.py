@@ -128,6 +128,11 @@ class StyleSheet:
     def __init__(self):
         self.rules: list[Rule] = []
         self.ignored: list[str] = []  # selectores que no se entienden
+        # Índice por el selector de la derecha: así cada elemento solo prueba las reglas que pueden valerle
+        self.by_id: dict[str, list[Rule]] = {}
+        self.by_class: dict[str, list[Rule]] = {}
+        self.by_tag: dict[str, list[Rule]] = {}
+        self.universal: list[Rule] = []
 
     def add(self, text: str):
         text = _strip_at_rules(_COMMENT.sub("", text))
@@ -140,12 +145,38 @@ class StyleSheet:
                         self.ignored.append(sel.strip())
                     continue
                 parts, spec = parsed
-                self.rules.append(Rule(parts, spec, len(self.rules), declarations))
+                rule = Rule(parts, spec, len(self.rules), declarations)
+                self.rules.append(rule)
+                self.index(rule)
+
+    def index(self, rule: Rule):
+        """Files RULE under the most selective part of its rightmost compound."""
+        last: Simple = rule.parts[-1]
+        if last.ident:
+            self.by_id.setdefault(last.ident, []).append(rule)
+        elif last.classes:
+            self.by_class.setdefault(last.classes[0], []).append(rule)
+        elif last.tag and last.tag != "*":
+            self.by_tag.setdefault(last.tag, []).append(rule)
+        else:
+            self.universal.append(rule)
 
     def matching(self, chain: list[tuple[str, str | None, set[str]]]) -> list[Rule]:
         """Rules that match the last element of CHAIN (its ancestors before it), in the order to apply them."""
-        found = [r for r in self.rules if _match(r.parts, chain)]
-        return sorted(found, key=lambda r: (r.specificity, r.order))
+        if not self.rules or not chain:
+            return []
+        tag, ident, classes = chain[-1]
+        candidates = list(self.universal)
+        if ident and ident in self.by_id:
+            candidates += self.by_id[ident]
+        for c in classes:
+            candidates += self.by_class.get(c, ())
+        candidates += self.by_tag.get(tag, ())
+        if not candidates:
+            return []
+        # (una regla puede llegar dos veces, por dos clases: una sola vez cuenta)
+        found = {id(r): r for r in candidates if _match(r.parts, chain)}
+        return sorted(found.values(), key=lambda r: (r.specificity, r.order))
 
 
 def _match(parts: list, chain: list) -> bool:

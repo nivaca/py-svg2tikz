@@ -38,6 +38,62 @@ EPILOG = """examples:
   py-svg2tikz drawing.svg --check            compile the result with lualatex"""
 
 
+CONFIG_HINT = "~/.config/py-svg2tikz/config.toml"
+# Las opciones que un archivo de configuración no puede fijar
+NOT_IN_CONFIG = {"inputs", "output", "help", "version", "config", "no_config", "id"}
+
+
+def precision_arg(text: str) -> int | None:
+    if str(text).strip().lower() == "auto":
+        return None
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number of decimals: {text!r} (or 'auto')") from None
+    if not 0 <= value <= 10:
+        raise argparse.ArgumentTypeError("the decimals go from 0 to 10")
+    return value
+
+
+def config_path() -> Path:
+    import os
+
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "py-svg2tikz" / "config.toml"
+
+
+def load_config(p: argparse.ArgumentParser, path: Path) -> dict:
+    """The defaults in a TOML file: long option names as keys ("unit = 'mm'", "no-comments = true")."""
+    import tomllib
+
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except OSError as e:
+        raise ValueError(f"{path}: {e.strerror}") from None
+    except tomllib.TOMLDecodeError as e:
+        raise ValueError(f"{path}: {e}") from None
+    actions = {a.dest: a for a in p._actions}
+    out = {}
+    for key, value in data.items():
+        dest = key.lstrip("-").replace("-", "_")
+        action = actions.get(dest)
+        if action is None or dest in NOT_IN_CONFIG:
+            raise ValueError(f"{path}: unknown option {key!r}")
+        if action.nargs == 0:
+            # Las opciones sin valor (--no-styles...) piden true o false
+            if not isinstance(value, bool):
+                raise ValueError(f"{path}: {key} takes true or false")
+        elif action.type is not None:
+            try:
+                value = action.type(value if isinstance(value, str) else value)
+            except (TypeError, ValueError, argparse.ArgumentTypeError) as e:
+                raise ValueError(f"{path}: {key}: {e}") from None
+        if action.choices and value not in action.choices:
+            raise ValueError(f"{path}: {key} must be one of {', '.join(map(str, action.choices))}")
+        out[dest] = value
+    return out
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="py-svg2tikz", description=DESCRIPTION, epilog=EPILOG,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -60,11 +116,19 @@ def parser() -> argparse.ArgumentParser:
     out.add_argument("--check", nargs="?", const="lualatex", metavar="ENGINE",
                      help="compile the result to check it (lualatex by default, or pdflatex, xelatex)")
     out.add_argument("-q", "--quiet", action="store_true", help="don't show warnings")
+    out.add_argument("-j", "--jobs", type=int, default=0, metavar="N",
+                     help="convert several files N at a time (default: as many as there are processors)")
+    out.add_argument("--picture-options", metavar="OPTIONS", default="",
+                     help="more options for the tikzpicture, e.g. 'scale=0.5, transform shape'")
+    out.add_argument("--config", metavar="FILE",
+                     help=f"read default options from FILE (default: {CONFIG_HINT}, if it exists)")
+    out.add_argument("--no-config", action="store_true", help="don't read any configuration file")
 
     geo = p.add_argument_group("size and coordinates")
     geo.add_argument("-u", "--unit", choices=UNITS, default="cm", help="unit of the coordinates (default cm)")
-    geo.add_argument("-p", "--precision", type=int, default=3, metavar="N",
-                     help="decimals of the coordinates (default 3)")
+    geo.add_argument("-p", "--precision", type=precision_arg, default=None, metavar="N",
+                     help="decimals of the coordinates, or 'auto' (default): as many as the size of the drawing "
+                          "needs, so that rounding stays within 1/2000 of it")
     geo.add_argument("--scale", type=float, default=1.0, help="scale factor (default 1: the SVG's own size)")
     geo.add_argument("--width", metavar="LENGTH", help="scale to this width (e.g. 8cm, 50mm, 3in)")
     geo.add_argument("--height", metavar="LENGTH", help="scale to this height (with --width: fit in both)")
@@ -127,7 +191,7 @@ def parser() -> argparse.ArgumentParser:
 
 def options_from(args) -> Options:
     o = Options(
-        unit=args.unit, precision=max(0, args.precision), scale=args.scale, origin=args.origin, bbox=args.bbox,
+        unit=args.unit, precision=args.precision, scale=args.scale, origin=args.origin, bbox=args.bbox,
         simplify=args.simplify, shapes=not args.no_shapes, styles=not args.no_styles,
         style_threshold=max(2, args.style_threshold), hoist=not args.no_hoist, text=args.text,
         text_mode=args.texmode, text_mode_attribute=args.texmode_attribute, subsup=args.subsup,
@@ -136,6 +200,7 @@ def options_from(args) -> Options:
         comments=not args.no_comments, colors=args.colors, scale_lines=not args.no_scale_lines,
         scale_text=not args.no_scale_text, only_id=args.id, tolerance=args.tolerance,
         standalone=args.standalone, header=not args.no_header, wrap=max(0, args.wrap),
+        picture_options=args.picture_options.strip().strip(","),
     )
     for name in ("width", "height"):
         value = getattr(args, name)
@@ -239,59 +304,137 @@ def copy_to_clipboard(text: str) -> bool:
     return False
 
 
+def targets(args) -> list[Path | None]:
+    """Where each input goes: -o, -d, beside each SVG (if there are several) or standard output (None).
+
+    With -d, inputs of the same name (icons of several sizes, say) would overwrite each other: those get the
+    folders they come from in their names (16x16_apps_edit.tex).
+    """
+    names = args.inputs
+    if args.output and args.output != "-":
+        return [Path(args.output)]
+    if args.output_dir:
+        stems = [Path(n).stem if n != "-" else "stdin" for n in names]
+        counts: dict[str, int] = {}
+        for stem in stems:
+            counts[stem] = counts.get(stem, 0) + 1
+        clash = [n for n, stem in zip(names, stems) if counts[stem] > 1 and n != "-"]
+        common = Path(_common_parent(clash)) if clash else None
+        out = []
+        for n, stem in zip(names, stems):
+            if counts[stem] > 1 and n != "-":
+                rel = Path(n).absolute().relative_to(common).with_suffix("")
+                stem = "_".join(rel.parts)
+            out.append(Path(args.output_dir) / f"{stem}.tex")
+        return out
+    if len(names) > 1:
+        return [Path(n).with_suffix(".tex") if n != "-" else None for n in names]
+    return [None]
+
+
+def _common_parent(paths: list[str]) -> str:
+    import os
+
+    return os.path.commonpath([str(Path(p).absolute().parent) for p in paths])
+
+
+def convert_one(name: str, target: Path | None, args, options: Options, data: bytes | None = None):
+    """Converts one input: (code for standard output or "", messages for standard error, exit status)."""
+    messages: list[str] = []
+    stem = target.stem if target else (Path(name).stem if name != "-" else "svg2tikz")
+    tex_dir = target.parent if target else Path.cwd()
+    folder = Path(options.image_dir) if options.image_dir else tex_dir
+    writer = ImageWriter(folder, stem, tex_dir) if options.images == "include" else None
+    try:
+        if data is None:
+            data = read_file(name)
+        code, warnings = convert(data, options, None if name == "-" else name, writer)
+    except (OSError, SVGError) as e:
+        return "", [f"py-svg2tikz: {name}: {e}"], 1
+    if args.code_only:
+        code = code_only(code)
+    if not args.quiet:
+        messages += [f"py-svg2tikz: {name}: warning: {w}" for w in warnings]
+    status = 0
+    out = ""
+    if target:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(code, encoding="utf-8")
+        if len(args.inputs) > 1 and not args.quiet:
+            messages.append(f"{name} -> {target}")
+    else:
+        out = code
+    if args.check:
+        if args.code_only:
+            messages.append("py-svg2tikz: --check needs the tikzpicture: left out with --code-only")
+        else:
+            ok, error = check(code, args.check, options.standalone, tex_dir)
+            messages.append(f"py-svg2tikz: {name}: {args.check}: {'OK' if ok else 'FAILED'}")
+            if not ok:
+                messages.append(error)
+                status = 3
+    if args.clipboard and not copy_to_clipboard(code):
+        messages.append("py-svg2tikz: no clipboard tool found (wl-copy, xclip, xsel, pbcopy)")
+    return out, messages, status
+
+
+def _worker(job):
+    return convert_one(*job)
+
+
 def main(argv=None) -> int:
-    args = parser().parse_args(argv)
+    import os
+
+    p = parser()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Primero el archivo de configuración: sus valores son los nuevos valores por omisión
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--config")
+    pre.add_argument("--no-config", action="store_true")
+    known, _ = pre.parse_known_args(argv)
+    if not known.no_config:
+        path = Path(known.config).expanduser() if known.config else config_path()
+        if known.config or path.is_file():
+            try:
+                p.set_defaults(**load_config(p, path))
+            except ValueError as e:
+                print(f"py-svg2tikz: {e}", file=sys.stderr)
+                return 2
+    args = p.parse_args(argv)
     try:
         options = options_from(args)
+        options.validate()
     except ValueError as e:
         print(f"py-svg2tikz: {e}", file=sys.stderr)
         return 2
     if args.output and len(args.inputs) > 1:
         print("py-svg2tikz: -o takes one input; use -d for several", file=sys.stderr)
         return 2
+    if args.inputs.count("-") > 1:
+        print("py-svg2tikz: standard input can be read only once", file=sys.stderr)
+        return 2
+    jobs = []
+    for name, target in zip(args.inputs, targets(args)):
+        data = sys.stdin.buffer.read() if name == "-" else None
+        jobs.append((name, target, args, options, data))
+    workers = args.jobs if args.jobs > 0 else (os.cpu_count() or 1)
+    workers = min(workers, len(jobs))
+    if workers > 1:
+        # Varios archivos a la vez, cada uno en un proceso propio; los mensajes salen en el orden de la entrada
+        from concurrent.futures import ProcessPoolExecutor
+
+        with ProcessPoolExecutor(workers) as pool:
+            results = pool.map(_worker, jobs, chunksize=max(1, len(jobs) // (workers * 8)))
+            return report(results)
+    return report(map(_worker, jobs))
+
+
+def report(results) -> int:
     status = 0
-    for name in args.inputs:
-        # A dónde va: -o, -d, junto al SVG (si son varios) o la salida estándar
-        if args.output and args.output != "-":
-            target = Path(args.output)
-        elif args.output_dir:
-            target = Path(args.output_dir) / f"{Path(name).stem if name != '-' else 'stdin'}.tex"
-        elif len(args.inputs) > 1 and name != "-":
-            target = Path(name).with_suffix(".tex")
-        else:
-            target = None
-        stem = target.stem if target else (Path(name).stem if name != "-" else "svg2tikz")
-        tex_dir = target.parent if target else Path.cwd()
-        folder = Path(options.image_dir) if options.image_dir else tex_dir
-        writer = ImageWriter(folder, stem, tex_dir) if options.images == "include" else None
-        try:
-            data = sys.stdin.buffer.read() if name == "-" else read_file(name)
-            code, warnings = convert(data, options, None if name == "-" else name, writer)
-        except (OSError, SVGError) as e:
-            print(f"py-svg2tikz: {name}: {e}", file=sys.stderr)
-            status = 1
-            continue
-        if args.code_only:
-            code = code_only(code)
-        if not args.quiet:
-            for w in warnings:
-                print(f"py-svg2tikz: {name}: warning: {w}", file=sys.stderr)
-        if target:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(code, encoding="utf-8")
-            if len(args.inputs) > 1 and not args.quiet:
-                print(f"{name} -> {target}", file=sys.stderr)
-        else:
-            sys.stdout.write(code)
-        if args.clipboard and not copy_to_clipboard(code):
-            print("py-svg2tikz: no clipboard tool found (wl-copy, xclip, xsel, pbcopy)", file=sys.stderr)
-        if args.check:
-            if args.code_only:
-                print("py-svg2tikz: --check needs the tikzpicture: left out with --code-only", file=sys.stderr)
-            else:
-                ok, error = check(code, args.check, options.standalone, tex_dir)
-                print(f"py-svg2tikz: {name}: {args.check}: {'OK' if ok else 'FAILED'}", file=sys.stderr)
-                if not ok:
-                    print(error, file=sys.stderr)
-                    status = max(status, 3)
+    for out, messages, st in results:
+        if out:
+            sys.stdout.write(out)
+        for m in messages:
+            print(m, file=sys.stderr)
+        status = max(status, st)
     return status

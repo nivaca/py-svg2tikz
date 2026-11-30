@@ -12,7 +12,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from .geometry import Arc, Cubic, Line, Point, SubPath, canonical_ellipse, dist, point_line_distance, sample
+from .geometry import (Arc, Cubic, Line, Point, SubPath, canonical_ellipse, dist, point_line_distance, sample,
+                       subpaths_bbox)
 
 
 @dataclass
@@ -132,11 +133,11 @@ def _ellipse(sp: SubPath, eps: float):
         return None
     if len(segs) < 2:
         return None
+    # La caja exacta da el centro y los radios; las muestras, la comprobación
+    x0, y0, x1, y1 = subpaths_bbox([sp])
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    rx, ry = (x1 - x0) / 2, (y1 - y0) / 2
     pts = sample(sp, 12)
-    xs = [p[0] for p in pts]
-    ys = [p[1] for p in pts]
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    rx, ry = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
     if rx <= eps or ry <= eps:
         return None
     # Cada punto, sobre la elipse
@@ -175,10 +176,7 @@ def _rounded_rect(sp: SubPath, eps: float):
     curves = [i for i, s in enumerate(segs) if not isinstance(s, Line)]
     if len(curves) != 4:
         return None
-    pts = sample(sp, 12)
-    xs = [p[0] for p in pts]
-    ys = [p[1] for p in pts]
-    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    x0, y0, x1, y1 = subpaths_bbox([sp])
     radius = None
     starts = [sp.start] + [s.end for s in segs[:-1]]
     for i in curves:

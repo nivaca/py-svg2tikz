@@ -29,6 +29,8 @@ class Gradient:
     p2: Point  # lineal: fin del vector; radial: un punto del círculo exterior
     focus: Point | None = None
     spread: str = "pad"
+    p3: Point | None = None  # radial: el punto del círculo exterior en la otra dirección (el eje y)
+    obb: bool = True  # en unidades de la caja del objeto (objectBoundingBox)
 
     def average(self) -> Color:
         """A single colour for when a gradient can't be used (strokes, --gradients flat)."""
@@ -96,7 +98,8 @@ class PathItem(Item):
             paint = getattr(g, attr)
             if isinstance(paint, Gradient):
                 setattr(g, attr, Gradient(paint.kind, paint.stops, m.apply(paint.p1), m.apply(paint.p2),
-                                          m.apply(paint.focus) if paint.focus else None, paint.spread))
+                                          m.apply(paint.focus) if paint.focus else None, paint.spread,
+                                          m.apply(paint.p3) if paint.p3 else None, paint.obb))
         self.subpaths = transform_subpaths(self.subpaths, m)
         return self
 

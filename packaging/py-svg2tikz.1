@@ -47,13 +47,25 @@ compile the result to check it (lualatex by default, or pdflatex, xelatex)
 .TP
 \fB\-q, \-\-quiet\fR
 don't show warnings
+.TP
+\fB\-j, \-\-jobs\fR N
+convert several files N at a time (default: as many as there are processors)
+.TP
+\fB\-\-picture\-options\fR OPTIONS
+more options for the tikzpicture, e.g. 'scale=0.5, transform shape'
+.TP
+\fB\-\-config\fR FILE
+read default options from FILE (default: ~/.config/py\-svg2tikz/config.toml, if it exists)
+.TP
+\fB\-\-no\-config\fR
+don't read any configuration file
 .SH SIZE AND COORDINATES
 .TP
 \fB\-u, \-\-unit\fR {cm,mm,pt,bp,in}
 unit of the coordinates (default cm)
 .TP
 \fB\-p, \-\-precision\fR N
-decimals of the coordinates (default 3)
+decimals of the coordinates, or 'auto' (default): as many as the size of the drawing needs, so that rounding stays within 1/2000 of it
 .TP
 \fB\-\-scale\fR SCALE
 scale factor (default 1: the SVG's own size)

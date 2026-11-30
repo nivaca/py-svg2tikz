@@ -55,14 +55,8 @@ class Cmd:
 
 class Writer:
     def __init__(self, drawing: Drawing, options: Options, source: str | None = None):
-        import dataclasses
-
         self.d = drawing
-        # Los niveles altos de --simplify escriben menos decimales
-        cap = LEVELS[options.simplify][1]
-        if cap is not None and options.precision > cap:
-            options = dataclasses.replace(options, precision=cap)
-        self.o = options
+        self.o = options  # (write() fija los decimales, si son automáticos)
         self.tol = 0.0
         self.source = source
         self.colors = ColorNames(options.colors)
@@ -75,6 +69,10 @@ class Writer:
         self.pics: dict[str, list[Cmd]] = {}
 
     # ----------------------------------------------------------------- números
+
+    def warn(self, message: str):
+        if message not in self.d.warnings:
+            self.d.warnings.append(message)
 
     def n(self, v: float) -> str:
         return fmt(v, self.o.precision)
@@ -136,10 +134,8 @@ class Writer:
 
     def path_cmd(self, it: PathItem) -> Cmd | None:
         st = it.style
-        stroke = st.stroke
+        stroke = st.stroke.average() if isinstance(st.stroke, Gradient) else st.stroke
         fill = st.fill
-        if isinstance(stroke, Gradient):
-            stroke = stroke.average()
         shading = None
         if isinstance(fill, Gradient):
             shading = self.shading(fill, it.subpaths)
@@ -147,6 +143,27 @@ class Writer:
                 fill = fill.average()
         if stroke is None and fill is None:
             return None
+        extra: list[str] = []
+        body = self.path_body(it.subpaths, extra)
+        if not body:
+            return None
+        fill_opts: list[str] = []
+        if (fill is not None or shading) and st.fill_opacity < 1:
+            fill_opts.append(f"fill opacity={fmt(st.fill_opacity, 3)}")
+        eo = ["even odd rule"] if st.even_odd and len(it.subpaths) > 1 else []
+        whole = [f"opacity={fmt(st.opacity, 3)}"] if st.opacity < 1 else []
+        stroke_opts, state = self.stroke_opts(st, stroke, it.subpaths) if stroke is not None else ([], {})
+        if shading and "rect" in shading:
+            # Sombreado exacto: el trazado recorta un rectángulo sombreado a la medida del degradado
+            x0, y0, x1, y1 = shading["rect"]
+            clip = Cmd("clip", body=f"\\clip{self.optlist(extra + eo)} {body};")
+            shade = Cmd("shade", opts=shading["opts"] + fill_opts,
+                        body=f"{self.coord((x0, y0))} rectangle {self.coord((x1, y1))}")
+            group = [Cmd("scope", extra=whole, children=[clip, shade])]
+            if stroke is not None:
+                group.append(Cmd("draw", opts=self.bare(stroke_opts, stroke) + whole, extra=extra, state=state,
+                                 body=body))
+            return Cmd("group", children=group)
         if shading:
             kind = "shadedraw" if stroke is not None else "shade"
         elif stroke is not None and fill is not None:
@@ -156,57 +173,57 @@ class Writer:
         else:
             kind = "fill"
         opts: list[str] = []
-        state: dict[str, str] = {}
-        if kind == "draw":
-            if stroke != BLACK:
-                opts.append(self.color_opt("draw", stroke, True))
-        elif kind == "fill":
+        if kind == "fill":
             if fill != BLACK:
                 opts.append(self.color_opt("fill", fill, True))
         elif kind == "filldraw":
-            opts.append(self.color_opt("draw", stroke, False))
             opts.append(self.color_opt("fill", fill, False))
-        else:
-            if stroke is not None:
-                opts.append(self.color_opt("draw", stroke, False))
-            opts.extend(shading)
-        if stroke is not None:
-            state["line width"] = self.pt(st.line_width)
-            state["line cap"] = st.cap
-            # Uniones solo donde hay esquinas
-            if any(len(sp.segments) > 1 or sp.closed for sp in it.subpaths):
-                state["line join"] = st.join
-                state["miter limit"] = fmt(st.miter_limit, 2)
-            if st.dash:
-                pattern = " ".join(f"{'on' if i % 2 == 0 else 'off'} {self.pt(v)}" for i, v in enumerate(st.dash))
-                opts.append(f"dash pattern={pattern}")
-                if st.dash_offset:
-                    opts.append(f"dash phase={self.pt(st.dash_offset)}")
-            if st.stroke_opacity < 1:
-                opts.append(f"draw opacity={fmt(st.stroke_opacity, 3)}")
-            arrows = self.arrows(st.start, st.end, stroke)
-            if arrows and any(isinstance(seg, (Cubic, Arc)) for sp in it.subpaths for seg in sp.segments):
+        elif kind in ("shade", "shadedraw"):
+            opts.extend(shading["opts"])
+        if kind == "draw":
+            stroke_opts = self.bare(stroke_opts, stroke)
+        opts = (stroke_opts[:1] + opts + stroke_opts[1:]) if stroke is not None else opts
+        opts += fill_opts + eo + whole
+        return Cmd(kind, opts=opts, extra=extra, state=state, body=body)
+
+    def stroke_opts(self, st, stroke: Color, subpaths) -> tuple[list[str], dict[str, str]]:
+        """The options of a stroke (its colour first) and its line settings, kept apart for hoisting."""
+        opts = [self.color_opt("draw", stroke, False)]
+        state = {"line width": self.pt(st.line_width), "line cap": st.cap}
+        # Uniones solo donde hay esquinas
+        if any(len(sp.segments) > 1 or sp.closed for sp in subpaths):
+            state["line join"] = st.join
+            state["miter limit"] = fmt(st.miter_limit, 2)
+        if st.dash:
+            pattern = " ".join(f"{'on' if i % 2 == 0 else 'off'} {self.pt(v)}" for i, v in enumerate(st.dash))
+            opts.append(f"dash pattern={pattern}")
+            if st.dash_offset:
+                opts.append(f"dash phase={self.pt(st.dash_offset)}")
+        if st.stroke_opacity < 1:
+            opts.append(f"draw opacity={fmt(st.stroke_opacity, 3)}")
+        arrows = self.arrows(st.start, st.end, stroke)
+        if arrows:
+            if any(isinstance(seg, (Cubic, Arc)) for sp in subpaths for seg in sp.segments):
                 # Puntas sobre curvas: que se doblen con ellas (si no, una punta grande se tuerce)
                 self.libraries.add("bending")
-            if arrows:
-                opts.append(arrows)
-                # Como en SVG, la punta puede pasar del final del trazado
-                if st.start and st.start.extend > 0.3:
-                    opts.append(f"shorten <=-{self.pt(st.start.extend)}")
-                if st.end and st.end.extend > 0.3:
-                    opts.append(f"shorten >=-{self.pt(st.end.extend)}")
-        if fill is not None or shading:
-            if st.fill_opacity < 1:
-                opts.append(f"fill opacity={fmt(st.fill_opacity, 3)}")
-            if st.even_odd and len(it.subpaths) > 1:
-                opts.append("even odd rule")
-        if st.opacity < 1:
-            opts.append(f"opacity={fmt(st.opacity, 3)}")
-        extra: list[str] = []
-        body = self.path_body(it.subpaths, extra)
-        if not body:
-            return None
-        return Cmd(kind, opts=opts, extra=extra, state=state, body=body)
+            opts.append(arrows)
+            # Como en SVG, la punta puede pasar del final del trazado
+            if st.start and st.start.extend > 0.3:
+                opts.append(f"shorten <=-{self.pt(st.start.extend)}")
+            if st.end and st.end.extend > 0.3:
+                opts.append(f"shorten >=-{self.pt(st.end.extend)}")
+        return opts, state
+
+    def bare(self, stroke_opts: list[str], stroke: Color) -> list[str]:
+        """In a \\draw the colour goes without draw=, as a person writes it, and black (the default) not at all."""
+        if stroke == BLACK:
+            return stroke_opts[1:]
+        name = self.color(stroke)
+        return ([name] if not name.startswith("{") else stroke_opts[:1]) + stroke_opts[1:]
+
+    @staticmethod
+    def optlist(options: list[str]) -> str:
+        return f"[{', '.join(options)}]" if options else ""
 
     def arrows(self, start: Marker | None, end: Marker | None, stroke: Color | None = None) -> str:
         if not start and not end:
@@ -298,10 +315,19 @@ class Writer:
                         radius = f"radius={self.n(rx)}"
                     else:
                         radius = f"x radius={self.n(rx)}, y radius={self.n(ry)}"
-                    out.append(f"arc[start angle={fmt(a0, 2)}, end angle={fmt(a1, 2)}, {radius}]")
+                    # Decimales de los ángulos: los que hacen falta para que el final del arco no se corra
+                    d = self.angle_decimals(max(rx, ry))
+                    out.append(f"arc[start angle={fmt(a0, d)}, end angle={fmt(a1, d)}, {radius}]")
         if sp.closed:
             out.append("-- cycle")
         return " ".join(out)
+
+    def angle_decimals(self, radius: float) -> int:
+        """Decimals of an angle so that, on RADIUS, its rounding moves the point less than the coordinates'."""
+        if radius <= 0:
+            return 2
+        need = self.o.precision + math.log10(math.pi * radius / 180)
+        return max(2, min(8, math.ceil(need)))
 
     def wrap(self, text: str) -> str:
         """Long paths broken into lines (before a -- or a ..), indented."""
@@ -322,8 +348,10 @@ class Writer:
 
     # ----------------------------------------------------------------- sombreados
 
-    def shading(self, g: Gradient, subpaths) -> list[str] | None:
-        """The options of a PGF shading for a gradient fill (declared once), or None to use one colour."""
+    def shading(self, g: Gradient, subpaths) -> dict | None:
+        """A PGF shading for a gradient fill (declared once): {"opts": [...]} to shade the path itself, or with
+        "rect" too, to shade that rectangle clipped by the path (when the path's box can't hold the gradient
+        exactly). None to use one colour."""
         if self.o.gradients != "shade":
             return None
         box = subpaths_bbox(subpaths)
@@ -332,42 +360,88 @@ class Writer:
         w, h = box[2] - box[0], box[3] - box[1]
         if w <= 1e-9 or h <= 1e-9:
             return None
-        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        if g.kind == "linear":
+            return self.linear(g, box)
+        return self.radial(g, box)
 
-        # El espacio normalizado de PGF: la caja del trazado es el cuadrado de 50bp del centro
+    @staticmethod
+    def rgb(c: Color) -> str:
+        return f"({fmt(c.r, 4)},{fmt(c.g, 4)},{fmt(c.b, 4)})"
+
+    def linear(self, g: Gradient, box) -> dict | None:
+        """PGF scales its shading to the box of the path, unevenly if the box is not square: angles change.
+        That is right for a gradient in the units of the box (the SVG does the same); otherwise, unless the
+        gradient runs along an axis or the box is square, a square around the path is shaded and clipped."""
+        w, h = box[2] - box[0], box[3] - box[1]
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        d = (g.p2[0] - g.p1[0], g.p2[1] - g.p1[1])
+        axis = abs(d[0]) <= 1e-9 * math.hypot(*d) or abs(d[1]) <= 1e-9 * math.hypot(*d)
+        rect = None
+        if not (g.obb or axis or abs(w - h) <= 1e-9 * max(w, h)):
+            side = math.hypot(w, h)
+            w = h = side
+            rect = (cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2)
+
+        # El espacio normalizado de PGF: la caja es el cuadrado de 50bp del centro
         def norm(p):
             return ((p[0] - cx) / w * 50, (p[1] - cy) / h * 50)
 
-        def rgb(c: Color) -> str:
-            return f"({fmt(c.r, 4)},{fmt(c.g, 4)},{fmt(c.b, 4)})"
-
-        stops = g.stops
-        if g.kind == "linear":
-            n1, n2 = norm(g.p1), norm(g.p2)
-            v = (n2[0] - n1[0], n2[1] - n1[1])
-            length = math.hypot(*v)
-            if length < 1e-9:
-                return None
-            u = (v[0] / length, v[1] / length)
-            base = n1[0] * u[0] + n1[1] * u[1]
-            positions = [50 + base + s.offset * length for s in stops]
-            specs = self.spread(positions, stops, 0, 100, rgb)
-            spec = "; ".join(specs)
-            angle = math.degrees(math.atan2(v[1], v[0])) - 90
-            name = self.declare("vertical", spec, "{100bp}")
-            return [f"shading={name}", f"shading angle={fmt(angle, 2)}"]
-        nc = norm(g.p1)
-        if math.hypot(*nc) > 1:
-            self.d.warnings.append("a radial gradient off the centre of its shape is drawn centred")
-        r = math.hypot(norm(g.p2)[0] - nc[0], norm(g.p2)[1] - nc[1])
-        if r < 1e-9:
+        n1, n2 = norm(g.p1), norm(g.p2)
+        v = (n2[0] - n1[0], n2[1] - n1[1])
+        length = math.hypot(*v)
+        if length < 1e-9:
             return None
-        positions = [s.offset * r for s in stops]
-        specs = self.spread(positions, stops, 0, 50, rgb)
-        f = norm(g.focus) if g.focus else nc
-        fx, fy = f[0] - nc[0], f[1] - nc[1]
+        u = (v[0] / length, v[1] / length)
+        base = n1[0] * u[0] + n1[1] * u[1]
+        positions = [50 + base + s.offset * length for s in g.stops]
+        spec = "; ".join(self.spread(positions, g.stops, 0, 100, self.rgb))
+        angle = math.degrees(math.atan2(v[1], v[0])) - 90
+        name = self.declare("vertical", spec, "{100bp}")
+        out = {"opts": [f"shading={name}", f"shading angle={fmt(angle, 2)}"]}
+        if rect:
+            out["rect"] = rect
+        return out
+
+    def radial(self, g: Gradient, box) -> dict | None:
+        """Centred on the path's box and round in its normalised space: the path is shaded. Otherwise a
+        rectangle centred on the gradient, with the gradient's proportions, is shaded and clipped."""
+        w, h = box[2] - box[0], box[3] - box[1]
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        ax = (g.p2[0] - g.p1[0], g.p2[1] - g.p1[1])
+        ay = ((g.p3 or g.p2)[0] - g.p1[0], (g.p3 or g.p2)[1] - g.p1[1])
+        a, b = math.hypot(*ax), math.hypot(*ay)
+        if a < 1e-12 or b < 1e-12:
+            return None
+        centred = math.hypot((g.p1[0] - cx) / w, (g.p1[1] - cy) / h) * 50 <= 0.25
+        aligned = abs(ax[1]) <= 1e-6 * a and abs(ay[0]) <= 1e-6 * b
+        if not aligned and abs(ax[0]) <= 1e-6 * a and abs(ay[1]) <= 1e-6 * b:
+            # Ejes cambiados (un giro de 90 grados): lo mismo, con los radios trocados
+            aligned = True
+            a, b = b, a
+        round_ = aligned and abs(a / w - b / h) <= 1e-6 * (a / w)
+        if centred and round_:
+            rx, k, rect = a, 1.0, None
+            scale_bp = 25 * 2 * rx / w  # radio del degradado, en bp
+        elif aligned:
+            # Cuántos radios hasta la esquina más lejana de la caja: así el rectángulo la cubre
+            k = max(1.0, max(math.hypot((x - g.p1[0]) / a, (y - g.p1[1]) / b)
+                             for x in (box[0], box[2]) for y in (box[1], box[3])))
+            rect = (g.p1[0] - a * k, g.p1[1] - b * k, g.p1[0] + a * k, g.p1[1] + b * k)
+            scale_bp = 25 / k
+            w, h, cx, cy = 2 * a * k, 2 * b * k, g.p1[0], g.p1[1]
+        else:
+            self.warn("a radial gradient turned on its shape is drawn as if it were not turned")
+            rect, scale_bp = None, 25 * 2 * a / w
+        positions = [s.offset * scale_bp for s in g.stops]
+        specs = self.spread(positions, g.stops, 0, 50, self.rgb)
+        f = g.focus or g.p1
+        # El foco, en bp desde el centro, en el espacio normalizado
+        fx, fy = (f[0] - g.p1[0]) / w * 50, (f[1] - g.p1[1]) / h * 50
         name = self.declare("radial", "; ".join(specs), f"{{\\pgfpoint{{{fmt(fx, 2)}bp}}{{{fmt(fy, 2)}bp}}}}")
-        return [f"shading={name}"]
+        out = {"opts": [f"shading={name}"]}
+        if rect:
+            out["rect"] = rect
+        return out
 
     @staticmethod
     def spread(positions, stops, lo, hi, rgb) -> list[str]:
@@ -529,19 +603,25 @@ class Writer:
         self.factor_by(rest, lambda c: tuple(o for o in c.opts if is_paint(o)), part=True)
 
     def factor_by(self, cmds: list[Cmd], key_of, part: bool = False):
-        counts = Counter(key_of(c) for c in cmds)
-        names: dict[tuple, str] = {}
+        # Las órdenes agrupadas por su clave, en una sola pasada
+        groups: dict[tuple, list[Cmd]] = {}
+        keys = []
         for c in cmds:
             key = key_of(c)
-            if not key or counts[key] < self.o.style_threshold or (len(key) < 2 and len(key[0]) < 20):
+            keys.append(key)
+            if key:
+                groups.setdefault(key, []).append(c)
+        names: dict[tuple, str] = {}
+        for c, key in zip(cmds, keys):
+            if not key or len(groups[key]) < self.o.style_threshold or (len(key) < 2 and len(key[0]) < 20):
                 continue
             if key not in names:
-                group = [x for x in cmds if key_of(x) == key]
-                names[key] = self.style_name(c.kind, group)
+                names[key] = self.style_name(c.kind, groups[key])
                 self.style_defs.append((names[key], list(key)))
             if part:
                 # El estilo en el lugar de esas opciones; las demás quedan
-                rest = [o for o in c.opts if o not in key]
+                inside = set(key)
+                rest = [o for o in c.opts if o not in inside]
                 c.opts = [names[key]] + rest
             else:
                 c.opts = [names[key]]
@@ -576,6 +656,9 @@ class Writer:
                 lines.append(f"{indent}\\begin{{scope}}{opt}")
                 lines.extend(self.render_cmds(c.children, indent + "  "))
                 lines.append(f"{indent}\\end{{scope}}")
+            elif c.kind == "group":
+                # (varias órdenes que salen de un solo objeto: el comentario va antes de todas)
+                lines.extend(self.render_cmds(c.children, indent))
             elif c.kind in ("clip", "pic"):
                 lines.append(indent + c.body.replace("\n", "\n" + indent))
             elif c.kind in ("node", "image"):
@@ -585,14 +668,23 @@ class Writer:
         return lines
 
     def write(self) -> str:
-        d = self.d
-        o = self.o
-        if o.simplify != "none":
-            from .geometry import union_bbox
+        import dataclasses
 
-            box = union_bbox([d.canvas] + [i.bbox() for i in d.items]) if d.canvas else None
-            if box:
-                self.tol = tolerance(o.simplify, math.hypot(box[2] - box[0], box[3] - box[1]))
+        from .geometry import union_bbox
+
+        d = self.d
+        box = union_bbox([d.canvas] + [i.bbox() for i in d.items])
+        size = max(box[2] - box[0], box[3] - box[1]) if box else 0.0
+        precision = self.o.precision
+        if precision is None:
+            precision = auto_precision(size)
+        # Los niveles altos de --simplify escriben menos decimales
+        cap = LEVELS[self.o.simplify][1]
+        if cap is not None:
+            precision = min(precision, cap)
+        self.o = o = dataclasses.replace(self.o, precision=precision)
+        if o.simplify != "none" and box:
+            self.tol = tolerance(o.simplify, math.hypot(box[2] - box[0], box[3] - box[1]))
         self.main = self.commands(d.items)
         for name, content in d.pics.items():
             self.pics[name] = self.commands(content)
@@ -608,6 +700,8 @@ class Writer:
         if o.unit != "cm":
             popts.append(f"x=1{o.unit}, y=1{o.unit}")
         popts.extend(self.picture_opts)
+        if o.picture_options:
+            popts.append(o.picture_options)
         for name, opts in self.style_defs:
             popts.append(f"{name}/.style={{{', '.join(opts)}}}")
         for name, content in self.pics.items():
@@ -644,6 +738,13 @@ class Writer:
             text = (f"\\documentclass[tikz,border=1pt]{{standalone}}\n{libs}\\begin{{document}}\n{text}"
                     "\\end{document}\n")
         return text
+
+
+def auto_precision(size: float) -> int:
+    """Decimals for a drawing of SIZE (in the output unit): its coordinates within 1/2000 of it."""
+    if size <= 0:
+        return 3
+    return max(1, min(6, math.ceil(-math.log10(size * 5e-4))))
 
 
 def popular(values: list) -> bool:

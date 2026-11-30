@@ -12,7 +12,7 @@ UNIT_PER_PX = {"cm": 2.54 / 96, "mm": 25.4 / 96, "in": 1 / 96, "pt": 72.27 / 96,
 @dataclass
 class Options:
     unit: str = "cm"
-    precision: int = 3
+    precision: int | None = None  # None: según el tamaño del dibujo
     scale: float = 1.0
     width: float | None = None  # tamaño buscado, en la unidad de salida
     height: float | None = None
@@ -44,3 +44,31 @@ class Options:
     standalone: bool = False
     header: bool = True
     wrap: int = 100
+    picture_options: str = ""  # opciones más para el tikzpicture
+
+    def validate(self) -> Options:
+        """Checks every value (raises ValueError, saying which and what it may be), and returns self."""
+        choices = {
+            "unit": UNITS, "origin": ("canvas", "drawing", "center", "svg"), "bbox": ("drawing", "canvas", "clip"),
+            "simplify": ("none", "low", "medium", "high", "extreme"), "text": ("node", "path", "ignore"),
+            "text_mode": ("math", "escape", "raw"), "subsup": ("text", "math"),
+            "font_size": ("exact", "latex", "none"), "fonts": ("map", "none"),
+            "gradients": ("shade", "flat", "ignore"), "markers": ("arrows", "ignore"),
+            "images": ("include", "ignore"), "colors": ("smart", "inline"),
+        }
+        for name, allowed in choices.items():
+            if getattr(self, name) not in allowed:
+                raise ValueError(f"{name} must be one of {', '.join(allowed)}, not {getattr(self, name)!r}")
+        if self.precision is not None and not (isinstance(self.precision, int) and 0 <= self.precision <= 10):
+            raise ValueError("precision must be None (automatic) or a number of decimals from 0 to 10")
+        for name in ("scale", "tolerance"):
+            if not getattr(self, name) > 0:
+                raise ValueError(f"{name} must be greater than 0")
+        for name in ("width", "height"):
+            value = getattr(self, name)
+            if value is not None and not value > 0:
+                raise ValueError(f"{name} must be greater than 0")
+        if self.style_threshold < 2:
+            raise ValueError("style_threshold must be 2 or more")
+        return self
+

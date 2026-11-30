@@ -250,3 +250,57 @@ def test_bad_svg():
 def test_standalone():
     out = tikz('<rect width="5" height="5"/>', standalone=True)
     assert out.startswith("\\documentclass[tikz,border=1pt]{standalone}") and out.endswith("\\end{document}\n")
+
+
+def test_automatic_precision():
+    from py_svg2tikz.tikz import auto_precision
+
+    assert [auto_precision(s) for s in (0.5, 2.6, 10, 30, 300)] == [4, 3, 3, 2, 1]
+    out, _ = convert(svg('<rect x="1.23456" y="0" width="10" height="10"/>', 20, 20), Options(header=False))
+    assert "(0.0327," in out  # (0,53 cm de lienzo: 4 decimales)
+
+
+def test_arc_angles_get_enough_decimals():
+    big = tikz('<path d="M0 50 A 5000 5000 0 0 1 100 49" fill="none" stroke="black"/>', unit="mm")
+    angles = re.search(r"start angle=(-?[\d.]+)", big).group(1)
+    assert len(angles.split(".")[1]) >= 3
+
+
+def test_offcentre_radial_is_clipped_and_exact():
+    out = tikz('<defs><radialGradient id="r" cx="0.2" cy="0.3" r="0.4"><stop offset="0" stop-color="red"/>'
+               '<stop offset="1" stop-color="blue"/></radialGradient></defs>'
+               '<rect x="10" y="10" width="80" height="40" fill="url(#r)" stroke="black"/>')
+    assert "\\clip (0.265,1.323) rectangle (2.381,2.381);" in out
+    assert re.search(r"\\shade\[shading=svgshade1\] \(-?[\d.]+,-?[\d.]+\) rectangle", out)
+    assert "\\draw[line width=0.75pt, miter limit=4] (0.265,1.323) rectangle (2.381,2.381);" in out
+
+
+def test_userspace_linear_on_wide_box_is_clipped():
+    body = ('<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="50" y2="50">'
+            '<stop offset="0" stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient></defs>'
+            '<rect width="100" height="20" fill="url(#g)"/>')
+    assert "\\clip" in tikz(body)
+    # En unidades de la caja (lo de siempre) no hace falta
+    assert "\\clip" not in tikz(body.replace(' gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="50" y2="50"',
+                                             ' x2="1" y2="1"'))
+
+
+def test_options_are_validated():
+    with pytest.raises(ValueError, match="unit must be one of"):
+        Options(unit="furlong").validate()
+    with pytest.raises(ValueError):
+        convert(svg("<rect/>"), Options(simplify="ultra"))
+
+
+def test_picture_options():
+    assert "scale=0.5, transform shape" in tikz('<rect width="5" height="5"/>',
+                                               picture_options="scale=0.5, transform shape")
+
+
+def test_convert_file(tmp_path):
+    from py_svg2tikz import convert_file
+
+    p = tmp_path / "a.svg"
+    p.write_bytes(svg('<circle cx="5" cy="5" r="4"/>'))
+    code, warnings = convert_file(p, output=tmp_path / "a.tex", unit="mm", header=False)
+    assert "x=1mm, y=1mm" in code and (tmp_path / "a.tex").read_text() == code and warnings == []

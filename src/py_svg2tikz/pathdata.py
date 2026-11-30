@@ -21,8 +21,29 @@ class PathError(ValueError):
     pass
 
 
+_FAST = re.compile(r"([MmZzLlHhVvCcSsQqTt])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)|([,\s]+)|(.)")
+
+
 def _tokens(d: str) -> list:
     """Commands (str) and numbers (float). The flags of an arc may be written together ("a1 1 0 01 5 5")."""
+    if "a" not in d and "A" not in d:
+        # Sin arcos: una sola expresión regular basta (mucho más rápido)
+        out = []
+        for cmd, num, _, bad in _FAST.findall(d):
+            if cmd:
+                out.append(cmd)
+            elif num:
+                out.append(float(num))
+            elif bad:
+                if bad.isalpha():
+                    raise PathError(f"unknown path command {bad!r}")
+                raise PathError(f"bad path data near {bad!r}")
+        return out
+    return _slow_tokens(d)
+
+
+def _slow_tokens(d: str) -> list:
+    """The tokens of data with arcs, read character by character for their flags."""
     out: list = []
     i = 0
     arc_index = -1  # posición dentro de los argumentos de un arco, para leer sus banderas

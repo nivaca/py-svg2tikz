@@ -81,3 +81,19 @@ def test_arc_angles_after_the_y_flip():
 def test_arc_angles_none_for_turned_ellipse():
     arc = arc_from_endpoints((0, 0), 10, 4, 30, False, True, (10, 5))
     assert arc_angles(arc) is None
+
+
+def test_exact_bbox_of_curves_and_arcs():
+    from py_svg2tikz.geometry import SubPath, subpaths_bbox
+    from py_svg2tikz.pathdata import ellipse, parse_path
+
+    # Una cúbica cuyo punto más alto (y = 0.75) no es ninguno de sus puntos de control
+    box = subpaths_bbox(parse_path("M0 0 C 0 1 1 1 1 0"))
+    assert box == pytest.approx((0, 0, 1, 0.75))
+    box = subpaths_bbox(transform := ellipse(5, 5, 3, 2))
+    assert box == pytest.approx((2, 3, 8, 7))
+    turned = [SubPath(sp.start, [s.transformed(rotate(45)) for s in sp.segments]) for sp in transform]
+    a = 3 * 3 / 2 + 2 * 2 / 2
+    box = subpaths_bbox([SubPath(rotate(45).apply(sp.start), sp.segments) for sp in turned])
+    cx, cy = rotate(45).apply((5, 5))
+    assert box == pytest.approx((cx - a ** 0.5, cy - a ** 0.5, cx + a ** 0.5, cy + a ** 0.5))

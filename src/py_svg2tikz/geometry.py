@@ -277,7 +277,74 @@ def union_bbox(boxes):
 
 
 def subpaths_bbox(subpaths: list[SubPath]):
-    return bbox([p for sp in subpaths for p in sample(sp)])
+    """The exact bounding box of the subpaths (curves by their extremes, not by samples)."""
+    xmin = ymin = math.inf
+    xmax = ymax = -math.inf
+    for sp in subpaths:
+        cur = sp.start
+        xs, ys = [cur[0]], [cur[1]]
+        for s in sp.segments:
+            if isinstance(s, Line):
+                xs.append(s.end[0])
+                ys.append(s.end[1])
+            elif isinstance(s, Cubic):
+                for t in _cubic_extremes(cur, s) or ():
+                    p = cubic_point(cur, s.c1, s.c2, s.end, t)
+                    xs.append(p[0])
+                    ys.append(p[1])
+                xs.append(s.end[0])
+                ys.append(s.end[1])
+            else:
+                for p in _arc_extremes(s):
+                    xs.append(p[0])
+                    ys.append(p[1])
+                xs.append(s.end[0])
+                ys.append(s.end[1])
+            cur = s.end
+        xmin, xmax = min(xmin, min(xs)), max(xmax, max(xs))
+        ymin, ymax = min(ymin, min(ys)), max(ymax, max(ys))
+    if xmin == math.inf:
+        return None
+    return xmin, ymin, xmax, ymax
+
+
+def _cubic_extremes(p0: Point, s: Cubic) -> list[float]:
+    """The parameters in (0, 1) where the cubic turns back in x or in y."""
+    out = []
+    for i in (0, 1):
+        a0, a1, a2, a3 = p0[i], s.c1[i], s.c2[i], s.end[i]
+        # (Si los controles están entre los extremos, la curva no se sale: nada que buscar)
+        if min(a0, a3) <= min(a1, a2) and max(a1, a2) <= max(a0, a3):
+            continue
+        # La derivada, dividida por 3: a t² + b t + c
+        a = -a0 + 3 * a1 - 3 * a2 + a3
+        b = 2 * (a0 - 2 * a1 + a2)
+        c = a1 - a0
+        if abs(a) < 1e-15:
+            if abs(b) > 1e-15:
+                out.append(-c / b)
+            continue
+        disc = b * b - 4 * a * c
+        if disc < 0:
+            continue
+        r = math.sqrt(disc)
+        out += [(-b + r) / (2 * a), (-b - r) / (2 * a)]
+    return [t for t in out if 0 < t < 1]
+
+
+def _arc_extremes(s: Arc) -> list[Point]:
+    """The points of the arc where it turns back in x or in y."""
+    n11, n21, n12, n22 = s.n
+    lo, hi = sorted((s.t0, s.t0 + s.dt))
+    out = []
+    for base in (math.atan2(n12, n11), math.atan2(n22, n21)):
+        # Cada eje tiene dos extremos, a media vuelta; se buscan dentro del tramo del arco
+        k = math.ceil((lo - base) / math.pi)
+        t = base + k * math.pi
+        while t <= hi:
+            out.append(s.point(t))
+            t += math.pi
+    return out
 
 
 def point_line_distance(p: Point, a: Point, b: Point) -> float:
