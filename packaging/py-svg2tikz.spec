@@ -1,0 +1,70 @@
+# py-svg2tikz, which converts SVG drawings into TikZ code.
+# Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version. This program is distributed WITHOUT ANY
+# WARRANTY; see the LICENSE file, or <https://www.gnu.org/licenses/>.
+#
+# Build with packaging/build-rpm.sh, which makes the source tarball.
+
+Name:           py-svg2tikz
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Convert SVG drawings into clean TikZ code for LaTeX
+
+License:        GPL-3.0-or-later
+URL:            https://github.com/nivaca/py-svg2tikz
+Source0:        %{name}-%{version}.tar.gz
+
+BuildArch:      noarch
+
+BuildRequires:  python3-devel
+# For %%check: the whole test suite
+BuildRequires:  python3-pytest
+
+# Text as outlines (--text path) needs fontTools and fontconfig's fc-match
+Recommends:     python3-fonttools
+Recommends:     fontconfig
+
+%description
+py-svg2tikz converts SVG drawings into TikZ code for LaTeX. It recognises
+shapes (rectangles, rounded rectangles, circles, ellipses, elliptical arcs),
+turns repeated options into named TikZ styles, gives colours xcolor names,
+sets text as TikZ nodes (or as outlines), turns gradients into PGF shadings,
+markers into arrows.meta tips, clip paths into \clip scopes and repeated
+<use> elements into pics. Paths can be simplified at four levels. It can
+compile its result with LaTeX to check it.
+
+%prep
+%autosetup -n %{name}-%{version}
+
+%generate_buildrequires
+%pyproject_buildrequires
+
+%build
+%pyproject_wheel
+
+%install
+%pyproject_install
+%pyproject_save_files -l py_svg2tikz
+install -Dpm 0644 packaging/py-svg2tikz.1 %{buildroot}%{_mandir}/man1/py-svg2tikz.1
+
+%check
+%pyproject_check_import
+# The whole test suite on the installed package, each test file in a pytest
+# of its own, as many at once as there are processors (tools/test.py)
+export HOME="$PWD/check-home"
+%{py3_test_envvars} %{python3} tools/test.py
+%{py3_test_envvars} %{buildroot}%{_bindir}/py-svg2tikz --version | grep -q '%{version}'
+
+%files -f %{pyproject_files}
+%doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md
+%{_bindir}/py-svg2tikz
+%{_mandir}/man1/py-svg2tikz.1*
+
+%changelog
+* Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-1
+- First version: shapes recognised, styles factored, text as nodes or
+  outlines, gradients, markers, clips and pics; four levels of simplification

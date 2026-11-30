@@ -1,0 +1,183 @@
+How py-svg2tikz was made
+========================
+
+py-svg2tikz is a command-line program that converts SVG drawings into TikZ
+code for LaTeX, trying to write the code a person would write: rectangles,
+circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
+made it in November 2026. There was already a converter, svg2tikz, which
+works as an extension of Inkscape; I wanted one that stood on its own,
+with nothing but Python, and that understood the drawing a little more.
+Here I explain how it was made, in seven stages.
+
+It is free software, under the GNU General Public License, version 3 or
+later. It runs with Python's standard library only; fontTools (MIT) is
+optional, for text drawn as outlines.
+
+Nicolas Vaughan is Associate Professor of Literature at the School of Arts
+and Humanities of the Universidad de los Andes, Bogotá, Colombia.
+
+1. The plan
+-----------
+
+The first decisions were about the name and the libraries. "svg2tikz" was
+taken on PyPI by the converter of xyz2tex, so the program is py-svg2tikz,
+like my other programs. As for libraries, there are good ones for reading
+SVG (lxml, svgelements, Inkscape's own inkex), but each of them is one more
+thing to package for Fedora and to keep up to date, and the parts of SVG a
+converter needs are not so many: the XML, the path data, the transforms,
+the colours and a little CSS. I chose to write those parts with the
+standard library, and to leave fontTools as the only optional dependency,
+for the one task where it really can't be avoided, reading the shapes of
+letters.
+
+The program has three layers. `document.py` walks the SVG tree, resolves
+each element's style and transform, and fills an intermediate model
+(`model.py`) whose objects are already in TikZ's space: centimetres, with
+the y axis going up. `tikz.py` writes that model as TikZ. Between them,
+`shapes.py` recognises figures. The key choice was to apply every
+transform to the coordinates, instead of copying SVG's transforms into
+TikZ scopes: a scope with `cm={...}` for each group is faithful but
+unreadable, and once everything is in one space, a rectangle can be seen
+to be a rectangle, whatever groups it came through.
+
+2. Geometry, and the arcs
+-------------------------
+
+Paths keep only three kinds of segment: lines, cubic Béziers and
+elliptical arcs. Quadratic curves become cubics exactly. Arcs were the
+delicate part. SVG gives an arc by its end points, radii and two flags;
+the conversion to its centre follows the notes of the SVG specification
+(appendix F.6), with the radii scaled up when they are too small. I keep
+an arc as a centre and a 2×2 matrix N, so that the point at angle t is the
+centre plus N·(cos t, sin t). Any affine transform keeps an arc exact in
+this form: the matrix is simply multiplied. To write it, the matrix is
+taken apart into the two axes of the ellipse and its rotation; if the axes
+are horizontal and vertical, TikZ's `arc[start angle, end angle, x radius,
+y radius]` draws it, else it becomes Béziers, one per quarter turn. Two
+details took some care: the flip of the y axis turns the direction of
+every arc, and when the ellipse is turned by 90 degrees its radii must be
+swapped and its angles shifted. The tests check each case by comparing
+points of the arc before and after.
+
+3. Recognising shapes
+---------------------
+
+Before writing, each path is cleaned: segments of no length go, Béziers
+whose control points lie on the chord become lines, and lines that go on
+in the same direction are joined. Then each closed part is tried as a
+figure. Four lines along the axes are a `rectangle`. Four equal quarter
+circles at the corners, with lines on the edges, are a rectangle with
+`rounded corners`. A closed run of arcs with the same centre and matrix,
+turning once, is an ellipse; a closed run of Béziers is an ellipse if all
+its points lie on the ellipse of its bounding box and it turns once around
+the centre, which is how Inkscape's circles become `circle` again. A
+rotated ellipse gets `rotate around` when it is the whole path. The
+tolerance depends on the size of the path and on the number of decimals
+written, so a difference that the output could not show anyway is not
+counted as a difference.
+
+4. Styles, colours and text
+---------------------------
+
+Styles come from presentation attributes, the `style` attribute and
+`<style>` sheets. I wrote a small CSS reader for what SVG files really
+use: type, class and id selectors, descendant and child combinators,
+specificity and `!important`; @-rules are skipped, and selectors it
+doesn't understand are reported. Inheritance follows SVG's list of
+inherited properties.
+
+The writer works in two passes. First each object becomes a command with
+its options, and only the options that differ from TikZ's defaults are
+kept. Then the whole drawing is looked at: the most frequent line width,
+cap, join and font go once to the `tikzpicture`, and option lists used
+three times or more become named styles, named after their CSS class when
+they share one. At first the boxes of the test drawing did not become a
+style, because their line widths differed; a second pass now factors the
+colours and dashes alone, and leaves the rest in the command. Colours get
+xcolor's names when they are its base colours; CSS colours keep their CSS
+names, except those that xcolor already uses for another value (CSS
+`green` is not xcolor's `green`), which get a prefix.
+
+Text became nodes, placed on the baseline with the anchor of
+`text-anchor`, rotated with its transform, and with the size and family
+mapped to LaTeX. Each line of Inkscape's text, a `<tspan>` with its own
+position, is a node of its own; changes of style inside a line are
+written with `\bfseries`, `\itshape`, `\textcolor` and
+`\textsuperscript`. LaTeX's special characters are escaped, but `$...$`
+is kept as mathematics, since people who draw for LaTeX write it so.
+With `--text path`, fontTools draws the letters as outlines, with the
+font that fontconfig chooses.
+
+5. Gradients, markers, clips and pics
+-------------------------------------
+
+Gradients become PGF shadings. PGF scales a shading so that its central
+50bp square covers the bounding box of the path, then rotates it; so the
+gradient's vector is taken into that normalised square, where its angle
+and the place of each stop can be read exactly. For gradients given in
+the units of the bounding box, which is the usual case, the result is
+exact. Radial gradients are drawn centred on their shape.
+
+Markers become arrows.meta tips. The kind of tip is guessed from the
+shape (a triangle, a notched arrow, a chevron, a dot, a square, a bar), or
+from the name of the marker when it is one of Inkscape's. The first
+comparison with Inkscape showed two problems. A large tip on a curve
+pointed the wrong way: TikZ shortens the path by the length of the tip,
+and on a short curve that changes its direction; the `bending` library
+fixed it. And in SVG a marker is placed on the end of the path and may
+stand out of it, while a TikZ tip ends at the end of the path; the path is
+now lengthened by what the marker stands out (`shorten >=-...`). The
+same test, taken from svg2tikz, had markers that point inwards; the
+direction of each marker is now read from its shape (the narrow end is
+the point), and such tips get `reversed`.
+
+Clip paths become scopes with `\clip`, and group opacity a `transparency
+group`. Elements shown more than once by `<use>` become `pic`s: the
+content is drawn once without its translation, and each use places it.
+
+6. Simplifying
+--------------
+
+During the work I wanted an option to make the code shorter when exact
+fidelity is not needed, so `--simplify` came, with four levels. Its
+tolerance is a part of the drawing's diagonal. Within it, almost straight
+curves become lines, polylines are reduced with Ramer–Douglas–Peucker, and
+curves that go on smoothly are joined: the program fits one cubic, with
+the same end points and end tangents, by least squares (Schneider's
+method), and keeps it only if every point of the original curves is close
+to it. It never joins curves across a corner. The higher levels also
+write fewer decimals and drop specks smaller than the tolerance, and
+shape recognition uses the same tolerance.
+
+7. The earlier project
+----------------------
+
+Halfway through, I looked at svg2tikz, by Kjell Magne Fauske, Louis
+Devillez and others (GPL 2 or later), to see what could be learnt from
+it. Its code works through Inkscape's library, so it could not be reused
+here, but its test drawings were very useful: they were copied into
+`tests/data/svg2tikz/`, and every one of them is converted and compiled in
+the tests. Some of its ideas were also taken: the text mode set by an
+attribute of the element, the copy to the clipboard, superscripts as text
+or as mathematics, output of the drawing commands only, and the names of
+Inkscape's markers. `docs/THIRD-PARTY.md` says exactly what came from
+there.
+
+Testing
+-------
+
+The program has 183 tests. They run with `uv run python tools/test.py`,
+each test file in a process of its own, all at once, in about half a
+minute. They check the geometry (matrices, arcs and their angles after
+transforms), the reading of path data, colours and CSS, each element and
+option of the conversion by the TikZ it gives, the command line, the man
+page and the release tools; the signing of a release is tested with a key
+made for the test. Every SVG of `tests/data/` (the svg2tikz drawings and
+a drawing of my own with most features) is converted with three levels of
+simplification, and, when LuaLaTeX is installed, compiled with three sets
+of options. Besides the tests, `tools/compare.py` draws an SVG with
+Inkscape and its TikZ with LuaLaTeX side by side; I went through every
+test drawing with it, and the problems with markers described above were
+found that way. The program has 54 files of its own (besides the test
+drawings), around 9,100 lines with the documentation; of them, the Python
+code is around 6,900 lines, 4,100 of them in the program itself.

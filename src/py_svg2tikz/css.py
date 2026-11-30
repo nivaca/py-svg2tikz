@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 
 _COMMENT = re.compile(r"/\*.*?\*/", re.S)
-_COMPOUND = re.compile(r"^(\*|[A-Za-z_][\w:-]*)?((?:[.#][\w-]+)*)$")
+_COMPOUND = re.compile(r"^(\*|[A-Za-z_][\w-]*)?((?:[.#][\w-]+)*)$")
 
 
 def parse_declarations(text: str | None) -> dict[str, tuple[str, bool]]:

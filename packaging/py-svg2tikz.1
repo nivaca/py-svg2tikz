@@ -1,0 +1,150 @@
+.TH PY-SVG2TIKZ 1 "" "py-svg2tikz 0.1.0" "py-svg2tikz"
+.SH NAME
+py-svg2tikz \- convert SVG drawings into TikZ code for LaTeX
+.SH SYNOPSIS
+.B py\-svg2tikz
+[\fIOPTIONS\fR] \fISVG\fR...
+.SH DESCRIPTION
+.PP
+Convert SVG drawings into TikZ code for LaTeX.
+.PP
+Shapes are recognised (rectangles, rounded rectangles, circles, ellipses, elliptical arcs), repeated styles become named TikZ styles, colours get xcolor names, text becomes TikZ nodes, gradients become PGF shadings, markers become arrows.meta tips, clip paths become \eclip scopes and repeated <use> elements become pics.
+.SH OPTIONS
+.TP
+\fB\-h, \-\-help\fR
+show this help message and exit
+.TP
+\fB\-V, \-\-version\fR
+show program's version number and exit
+.SH OUTPUT
+.TP
+\fB\-o, \-\-output\fR FILE
+write here ('\-' is standard output; one input only)
+.TP
+\fB\-d, \-\-output\-dir\fR DIR
+write NAME.tex for each input in DIR
+.TP
+\fB\-s, \-\-standalone\fR
+a whole LaTeX document (standalone class)
+.TP
+\fB\-\-code\-only\fR
+only the drawing commands, without the tikzpicture environment (implies \-\-no\-styles, \-\-no\-hoist and \-\-colors inline)
+.TP
+\fB\-\-no\-header\fR
+no comment lines at the top
+.TP
+\fB\-\-no\-comments\fR
+no comments with the ids and layer names
+.TP
+\fB\-\-wrap\fR N
+break long paths at N characters (0: never; default 100)
+.TP
+\fB\-\-clipboard\fR
+also copy the result to the clipboard
+.TP
+\fB\-\-check\fR ENGINE
+compile the result to check it (lualatex by default, or pdflatex, xelatex)
+.TP
+\fB\-q, \-\-quiet\fR
+don't show warnings
+.SH SIZE AND COORDINATES
+.TP
+\fB\-u, \-\-unit\fR {cm,mm,pt,bp,in}
+unit of the coordinates (default cm)
+.TP
+\fB\-p, \-\-precision\fR N
+decimals of the coordinates (default 3)
+.TP
+\fB\-\-scale\fR SCALE
+scale factor (default 1: the SVG's own size)
+.TP
+\fB\-\-width\fR LENGTH
+scale to this width (e.g. 8cm, 50mm, 3in)
+.TP
+\fB\-\-height\fR LENGTH
+scale to this height (with \-\-width: fit in both)
+.TP
+\fB\-\-origin\fR {canvas,drawing,center,svg}
+where (0,0) is: the canvas' lower left corner (default), the drawing's lower left corner, the canvas' centre, or the SVG's origin
+.TP
+\fB\-\-bbox\fR {drawing,canvas,clip}
+size of the picture: what is drawn (default), the whole SVG canvas, or the canvas with what lies outside it clipped
+.TP
+\fB\-\-no\-scale\-lines\fR
+keep line widths as in the SVG when scaling (\-\-scale, \-\-width, \-\-height)
+.TP
+\fB\-\-no\-scale\-text\fR
+keep font sizes as in the SVG when scaling
+.TP
+\fB\-\-id\fR ID
+convert only the element with this id (and what it holds)
+.SH SHAPES AND STYLES
+.TP
+\fB\-\-simplify\fR {none,low,medium,high,extreme}
+simplify paths: fewer points and curves, within a tolerance that grows with the level (default none: exact)
+.TP
+\fB\-\-no\-shapes\fR
+don't recognise rectangles, circles and ellipses: plain paths
+.TP
+\fB\-\-tolerance\fR TOLERANCE
+relative tolerance of shape recognition (default 0.001)
+.TP
+\fB\-\-no\-styles\fR
+don't turn repeated options into named styles
+.TP
+\fB\-\-style\-threshold\fR N
+uses that make a named style (default 3)
+.TP
+\fB\-\-no\-hoist\fR
+don't move the most common line width, cap, join and font to the picture
+.TP
+\fB\-\-colors\fR {smart,inline}
+smart: xcolor names and \edefinecolor (default); inline: rgb values in the options
+.TP
+\fB\-\-gradients\fR {shade,flat,ignore}
+gradients as PGF shadings (default), as one colour, or left out
+.TP
+\fB\-\-markers\fR {arrows,ignore}
+markers as arrows.meta tips (default) or left out
+.TP
+\fB\-\-no\-pics\fR
+repeat what <use> repeats instead of making pics
+.SH TEXT
+.TP
+\fB\-\-text\fR {node,path,ignore}
+text as TikZ nodes (default), as outlines (needs fontTools), or left out
+.TP
+\fB\-\-texmode\fR {math,escape,raw}
+math: escape LaTeX's special characters but keep $...$ (default); escape: escape everything; raw: the text is LaTeX already
+.TP
+\fB\-\-texmode\-attribute\fR NAME
+an attribute (e.g. data\-texmode) that sets the text mode of an element and what it holds
+.TP
+\fB\-\-subsup\fR {text,math}
+superscripts and subscripts as \etextsuperscript (default) or $^{...}$
+.TP
+\fB\-\-font\-size\fR {exact,latex,none}
+exact: \efontsize (default); latex: the nearest size command (\esmall, \elarge...); none: the document's size
+.TP
+\fB\-\-no\-font\-family\fR
+don't map font families to \ermfamily, \esffamily, \ettfamily
+.SH IMAGES
+.TP
+\fB\-\-images\fR {include,ignore}
+raster images as \eincludegraphics (default) or left out
+.TP
+\fB\-\-image\-dir\fR DIR
+where to write embedded images (default: beside the output file)
+.SH EXAMPLES
+.nf
+  py\-svg2tikz drawing.svg                    TikZ code on standard output
+  py\-svg2tikz drawing.svg \-o drawing.tex     to a file
+  py\-svg2tikz \-s drawing.svg \-o fig.tex      a whole document (standalone)
+  py\-svg2tikz \-\-width 8cm \-\-simplify medium drawing.svg
+  py\-svg2tikz *.svg \-d tikz/                 many files, one .tex each
+  py\-svg2tikz drawing.svg \-\-check            compile the result with lualatex
+.fi
+.SH SEE ALSO
+The README, and docs/DESCRIPTION.md: https://github.com/nivaca/py\-svg2tikz
+.SH AUTHOR
+Nicolas Vaughan <nicolasvaughan@proton.me>

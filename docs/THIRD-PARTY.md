@@ -1,0 +1,63 @@
+Open-source software used by py-svg2tikz
+========================================
+
+*(Español: [THIRD-PARTY_es.md](THIRD-PARTY_es.md))*
+
+py-svg2tikz is free software, under the GNU General Public License,
+version 3 or later (GPL-3.0-or-later). Its code is its own: no code of the
+projects below is copied into it. The test drawings of `tests/data/svg2tikz/`
+are the one thing taken whole from another project (see svg2tikz below).
+
+What the program runs with
+--------------------------
+
+| Software | What it is used for | Licence |
+|---|---|---|
+| [Python](https://www.python.org/) 3.14 or later, with its standard library | The language of the program; `xml.etree` reads the SVG | Python Software Foundation License (PSF-2.0) |
+| [fontTools](https://github.com/fonttools/fonttools), optional | Reads the outlines of the letters, for `--text path` | MIT |
+| [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig/) (`fc-match`), optional | Finds the font file of a family, for `--text path` | MIT-style (HPND) |
+| [TeX Live](https://tug.org/texlive/) with TikZ/PGF, optional | Compiles the result, with `--check` | LPPL and others; PGF/TikZ: GPL-2.0 or LPPL-1.3c |
+
+What was taken from other projects
+----------------------------------
+
+- **svg2tikz**, by Kjell Magne Fauske, Louis Devillez and contributors,
+  <https://github.com/xyz2tex/svg2tikz>, GPL-2.0-or-later (which allows
+  its use in a GPL-3.0-or-later program).
+  - Copied: its SVG test drawings (`tests/testfiles/` and
+    `tests/fixtures/` there; `tests/data/svg2tikz/` here) and the PNG one
+    of them refers to. py-svg2tikz converts each of them in its tests and
+    compiles the results.
+  - Read, not copied: its source, `svg2tikz/tikz_export.py`, for some
+    ideas of what a converter should offer: a text mode taken from an
+    attribute of the element (`--texmode-attribute`), copying the result
+    to the clipboard (`--clipboard`), superscripts and subscripts as text
+    or as mathematics (`--subsup`), output of the drawing commands only
+    (`--code-only`), and the names of Inkscape's markers (`Arrow1` as
+    `Latex`, `Arrow2` as `Stealth`, `Stop` as a bar). Its code works
+    through Inkscape's own library (inkex); py-svg2tikz reads the SVG by
+    itself, with its own geometry, and none of that code was used.
+
+Methods taken from published work
+---------------------------------
+
+- The conversion of SVG's elliptical arcs from their end points to their
+  centre follows the implementation notes of the SVG 1.1 specification
+  (W3C, appendix F.6).
+- The joining of curves (`--simplify medium` and above) fits one cubic by
+  least squares, as in Philip J. Schneider, "An Algorithm for
+  Automatically Fitting Digitized Curves", *Graphics Gems* (1990).
+- The reduction of polylines is the Ramer–Douglas–Peucker algorithm.
+
+What is used to test and release it
+-----------------------------------
+
+| Software | What it is used for | Licence |
+|---|---|---|
+| [pytest](https://pytest.org/) | The tests | MIT |
+| [uv](https://docs.astral.sh/uv/) | The environment, the wheel and the source package; the upload to PyPI | MIT or Apache-2.0 |
+| [Inkscape](https://inkscape.org/), pdftoppm ([Poppler](https://poppler.freedesktop.org/)), [ImageMagick](https://imagemagick.org/) | `tools/compare.py`: the pictures side by side | GPL-2.0-or-later; GPL-2.0-or-later; ImageMagick License |
+| [GnuPG](https://gnupg.org/) | Signs the release files and the tag, and checks the signatures | GPL-3.0-or-later |
+| [RPM](https://rpm.org/) (rpm-build, rpm-sign) | Builds and signs the RPM, and checks its signature | GPL-2.0-or-later |
+| [copr-cli](https://github.com/fedora-copr/copr) | Sends the RPM to Copr | GPL-2.0-or-later |
+| [GitHub CLI](https://cli.github.com/) | Makes the releases on GitHub | MIT |

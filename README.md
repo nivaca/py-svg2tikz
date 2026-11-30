@@ -1,0 +1,239 @@
+py-svg2tikz
+===========
+
+*(Español: [README_es.md](README_es.md))*
+
+py-svg2tikz converts SVG drawings into TikZ code for LaTeX. It is a
+command-line program, and it tries to write the code a person would write
+by hand, not a heap of Bézier curves: a rectangle in the SVG becomes a
+`rectangle`, a circle a `circle`, an arc an `arc`, text a `\node`, and
+options that repeat become named styles.
+
+I am Nicolas Vaughan (<nicolasvaughan@proton.me>), and I wrote it in 2026.
+It is free software, under the GNU General Public License, version 3 or
+later (see "Licensing").
+
+[Nicolas Vaughan](https://artehum.uniandes.edu.co/profesores/nicolas-vaughan/)
+is Associate Professor of Literature at the School of Arts and Humanities of
+the Universidad de los Andes, Bogotá, Colombia.
+
+An example
+----------
+
+`tests/data/showcase.svg` drawn by Inkscape (left) and its TikZ drawn by
+LuaLaTeX (right):
+
+![An SVG and its TikZ](docs/img/showcase.png)
+
+A part of the code it gives:
+
+```latex
+\definecolor{steelblue}{HTML}{4682B4}
+\definecolor{lightsteelblue}{HTML}{B0C4DE}
+\begin{tikzpicture}[
+    line width=0.75pt,
+    miter limit=4,
+    every node/.style={inner sep=0pt, outer sep=0pt, font={\fontsize{9.03}{10.84}\selectfont\sffamily}},
+    box/.style={draw=steelblue, fill=lightsteelblue},
+    star/.pic={
+      \filldraw[draw=black, fill=gold, line width=1.13pt] (0,0.397) -- (0.115,0.159) -- ... -- cycle;
+    },
+  ]
+  \filldraw[box, line width=1.51pt] (0.529,6.085) rectangle (2.646,7.408);
+  \filldraw[box, line width=1.51pt, rounded corners=0.265cm] (3.175,6.085) rectangle (5.292,7.408);
+  \shadedraw[draw=black, shading=svgshade1] (1.587,4.763) circle[radius=0.794];
+  \draw[violet, dash pattern=on 4.52pt off 2.26pt, rotate around={-30:(4.233,4.763)}]
+      (4.233,4.763) ellipse[x radius=1.058, y radius=0.529];
+  \pic at (7.805,3.307) {star};
+  \node[anchor=base] at (5.292,1.323) {Centred {\bfseries bold} and \textcolor{blue}{{\itshape blue italic}}};
+\end{tikzpicture}
+```
+
+The picture is made by `uv run python tools/compare.py tests/data/showcase.svg
+-o docs/img/showcase.png`, which does the same for any SVG (it needs
+Inkscape, LaTeX, pdftoppm and ImageMagick).
+
+What it converts
+----------------
+
+* **Shapes.** `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`,
+  `<polygon>` and `<path>` (every command of the path data, arcs
+  included). After all the transforms are applied, a closed path of four
+  lines along the axes becomes a `rectangle`; with four equal quarter
+  circles at the corners, a `rectangle` with `rounded corners`; a closed
+  curve that stays on an ellipse (as Inkscape writes circles, with four
+  Béziers) becomes a `circle` or an `ellipse`, with `rotate around` if it
+  is turned. Elliptical arcs whose axes are horizontal and vertical are
+  written as `arc`; the others as Béziers. Straight Béziers become lines,
+  and lines that go on in the same direction are joined.
+* **Styles.** Fill, stroke, line width, dashes, caps, joins, miter limit,
+  opacities and the even-odd rule, from presentation attributes, the
+  `style` attribute and `<style>` sheets (type, class and id selectors,
+  descendant and child combinators, specificity, `!important`). The most
+  common line width, cap, join and font go once to the `tikzpicture`
+  (if two or more commands use them, and more than any other value);
+  option lists used three times or more become named styles, named after
+  their CSS class when they have one; when only their colours and dashes
+  repeat, those become the style and the rest stays. Defaults are left out.
+* **Colours.** The base colours of xcolor by their names (`red`, `teal`);
+  CSS colours by their CSS names (`steelblue`), with `\definecolor`; any
+  other colour by its code (`cFF8800`). `--colors inline` writes them in
+  the options instead.
+* **Text.** `<text>` and `<tspan>` become `\node`s, placed on the
+  baseline, with the anchor of `text-anchor`, the rotation of the
+  transform, the size (`\fontsize`, or the nearest `\small`, `\large`...)
+  and the family (`\rmfamily`, `\sffamily`, `\ttfamily`). Bold, italic,
+  colour, size and superscripts inside a line are written with LaTeX
+  commands. LaTeX's special characters are escaped, but `$...$` is kept as
+  mathematics. With `--text path` the letters are drawn as outlines, with
+  fontTools.
+* **Gradients.** Linear and radial gradients become PGF shadings, declared
+  once, with the stops in their places and the angle of the gradient.
+* **Markers.** Arrow heads become arrows.meta tips (`Latex`, `Stealth`,
+  `Triangle`, `Straight Barb`, `Circle`, `Square`, `Bar`, `Kite`), with the
+  size, direction, colour and overhang of the marker.
+* **Clipping and groups.** `clip-path` becomes a scope with `\clip`; group
+  opacity a `transparency group`. Groups without either are not written
+  as scopes (their transforms are already in the coordinates); Inkscape's
+  layer names and the ids given by hand stay as comments.
+* **Reuse.** An element shown by `<use>` more than once becomes a `pic`,
+  drawn once and placed where it goes.
+* **Images.** PNG and JPEG images, embedded or not, become
+  `\includegraphics` nodes; embedded ones are written beside the output.
+
+Masks, filters, patterns, `textPath` and flowed text are not converted:
+the program says so in a warning, and draws what it can (a pattern as a
+plain colour, text on a path on a straight line). A gradient on a stroke
+is drawn in one colour.
+
+Installation
+------------
+
+It needs Python 3.14 or later and nothing else: it uses only the standard
+library. `--text path` also needs [fontTools](https://github.com/fonttools/fonttools)
+and fontconfig's `fc-match`, and `--check` a LaTeX installation.
+
+* **Fedora** (44 or later), from Copr:
+
+  ```bash
+  sudo dnf copr enable nivaca/py-svg2tikz
+  sudo dnf install py-svg2tikz
+  ```
+
+* **From PyPI**, with [pipx](https://pipx.pypa.io/) or uv:
+
+  ```bash
+  pipx install py-svg2tikz            # or: uv tool install py-svg2tikz
+  pipx install "py-svg2tikz[text]"    # with fontTools, for --text path
+  ```
+
+* **From the source**, with [uv](https://docs.astral.sh/uv/):
+
+  ```bash
+  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  cd py-svg2tikz
+  uv run py-svg2tikz drawing.svg
+  ```
+
+Every version is in the releases on
+[Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
+[GitHub](https://github.com/nivaca/py-svg2tikz/releases): the wheel, the
+source package, a ZIP of the source and the RPM, each signed (see
+"Signatures").
+
+Use
+---
+
+```bash
+py-svg2tikz drawing.svg                  # the TikZ on standard output
+py-svg2tikz drawing.svg -o drawing.tex   # to a file
+py-svg2tikz -s drawing.svg -o fig.tex    # a whole document (standalone class)
+py-svg2tikz *.svg -d tikz/               # many files, one .tex each
+py-svg2tikz drawing.svg --width 8cm      # scaled to 8 cm wide
+py-svg2tikz drawing.svg --check          # compile the result with lualatex
+```
+
+Without `-s`, the output is a `tikzpicture` (with the colour definitions
+and shadings before it), to be put in a document that loads TikZ; a
+comment at the top says which libraries it needs
+(`\usetikzlibrary{arrows.meta,bending}` when there are arrows). It can
+also be read from standard input (`-`), and SVGZ files are read as well.
+
+The options, by group (`py-svg2tikz --help`, or `man py-svg2tikz`, has
+them all):
+
+* **Output**: `-o FILE`, `-d DIR`, `-s` (standalone document),
+  `--code-only` (only the drawing commands), `--no-header`,
+  `--no-comments`, `--wrap N`, `--clipboard`, `--check [ENGINE]`, `-q`.
+* **Size and coordinates**: `--unit cm|mm|pt|bp|in`, `--precision N`
+  (decimals), `--scale`, `--width`, `--height`, `--origin
+  canvas|drawing|center|svg` (where (0,0) is), `--bbox
+  drawing|canvas|clip` (the size of the picture), `--no-scale-lines`,
+  `--no-scale-text`, `--id ID` (only that element).
+* **Shapes and styles**: `--simplify LEVEL`, `--no-shapes`,
+  `--tolerance`, `--no-styles`, `--style-threshold N`, `--no-hoist`,
+  `--colors smart|inline`, `--gradients shade|flat|ignore`, `--markers
+  arrows|ignore`, `--no-pics`.
+* **Text**: `--text node|path|ignore`, `--texmode math|escape|raw`,
+  `--texmode-attribute NAME` (an attribute, such as `data-texmode`, that
+  sets the mode of an element and what it holds), `--subsup text|math`,
+  `--font-size exact|latex|none`, `--no-font-family`.
+* **Images**: `--images include|ignore`, `--image-dir DIR`.
+
+### Simplifying
+
+`--simplify` makes the code shorter at the cost of a small difference in
+the drawing. The tolerance grows with the level, as a part of the size of
+the drawing (its diagonal):
+
+| Level | Tolerance | What changes |
+|---|---|---|
+| `none` (default) | — | Nothing is moved: only exact cleaning and shape recognition |
+| `low` | 0.05 % | Lines and curves that are almost straight are joined or straightened |
+| `medium` | 0.2 % | Also: polylines lose the points they don't need (Ramer–Douglas–Peucker), and curves that go on smoothly are joined into one |
+| `high` | 0.6 % | Also: two decimals at most, and specks smaller than the tolerance are left out |
+| `extreme` | 1.5 % | The same, with a larger tolerance |
+
+Shape recognition uses the same tolerance, so at the higher levels what
+is nearly a circle becomes a circle.
+
+Testing
+-------
+
+```bash
+uv run python tools/test.py
+```
+
+runs the 183 tests, each test file in a process of its own, all at once.
+They check the geometry, the reading of paths, colours and CSS, each
+element and option of the conversion, the command line, and the release
+tools; every SVG of `tests/data/` is converted with three levels of
+simplification and, if LuaLaTeX is installed, compiled.
+
+Signatures
+----------
+
+Every file of a release has a detached signature (`FILE.asc`), and
+`SHA256SUMS` lists them all, signed too; the RPM is signed inside, and so
+is the git tag. They are checked with the public key published with each
+release, `RPM-GPG-KEY-py-svg2tikz`:
+
+```bash
+gpg --import RPM-GPG-KEY-py-svg2tikz
+gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c SHA256SUMS
+```
+
+Licensing
+---------
+
+py-svg2tikz is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See [LICENSE](LICENSE).
+
+The test drawings in `tests/data/svg2tikz/` come from
+[svg2tikz](https://github.com/xyz2tex/svg2tikz), by Kjell Magne Fauske,
+Louis Devillez and others (GPL 2 or later), and some of its ideas were
+taken; [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) says what, and lists the
+software py-svg2tikz uses. How it was made is told in
+[docs/DESCRIPTION.md](docs/DESCRIPTION.md).

@@ -145,10 +145,6 @@ class Arc:
         ct, st = math.cos(t), math.sin(t)
         return (self.center[0] + n11 * ct + n12 * st, self.center[1] + n21 * ct + n22 * st)
 
-    def axes(self) -> tuple[float, float, float, float]:
-        """(rx, ry, psi_deg, u0_deg, sign): the ellipse as R(psi)·diag(rx, ry), see canonical()."""
-        return canonical_ellipse(self.n)[:4]
-
     def transformed(self, m: Matrix) -> Arc:
         n11, n21, n12, n22 = self.n
         a, b, c, d = m.a, m.b, m.c, m.d

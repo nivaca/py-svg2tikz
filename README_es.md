@@ -1,0 +1,222 @@
+py-svg2tikz
+===========
+
+*(English: [README.md](README.md))*
+
+py-svg2tikz convierte dibujos SVG en código TikZ para LaTeX. Es un programa
+de línea de órdenes, y procura escribir el código que alguien escribiría a
+mano, no un montón de curvas de Bézier: un rectángulo del SVG pasa a ser
+un `rectangle`, un círculo un `circle`, un arco un `arc`, el texto un
+`\node`, y las opciones que se repiten se vuelven estilos con nombre.
+
+Soy Nicolas Vaughan (<nicolasvaughan@proton.me>) y lo escribí en 2026. Es
+software libre, bajo la Licencia Pública General de GNU, versión 3 o
+posterior (véase «Licencia»).
+
+[Nicolas Vaughan](https://artehum.uniandes.edu.co/profesores/nicolas-vaughan/)
+es profesor asociado de Literatura en la Facultad de Artes y Humanidades
+de la Universidad de los Andes, Bogotá, Colombia.
+
+Un ejemplo
+----------
+
+`tests/data/showcase.svg` dibujado por Inkscape (izquierda) y su TikZ
+dibujado por LuaLaTeX (derecha):
+
+![Un SVG y su TikZ](docs/img/showcase.png)
+
+El código de ese ejemplo (una parte) está en el [README](README.md) en
+inglés. La imagen la hace `uv run python tools/compare.py
+tests/data/showcase.svg -o docs/img/showcase.png`, que sirve para cualquier
+SVG (necesita Inkscape, LaTeX, pdftoppm e ImageMagick).
+
+Qué convierte
+-------------
+
+* **Figuras.** `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`,
+  `<polygon>` y `<path>` (todos los comandos de los trazados, arcos
+  incluidos). Ya aplicadas las transformaciones, un trazado cerrado de
+  cuatro rectas paralelas a los ejes es un `rectangle`; con cuatro cuartos
+  de círculo iguales en las esquinas, un `rectangle` con `rounded
+  corners`; una curva cerrada que no se sale de una elipse (así escribe
+  Inkscape los círculos, con cuatro Béziers) es un `circle` o una
+  `ellipse`, con `rotate around` si está girada. Los arcos elípticos de
+  ejes horizontal y vertical se escriben como `arc`; los demás, como
+  Béziers. Las Béziers rectas pasan a rectas, y las rectas que siguen en la
+  misma dirección se juntan.
+* **Estilos.** Relleno, trazo, grosor, guiones, extremos, uniones, límite
+  de inglete, opacidades y la regla par-impar, de los atributos de
+  presentación, del atributo `style` y de las hojas `<style>` (selectores
+  de tipo, clase e id, de descendiente y de hijo, especificidad,
+  `!important`). El grosor, los extremos, las uniones y la letra más
+  frecuentes van una sola vez al `tikzpicture` (si los usan dos órdenes o
+  más, y más que cualquier otro valor); las listas de opciones que se
+  repiten tres veces o más se vuelven estilos con nombre (el de su clase de
+  CSS, si la tienen); si lo que se repite son solo los colores y los
+  guiones, eso es el estilo y lo demás se queda.
+* **Colores.** Los básicos de xcolor por su nombre (`red`, `teal`); los de
+  CSS por su nombre de CSS (`steelblue`), con `\definecolor`; los demás por
+  su código (`cFF8800`). Con `--colors inline` se escriben en las
+  opciones mismas.
+* **Texto.** `<text>` y `<tspan>` pasan a `\node`, sobre la línea de base,
+  con el ancla de `text-anchor`, el giro de la transformación, el tamaño
+  (`\fontsize`, o el más cercano de `\small`, `\large`...) y la familia
+  (`\rmfamily`, `\sffamily`, `\ttfamily`). La negrita, la cursiva, el
+  color, el tamaño y los superíndices dentro de una línea se escriben con
+  órdenes de LaTeX. Los caracteres especiales de LaTeX se escapan, pero
+  `$...$` queda como matemáticas. Con `--text path` las letras se dibujan
+  como contornos, con fontTools.
+* **Degradados.** Los lineales y los radiales pasan a sombreados de PGF,
+  declarados una vez, con las paradas en su lugar y el ángulo del
+  degradado.
+* **Marcadores.** Las puntas de flecha pasan a puntas de arrows.meta
+  (`Latex`, `Stealth`, `Triangle`, `Straight Barb`, `Circle`, `Square`,
+  `Bar`, `Kite`), con el tamaño, la dirección, el color y lo que
+  sobresalen del trazado.
+* **Recortes y grupos.** `clip-path` pasa a un scope con `\clip`; la
+  opacidad de un grupo, a un `transparency group`. Los grupos sin una ni
+  otra no se escriben como scope (sus transformaciones ya están en las
+  coordenadas); los nombres de capa de Inkscape y los ids puestos a mano
+  quedan como comentarios.
+* **Repeticiones.** Lo que `<use>` muestra más de una vez pasa a un `pic`,
+  dibujado una vez y puesto donde va.
+* **Imágenes.** Las PNG y JPEG, incrustadas o no, pasan a nodos con
+  `\includegraphics`; las incrustadas se escriben junto a la salida.
+
+Las máscaras, los filtros, los patrones, `textPath` y el texto fluido de
+Inkscape no se convierten: el programa lo avisa y dibuja lo que puede (un
+patrón como un color, el texto sobre un trazado en línea recta). Un
+degradado en un trazo se dibuja de un solo color.
+
+Instalación
+-----------
+
+Necesita Python 3.14 o posterior y nada más: solo usa la biblioteca
+estándar. `--text path` necesita además
+[fontTools](https://github.com/fonttools/fonttools) y `fc-match`, de
+fontconfig, y `--check` una instalación de LaTeX.
+
+* **Fedora** (44 o posterior), desde Copr:
+
+  ```bash
+  sudo dnf copr enable nivaca/py-svg2tikz
+  sudo dnf install py-svg2tikz
+  ```
+
+* **Desde PyPI**, con [pipx](https://pipx.pypa.io/) o uv:
+
+  ```bash
+  pipx install py-svg2tikz            # o: uv tool install py-svg2tikz
+  pipx install "py-svg2tikz[text]"    # con fontTools, para --text path
+  ```
+
+* **Desde el código fuente**, con [uv](https://docs.astral.sh/uv/):
+
+  ```bash
+  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  cd py-svg2tikz
+  uv run py-svg2tikz dibujo.svg
+  ```
+
+Cada versión está en las publicaciones de
+[Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
+[GitHub](https://github.com/nivaca/py-svg2tikz/releases): la rueda, el
+paquete fuente, un ZIP del código y el RPM, todos firmados (véase
+«Firmas»).
+
+Uso
+---
+
+```bash
+py-svg2tikz dibujo.svg                   # el TikZ a la salida estándar
+py-svg2tikz dibujo.svg -o dibujo.tex     # a un archivo
+py-svg2tikz -s dibujo.svg -o fig.tex     # un documento entero (clase standalone)
+py-svg2tikz *.svg -d tikz/               # muchos archivos, un .tex por cada uno
+py-svg2tikz dibujo.svg --width 8cm       # a 8 cm de ancho
+py-svg2tikz dibujo.svg --check           # compila el resultado con lualatex
+```
+
+Sin `-s`, la salida es un `tikzpicture` (con las definiciones de colores y
+los sombreados antes), para un documento que cargue TikZ; un comentario al
+principio dice qué bibliotecas necesita (`\usetikzlibrary{arrows.meta,bending}`
+cuando hay flechas). También lee de la entrada estándar (`-`) y archivos
+SVGZ.
+
+Las opciones, por grupos (todas están en `py-svg2tikz --help` y en `man
+py-svg2tikz`):
+
+* **Salida**: `-o ARCHIVO`, `-d CARPETA`, `-s` (documento standalone),
+  `--code-only` (solo las órdenes de dibujo), `--no-header`,
+  `--no-comments`, `--wrap N`, `--clipboard`, `--check [MOTOR]`, `-q`.
+* **Tamaño y coordenadas**: `--unit cm|mm|pt|bp|in`, `--precision N`
+  (decimales), `--scale`, `--width`, `--height`, `--origin
+  canvas|drawing|center|svg` (dónde está el (0,0)), `--bbox
+  drawing|canvas|clip` (el tamaño del dibujo), `--no-scale-lines`,
+  `--no-scale-text`, `--id ID` (solo ese elemento).
+* **Figuras y estilos**: `--simplify NIVEL`, `--no-shapes`, `--tolerance`,
+  `--no-styles`, `--style-threshold N`, `--no-hoist`, `--colors
+  smart|inline`, `--gradients shade|flat|ignore`, `--markers
+  arrows|ignore`, `--no-pics`.
+* **Texto**: `--text node|path|ignore`, `--texmode math|escape|raw`,
+  `--texmode-attribute NOMBRE` (un atributo, como `data-texmode`, que fija
+  el modo de un elemento y de lo que contiene), `--subsup text|math`,
+  `--font-size exact|latex|none`, `--no-font-family`.
+* **Imágenes**: `--images include|ignore`, `--image-dir CARPETA`.
+
+### Simplificar
+
+`--simplify` acorta el código a cambio de una diferencia pequeña en el
+dibujo. La tolerancia crece con el nivel, como fracción del tamaño del
+dibujo (su diagonal):
+
+| Nivel | Tolerancia | Qué cambia |
+|---|---|---|
+| `none` (por omisión) | — | Nada se mueve: solo la limpieza exacta y el reconocimiento de figuras |
+| `low` | 0,05 % | Las rectas y curvas casi rectas se juntan o se enderezan |
+| `medium` | 0,2 % | Además, las poligonales pierden los puntos que sobran (Ramer–Douglas–Peucker) y las curvas que siguen sin quiebre se juntan en una |
+| `high` | 0,6 % | Además, dos decimales a lo sumo, y fuera las motas más pequeñas que la tolerancia |
+| `extreme` | 1,5 % | Lo mismo, con una tolerancia mayor |
+
+El reconocimiento de figuras usa la misma tolerancia: en los niveles altos,
+lo que es casi un círculo pasa a ser un círculo.
+
+Pruebas
+-------
+
+```bash
+uv run python tools/test.py
+```
+
+corre las 183 pruebas, cada archivo en un proceso propio, todos a la vez.
+Comprueban la geometría, la lectura de trazados, colores y CSS, cada
+elemento y opción de la conversión, la línea de órdenes y las herramientas
+de publicación; cada SVG de `tests/data/` se convierte con tres niveles de
+simplificación y, si está LuaLaTeX, se compila.
+
+Firmas
+------
+
+Cada archivo de una versión tiene su firma separada (`ARCHIVO.asc`), y
+`SHA256SUMS` los lista a todos, también firmado; el RPM va firmado por
+dentro, y la etiqueta de git también. Se comprueban con la clave pública
+que se publica con cada versión, `RPM-GPG-KEY-py-svg2tikz`:
+
+```bash
+gpg --import RPM-GPG-KEY-py-svg2tikz
+gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c SHA256SUMS
+```
+
+Licencia
+--------
+
+py-svg2tikz es software libre: puede redistribuirse y modificarse bajo los
+términos de la Licencia Pública General de GNU publicada por la Free
+Software Foundation, versión 3 o (a su elección) cualquier versión
+posterior. Véase [LICENSE](LICENSE).
+
+Los dibujos de prueba de `tests/data/svg2tikz/` vienen de
+[svg2tikz](https://github.com/xyz2tex/svg2tikz), de Kjell Magne Fauske,
+Louis Devillez y otros (GPL 2 o posterior), y de allí se tomaron algunas
+ideas; [docs/THIRD-PARTY_es.md](docs/THIRD-PARTY_es.md) dice cuáles, y
+lista el software que py-svg2tikz usa. Cómo se hizo lo cuenta
+[docs/DESCRIPCIÓN_es.md](docs/DESCRIPCIÓN_es.md).

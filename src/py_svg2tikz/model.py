@@ -47,6 +47,9 @@ class Marker:
     open: bool
     length: float  # en pt
     width: float  # en pt
+    color: Color | None = None  # si el marcador tiene color propio
+    extend: float = 0.0  # pt que la punta sobresale del final del trazado
+    reversed: bool = False  # la punta mira hacia dentro del trazado
 
 
 @dataclass
@@ -124,6 +127,7 @@ class TextItem(Item):
     color: Color | None = None
     opacity: float = 1.0
     baseline: str = "base"  # base, mid, top (dominant-baseline)
+    mode: str = ""  # modo del texto, si un atributo lo cambia (--texmode-attribute)
 
     def translated(self, dx, dy):
         self.pos = (self.pos[0] + dx, self.pos[1] + dy)

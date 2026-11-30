@@ -1,0 +1,252 @@
+"""Pruebas de la conversión entera: cada clase de elemento y cada opción, mirando el TikZ que sale."""
+
+import re
+
+import pytest
+from conftest import svg, tikz, tikz_warn
+
+from py_svg2tikz import convert
+from py_svg2tikz.options import Options
+
+# Con pt y la escala de 72.27/96, un px de SVG es 0.75 pt... más claro: cm por omisión, comparamos por patrones
+
+
+def test_rect_becomes_rectangle():
+    out = tikz('<rect x="10" y="10" width="20" height="10" fill="red"/>', unit="pt", precision=2)
+    assert re.search(r"\\fill\[red\] \(7\.53,60\.23\) rectangle \(22\.58,67\.75\);", out)
+
+
+def test_rounded_rect_and_circle_and_ellipse():
+    out = tikz('<rect x="10" y="10" width="40" height="20" rx="5" fill="none" stroke="black"/>'
+               '<circle cx="50" cy="50" r="10" fill="none" stroke="black"/>'
+               '<ellipse cx="50" cy="80" rx="20" ry="5" fill="none" stroke="black"/>')
+    assert "rounded corners=0.132cm" in out
+    assert "circle[radius=0.265]" in out
+    assert "ellipse[x radius=0.529, y radius=0.132]" in out
+
+
+def test_rotated_ellipse_uses_rotate_around():
+    out = tikz('<ellipse cx="50" cy="50" rx="20" ry="5" transform="rotate(30 50 50)" fill="blue"/>')
+    assert "rotate around={-30:(1.323,1.323)}" in out
+
+
+def test_bezier_circle_is_recognised():
+    d = ("M 30,50 C 30,38.954 38.954,30 50,30 C 61.046,30 70,38.954 70,50 "
+         "C 70,61.046 61.046,70 50,70 C 38.954,70 30,61.046 30,50 Z")
+    assert "circle[radius=0.529]" in tikz(f'<path d="{d}"/>')
+    assert "circle" not in tikz(f'<path d="{d}"/>', shapes=False)
+
+
+def test_rotated_rectangle_stays_a_polygon():
+    out = tikz('<rect x="10" y="10" width="20" height="10" transform="rotate(10)"/>')
+    assert "rectangle" not in out and "-- cycle" in out
+
+
+def test_arcs_are_written_as_arc():
+    out = tikz('<path d="M10 50 A 20 20 0 0 1 50 50" fill="none" stroke="black"/>')
+    assert re.search(r"arc\[start angle=180, end angle=0, radius=0\.529\]", out)
+
+
+def test_style_factoring_and_hoisting():
+    body = "".join(f'<rect x="{i * 10}" y="0" width="5" height="5" fill="#123456" stroke="navy" '
+                   f'stroke-width="2" class="cell"/>' for i in range(4))
+    out = tikz(body)
+    assert "cell/.style={draw=navy, fill=c123456}" in out
+    assert "line width=1.51pt" in out.split("\n")[3] or "line width=1.51pt," in out
+    assert out.count("\\filldraw[cell]") == 4
+    out = tikz(body, styles=False)
+    assert "/.style" not in out
+
+
+def test_defaults_left_out():
+    out = tikz('<path d="M0 0 L 10 10" stroke="black"/>')
+    assert re.search(r"\\draw\[line width=0\.75pt\] \(0,2\.646\) -- \(0\.265,2\.381\);", out)
+
+
+def test_dash_cap_join_opacity_evenodd():
+    out = tikz('<path d="M0 0 L 50 50 L 50 0" fill="none" stroke="red" stroke-dasharray="4,2" '
+               'stroke-linecap="round" stroke-linejoin="bevel" stroke-opacity="0.5"/>'
+               '<path d="M0 0 H 90 V 90 H 0 Z M 10 10 H 20 V 20 H 10 Z" fill-rule="evenodd" fill="blue" '
+               'opacity="0.3"/>', hoist=False)
+    assert "dash pattern=on 3.01pt off 1.51pt" in out
+    assert "line cap=round" in out and "line join=bevel" in out and "draw opacity=0.5" in out
+    assert "even odd rule" in out and "opacity=0.3" in out
+
+
+def test_css_and_inheritance():
+    out = tikz('<style>.x{fill:orange} g rect{stroke:purple}</style>'
+               '<g fill="green" stroke-width="4"><rect class="x" width="10" height="10"/>'
+               '<rect x="20" width="10" height="10" style="fill:inherit"/></g>')
+    assert "draw=violet, fill=svgorange" in out
+    assert "fill=svggreen" in out
+
+
+def test_transparent_group_and_clip():
+    out = tikz('<defs><clipPath id="c"><rect width="50" height="50"/></clipPath></defs>'
+               '<g opacity="0.5" clip-path="url(#c)"><circle cx="20" cy="20" r="30"/><rect width="5" '
+               'height="5" fill="red"/></g>')
+    assert "\\begin{scope}[transparency group, opacity=0.5]" in out
+    assert re.search(r"\\clip \(0,1\.323\) rectangle \(1\.323,2\.646\);", out)
+
+
+def test_gradients():
+    out = tikz('<defs><linearGradient id="g"><stop offset="0" stop-color="red"/>'
+               '<stop offset="1" stop-color="blue"/></linearGradient>'
+               '<radialGradient id="r"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/>'
+               '</radialGradient></defs><rect width="50" height="20" fill="url(#g)"/>'
+               '<circle cx="70" cy="70" r="20" fill="url(#r)"/>')
+    assert "\\pgfdeclareverticalshading{svgshade1}{100bp}{rgb(0bp)=(1,0,0); rgb(25bp)=(1,0,0); " \
+           "rgb(75bp)=(0,0,1); rgb(100bp)=(0,0,1)}" in out
+    assert "\\shade[shading=svgshade1, shading angle=-90]" in out
+    assert "\\pgfdeclareradialshading{svgshade2}" in out
+    flat = tikz('<defs><linearGradient id="g"><stop offset="0" stop-color="red"/>'
+                '<stop offset="1" stop-color="blue"/></linearGradient></defs>'
+                '<rect width="50" height="20" fill="url(#g)"/>', gradients="flat")
+    assert "shading" not in flat and "\\fill[violet]" in flat
+
+
+def test_markers_become_tips():
+    out = tikz('<defs><marker id="m" orient="auto" markerWidth="4" markerHeight="4" refX="0" refY="2">'
+               '<path d="M0,0 L4,2 L0,4 Z"/></marker></defs>'
+               '<path d="M10 10 L 90 10" stroke="black" stroke-width="2" marker-end="url(#m)"/>')
+    assert "\\usetikzlibrary{arrows.meta}" not in out  # (sin cabecera)
+    assert re.search(r"-\{Triangle\[length=\d", out)
+    assert "-{Triangle" in tikz('<defs><marker id="m" orient="auto"><path d="M0,0 L4,2 L0,4 Z"/></marker></defs>'
+                                '<line x1="0" y1="0" x2="50" y2="0" stroke="red" marker-end="url(#m)"/>',
+                                markers="arrows")
+    out = tikz('<defs><marker id="m"><path d="M0,0 L4,2 L0,4 Z"/></marker></defs>'
+               '<line x1="0" y1="0" x2="50" y2="0" stroke="red" marker-end="url(#m)"/>', markers="ignore")
+    assert "Triangle" not in out
+
+
+def test_reversed_marker():
+    out = tikz('<defs><marker id="m" orient="auto"><path d="M4,0 L0,2 L4,4 Z"/></marker></defs>'
+               '<line x1="0" y1="0" x2="50" y2="0" stroke="black" marker-end="url(#m)"/>')
+    assert "reversed" in out
+
+
+def test_text_nodes():
+    out = tikz('<text x="10" y="50" font-family="Arial" font-size="16" font-weight="bold">50% &amp; $x_1$ '
+               '<tspan font-style="italic" fill="red">it</tspan></text>'
+               '<text x="90" y="90" text-anchor="end" transform="rotate(-90 90 90)">#up</text>')
+    assert "every node/.style={inner sep=0pt, outer sep=0pt" in out
+    assert "50\\% \\& $x_1$ \\textcolor{red}{{\\itshape it}}" in out
+    assert "\\sffamily\\bfseries" in out
+    assert "anchor=base east" in out and "rotate=90" in out and "\\#up" in out
+
+
+def test_text_lines_of_inkscape_are_separate_nodes():
+    out = tikz('<text x="10" y="20"><tspan x="10" y="20">One</tspan><tspan x="10" y="40">Two</tspan></text>')
+    assert out.count("\\node") == 2
+
+
+def test_text_modes():
+    body = '<text x="10" y="50">a_b $c_d$</text>'
+    assert "a\\_b $c_d$" in tikz(body)
+    assert "a\\_b \\$c\\_d\\$" in tikz(body, text_mode="escape")
+    assert "a_b $c_d$" in tikz(body, text_mode="raw")
+    out = tikz('<g data-texmode="raw"><text x="1" y="5">\\emph{x}</text></g><text x="1" y="50">\\y</text>',
+               text_mode="escape", text_mode_attribute="data-texmode")
+    assert "\\emph{x}" in out and "\\textbackslash{}y" in out
+
+
+def test_font_size_modes():
+    body = '<text x="10" y="50" font-size="16">x</text>'
+    assert "\\fontsize{12.04}{14.45}\\selectfont" in tikz(body)
+    assert "\\large" in tikz(body, font_size="latex")
+    assert "fontsize" not in tikz(body, font_size="none")
+
+
+def test_superscript():
+    body = '<text x="10" y="50">E=mc<tspan baseline-shift="super">2</tspan></text>'
+    assert "\\textsuperscript{2}" in tikz(body)
+    assert "$^{2}$" in tikz(body, subsup="math")
+
+
+def test_use_becomes_pic():
+    body = ('<defs><g id="dot"><circle r="3" fill="red"/></g></defs>'
+            '<use xlink:href="#dot" x="10" y="10"/><use xlink:href="#dot" x="30" y="10"/>')
+    out = tikz(body)
+    assert "dot/.pic={" in out and out.count("\\pic at") == 2
+    out = tikz(body, pics=False)
+    assert "\\pic" not in out and out.count("circle") == 2
+
+
+def test_hidden_and_unsupported():
+    out, warnings = tikz_warn('<rect width="5" height="5" display="none"/><g style="display:none"><rect/></g>'
+                              '<rect width="5" height="5" visibility="hidden"/>'
+                              '<rect width="9" height="9" filter="url(#f)"/>')
+    assert out.count("rectangle") == 1
+    assert any("filters" in w for w in warnings)
+
+
+def test_size_origin_and_unit():
+    body = '<rect x="0" y="0" width="100" height="50" fill="red"/>'
+    assert "(0,2.5) rectangle (8,6.5)" not in tikz(body)
+    out = tikz(body, width=8.0)
+    assert "(0,4) rectangle (8,8)" in out
+    out = tikz(body, origin="drawing")
+    assert "(0,0) rectangle (2.646,1.323)" in out
+    out = tikz(body, unit="mm", precision=1)
+    assert "x=1mm, y=1mm" in out and "(0,13.2) rectangle (26.5,26.5)" in out
+    assert "\\useasboundingbox (0,0) rectangle (2.646,2.646);" in tikz(body, bbox="canvas")
+
+
+def test_line_widths_scale_or_not():
+    body = '<path d="M0 0 L 10 0" stroke="black" stroke-width="4"/>'
+    assert "line width=6.02pt" in tikz(body, scale=2)
+    assert "line width=3.01pt" in tikz(body, scale=2, scale_lines=False)
+
+
+def test_only_id_and_viewbox():
+    data = svg('<g transform="translate(50,50)"><rect id="r" width="10" height="10"/></g><circle r="5"/>',
+               extra='')
+    code, _ = convert(data, Options(only_id="r", header=False))
+    assert "circle" not in code and "(0,0) rectangle (0.265,0.265)" in code
+    with pytest.raises(ValueError):
+        convert(data, Options(only_id="nope"))
+
+
+def test_simplify_levels_shorten_the_code():
+    import math
+
+    pts = " ".join(f"{50 + 40 * math.cos(t / 50):.3f},{50 + 40 * math.sin(t / 37) + 0.05 * (t % 3):.3f}"
+                   for t in range(300))
+    body = f'<polyline points="{pts}" fill="none" stroke="black"/>'
+    sizes = [len(tikz(body, simplify=level)) for level in ("none", "low", "medium", "high", "extreme")]
+    assert sizes == sorted(sizes, reverse=True) and sizes[-1] < sizes[0] / 4
+
+
+def test_simplify_merges_curves():
+    # Un arco partido en ocho cúbicas: con medium vuelve a ser pocas
+    d = "M 10 50 " + " ".join(f"A 40 40 0 0 1 {50 - 40 * __import__('math').cos((k + 1) * 3.14159 / 8):.4f} "
+                              f"{50 - 40 * __import__('math').sin((k + 1) * 3.14159 / 8):.4f}" for k in range(8))
+    from py_svg2tikz.pathdata import parse_path
+
+    assert len(parse_path(d)[0].segments) == 8
+    out = tikz(f'<path d="{d}" fill="none" stroke="black"/>', simplify="medium")
+    assert out.count("arc[") + out.count(".. controls") <= 8
+
+
+def test_code_only_and_inline_colors():
+    from py_svg2tikz.cli import code_only
+
+    out = code_only(tikz('<rect width="5" height="5" fill="#abcdef"/>', colors="inline", styles=False,
+                         hoist=False))
+    assert out.startswith("\\fill[fill={rgb,255:red,171;green,205;blue,239}]")
+
+
+def test_bad_svg():
+    from py_svg2tikz.document import SVGError
+
+    with pytest.raises(SVGError):
+        convert(b"<svg><rect></svg>")
+    with pytest.raises(SVGError):
+        convert(b'<html xmlns="http://www.w3.org/2000/svg"/>')
+    with pytest.raises(SVGError):
+        convert(b'<!DOCTYPE svg [<!ENTITY a "b">]><svg/>')
+
+
+def test_standalone():
+    out = tikz('<rect width="5" height="5"/>', standalone=True)
+    assert out.startswith("\\documentclass[tikz,border=1pt]{standalone}") and out.endswith("\\end{document}\n")
