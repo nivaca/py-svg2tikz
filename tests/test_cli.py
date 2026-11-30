@@ -35,7 +35,7 @@ def test_output_file_and_dir(tmp_path):
 
 def test_code_only(tmp_path, capsys):
     main([str(write(tmp_path)), "--code-only"])
-    assert capsys.readouterr().out == "\\fill[fill={rgb,255:red,255;green,0;blue,0}] (0,2.381) rectangle (0.265,2.646);\n"
+    assert capsys.readouterr().out == "\\fill[fill={rgb,255:red,255;green,0;blue,0}] (0,0) rectangle (0.265,0.265);\n"
 
 
 def test_warnings_and_errors(tmp_path, capsys):
@@ -136,3 +136,12 @@ def test_bad_config(tmp_path, capsys):
         conf.write_text(text)
         assert main([str(p), "--config", str(conf)]) == 2
         assert said in capsys.readouterr().err
+
+
+def test_keep_canvas(tmp_path, capsys):
+    p = write(tmp_path, body='<rect x="50" y="50" width="10" height="10"/>')
+    main([str(p), "--no-header"])
+    assert "(0,0) rectangle (0.265,0.265)" in capsys.readouterr().out
+    main([str(p), "--no-header", "--keep-canvas"])
+    out = capsys.readouterr().out
+    assert "\\useasboundingbox (0,0) rectangle (2.646,2.646);" in out and "(1.323,1.058)" in out

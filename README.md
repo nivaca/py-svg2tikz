@@ -39,13 +39,13 @@ A part of the code it gives:
       \filldraw[draw=black, fill=gold, line width=1.13pt] (0,0.397) -- (0.115,0.159) -- ... -- cycle;
     },
   ]
-  \filldraw[box, line width=1.51pt] (0.529,6.085) rectangle (2.646,7.408);
-  \filldraw[box, line width=1.51pt, rounded corners=0.265cm] (3.175,6.085) rectangle (5.292,7.408);
-  \shadedraw[draw=black, shading=svgshade1] (1.587,4.763) circle[radius=0.794];
-  \draw[violet, dash pattern=on 4.52pt off 2.26pt, rotate around={-30:(4.233,4.763)}]
-      (4.233,4.763) ellipse[x radius=1.058, y radius=0.529];
-  \pic at (7.805,3.307) {star};
-  \node[anchor=base] at (5.292,1.323) {Centred {\bfseries bold} and \textcolor{blue}{{\itshape blue italic}}};
+  \filldraw[box, line width=1.51pt] (0,5.821) rectangle (2.117,7.144);
+  \filldraw[box, line width=1.51pt, rounded corners=0.265cm] (2.646,5.821) rectangle (4.763,7.144);
+  \shadedraw[shading=svgshade1] (1.058,4.498) circle[radius=0.794];
+  \draw[violet, dash pattern=on 4.52pt off 2.26pt, rotate around={-30:(3.704,4.498)}]
+      (3.704,4.498) ellipse[x radius=1.058, y radius=0.529];
+  \pic at (7.276,3.043) {star};
+  \node[anchor=base] at (4.763,1.058) {Centred {\bfseries bold} and \textcolor{blue}{{\itshape blue italic}}};
 \end{tikzpicture}
 ```
 
@@ -92,6 +92,8 @@ What it converts
   the box of a shape can't hold its gradient exactly (a radial gradient off
   its centre, a gradient in user units at an angle), the shape clips a
   rectangle with the gradient's own proportions, which is shaded instead.
+  Stops of different opacity become a PGF fading, so what lies behind
+  shows through.
 * **Markers.** Arrow heads become arrows.meta tips (`Latex`, `Stealth`,
   `Triangle`, `Straight Barb`, `Circle`, `Square`, `Bar`, `Kite`), with the
   size, direction, colour and overhang of the marker.
@@ -170,7 +172,9 @@ them all):
   `--no-comments`, `--wrap N`, `--clipboard`, `--check [ENGINE]`, `-q`,
   `-j N` (files converted in parallel; all processors by default),
   `--picture-options`, `--config FILE`, `--no-config`.
-* **Size and coordinates**: `--unit cm|mm|pt|bp|in`, `--precision N|auto`
+* **Size and coordinates**: `--keep-canvas` (the picture is cropped to
+  what is drawn by default; this keeps the SVG's canvas, margins
+  included), `--unit cm|mm|pt|bp|in`, `--precision N|auto`
   (decimals; by default as many as the size of the drawing needs),
   `--scale`, `--width`, `--height`, `--origin
   canvas|drawing|center|svg` (where (0,0) is), `--bbox
@@ -247,7 +251,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 200 tests, each test file in a process of its own, all at once.
+runs the 206 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, and the release
 tools; every SVG of `tests/data/` is converted with three levels of

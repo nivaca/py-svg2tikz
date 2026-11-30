@@ -5,7 +5,20 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## 0.1.0 (sin publicar)
+## 0.1.1 (sin publicar)
+
+- Por omisión el dibujo se recorta a lo dibujado: (0,0) en la esquina
+  inferior izquierda del dibujo, no del lienzo del SVG. `--keep-canvas`
+  conserva el lienzo, con sus márgenes (como `--origin canvas --bbox
+  canvas`).
+- Los degradados con paradas de opacidad distinta ya no se dibujan opacos:
+  las opacidades pasan a un desvanecido de PGF (biblioteca `fadings`),
+  ajustado a la figura con las mismas paradas y el mismo ángulo del
+  sombreado.
+- La prueba de la firma de las versiones se salta sola donde gpg no puede
+  hacer claves (como en los constructores de Copr).
+
+## 0.1.0 (2026-11-30)
 
 La primera versión.
 

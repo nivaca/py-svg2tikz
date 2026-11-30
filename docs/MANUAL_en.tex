@@ -1,4 +1,4 @@
-\newcommand*{\version}{0.1.0}
+\newcommand*{\version}{0.1.1}
 
 \documentclass[12pt,
               article,
@@ -245,6 +245,18 @@ the gradient's own proportions, which is shaded instead
 instead, and \opt{gradients ignore} leaves gradients out. A gradient on a
 stroke is drawn in one colour.
 
+\index{fadings}\index{transparency}%
+When the stops of a gradient differ in opacity (a colour that fades into
+nothing, say), the opacities become a PGF fading, a grey picture fitted to
+the shape as the shading is, with the same stops and the same angle: what
+lies behind shows through as in the SVG (figure~\ref{fig:fading}). It needs the
+library \texttt{fadings}, which the comment at the top of the output names.
+
+\example{fading}{SVG (Inkscape)}{TikZ (\LaTeX)}{Gradients of varying
+  opacity, over black lines that show through them: a colour that fades
+  out, a diagonal one with a nearly transparent middle, and two radial
+  ones, one of them off the centre.}
+
 \example{gradients}{SVG (Inkscape)}{TikZ (\LaTeX)}{Gradients: diagonal ones
   in the units of the box and in user units, a radial gradient off the
   centre, one in user units on a wide box, and one with its focus moved.}
@@ -306,14 +318,21 @@ own unit. Lines keep their widths in points.
   or height the drawing must have (\texttt{8cm}, \texttt{50mm},
   \texttt{3in}); with both, it fits in both. \opt{no-scale-lines} and
   \opt{no-scale-text} keep the line widths and the font sizes of the SVG.
+\item[\opt{keep-canvas}] \index{canvas}\index{cropping}by default the
+  picture is cropped to what is drawn: the canvas of an SVG is often larger
+  than its drawing, and its margins would only be white space in the
+  document. With \opt{keep-canvas} the SVG's canvas is kept, margins
+  included: $(0,0)$ at its lower left corner, and the picture as large as
+  it. The two options below set each half of this on its own.
 \item[\opt{origin}] \index{origin}where $(0,0)$ is: the lower left corner
-  of the SVG's canvas (\texttt{canvas}, the default), of what is drawn
-  (\texttt{drawing}), the centre of the canvas (\texttt{center}), or the
-  SVG's own origin (\texttt{svg}). The $y$ axis always goes up.
+  of what is drawn (\texttt{drawing}, the default) or of the SVG's canvas
+  (\texttt{canvas}, the default with \opt{keep-canvas}), the centre of the
+  canvas (\texttt{center}), or the SVG's own origin (\texttt{svg}). The
+  $y$ axis always goes up.
 \item[\opt{bbox}] \index{bounding box}the size of the picture: what is
   drawn (\texttt{drawing}, the default), the whole canvas, with its
-  margins (\texttt{canvas}), or the canvas with what lies outside it
-  clipped (\texttt{clip}), as SVG does.
+  margins (\texttt{canvas}, the default with \opt{keep-canvas}), or the
+  canvas with what lies outside it clipped (\texttt{clip}), as SVG does.
 \item[\opt{id} ID] only the element with that id, with what it holds, as
   it is drawn in its place (its groups' transforms and styles); its lower
   left corner is put at $(0,0)$.
@@ -472,8 +491,8 @@ What can't be converted is said in a warning, on the standard error
 \item text on a path (\verb|textPath|) is set on a straight line, and
   Inkscape's flowed text (\verb|flowRoot|) must first be converted to text
   in Inkscape;
-\item a gradient on a stroke, and a gradient whose opacity changes, are
-  drawn in one colour or opaque;
+\item a gradient on a stroke is drawn in one colour (and opaque, if its
+  opacity changes);
 \item text or an image under a skew, or mirrored, is drawn without the
   skew or the mirror;
 \item markers in the middle of a path (\verb|marker-mid|) are left out.

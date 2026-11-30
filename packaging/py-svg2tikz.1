@@ -1,4 +1,4 @@
-.TH PY-SVG2TIKZ 1 "" "py-svg2tikz 0.1.0" "py-svg2tikz"
+.TH PY-SVG2TIKZ 1 "" "py-svg2tikz 0.1.1" "py-svg2tikz"
 .SH NAME
 py-svg2tikz \- convert SVG drawings into TikZ code for LaTeX
 .SH SYNOPSIS
@@ -76,11 +76,14 @@ scale to this width (e.g. 8cm, 50mm, 3in)
 \fB\-\-height\fR LENGTH
 scale to this height (with \-\-width: fit in both)
 .TP
+\fB\-\-keep\-canvas\fR
+keep the SVG's canvas, with its margins: (0,0) at its lower left corner and the picture as large as it (by default the picture is cropped to what is drawn)
+.TP
 \fB\-\-origin\fR {canvas,drawing,center,svg}
-where (0,0) is: the canvas' lower left corner (default), the drawing's lower left corner, the canvas' centre, or the SVG's origin
+where (0,0) is: the lower left corner of what is drawn (default) or of the canvas (default with \-\-keep\-canvas), the canvas' centre, or the SVG's origin
 .TP
 \fB\-\-bbox\fR {drawing,canvas,clip}
-size of the picture: what is drawn (default), the whole SVG canvas, or the canvas with what lies outside it clipped
+size of the picture: what is drawn (default), the whole SVG canvas (default with \-\-keep\-canvas), or the canvas with what lies outside it clipped
 .TP
 \fB\-\-no\-scale\-lines\fR
 keep line widths as in the SVG when scaling (\-\-scale, \-\-width, \-\-height)

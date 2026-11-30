@@ -1,4 +1,4 @@
-# py-svg2tikz 0.1.0: descripción
+# py-svg2tikz 0.1.1: descripción
 
 ## Análisis
 
@@ -14,6 +14,9 @@ sumó, durante el trabajo, una opción para simplificar los trazados en cuatro n
 
 Después de la primera versión se pidió una revisión para ganar precisión, flexibilidad y velocidad, y dos manuales
 de usuario, en inglés y en español, hechos con la plantilla de pdfLaTeX de los demás manuales del autor.
+
+Con la versión 0.1.1 llegaron dos pedidos más: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
+suele traer márgenes en blanco), y no perder los degradados de opacidad variable.
 
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
 letras como contornos), leer SVG y SVGZ, convertir muchos archivos de una vez, y poder comprobar el resultado
@@ -70,7 +73,8 @@ valores distintos al mismo nombre.
 Los degradados pasan a sombreados de PGF, calculados en el cuadrado normalizado de 50bp que PGF ajusta a la caja del
 trazado: para los degradados en unidades de la caja, el resultado es exacto. Si la caja no puede contener el
 degradado (uno radial fuera del centro, uno en unidades de usuario y en diagonal), el trazado recorta un rectángulo
-con las proporciones del degradado, que es el que se sombrea. Los marcadores pasan a puntas de
+con las proporciones del degradado, que es el que se sombrea. Las opacidades distintas de las paradas pasan a un desvanecido
+de PGF (*fading*), una imagen gris con las mismas posiciones y el mismo ángulo que el sombreado. Los marcadores pasan a puntas de
 arrows.meta, con forma, tamaño, color y dirección leídos de su geometría; el trazado se alarga lo que el marcador
 sobresale, y la biblioteca `bending` endereza las puntas en las curvas.
 
@@ -88,7 +92,7 @@ cruzar esquinas; menos decimales y fuera las motas en los niveles altos.
 
 ## Validación
 
-Hay 200 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 206 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en unos treinta segundos. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la

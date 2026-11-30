@@ -5,7 +5,18 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## 0.1.0 (unreleased)
+## 0.1.1 (unreleased)
+
+- The picture is cropped to what is drawn by default: (0,0) at the lower
+  left corner of the drawing, not of the SVG's canvas. `--keep-canvas`
+  keeps the canvas, margins included (as `--origin canvas --bbox canvas`).
+- Gradients whose stops differ in opacity are no longer drawn opaque: the
+  opacities become a PGF fading (library `fadings`), fitted to the shape
+  with the same stops and angle as the shading.
+- The test of the release signing skips itself where gpg can't make keys
+  (as on Copr's builders).
+
+## 0.1.0 (2026-11-30)
 
 The first version.
 

@@ -1,4 +1,4 @@
-\newcommand*{\version}{0.1.0}
+\newcommand*{\version}{0.1.1}
 
 \documentclass[12pt,
               article,
@@ -254,6 +254,20 @@ rectángulo el que se sombrea (figura~\ref{fig:gradients}).
 deja los degradados de lado. Un degradado en un trazo se dibuja de un solo
 color.
 
+\index{desvanecidos}\index{transparencia}%
+Cuando las paradas de un degradado tienen opacidades distintas (un color
+que se desvanece hasta desaparecer, por ejemplo), las opacidades pasan a
+un desvanecido de PGF (\emph{fading}), una imagen gris que se ajusta a la
+figura como el sombreado, con las mismas paradas y el mismo ángulo: lo que
+hay detrás se ve como en el SVG (figura~\ref{fig:fading}). Necesita la
+biblioteca \texttt{fadings}, que nombra el comentario al principio de la
+salida.
+
+\example{fading}{SVG (Inkscape)}{TikZ (\LaTeX)}{Degradados de opacidad
+  variable, sobre líneas negras que se ven a través de ellos: un color que
+  se desvanece, uno en diagonal con el centro casi transparente y dos
+  radiales, uno de ellos fuera del centro.}
+
 \example{gradients}{SVG (Inkscape)}{TikZ (\LaTeX)}{Degradados: en
   diagonal, en unidades de la caja y en unidades de usuario; uno radial
   fuera del centro, otro en unidades de usuario sobre una caja ancha y otro
@@ -319,15 +333,22 @@ centímetros, la unidad de TikZ. El grosor de las líneas va en puntos.
   \texttt{3in}); con los dos, cabe en ambos. \opt{no-scale-lines} y
   \opt{no-scale-text} conservan el grosor de las líneas y el tamaño de la
   letra del SVG.
+\item[\opt{keep-canvas}] \index{lienzo}\index{recorte del dibujo}por
+  omisión el dibujo se recorta a lo dibujado: el lienzo de un SVG suele ser
+  más grande que su dibujo, y sus márgenes solo serían espacio en blanco en
+  el documento. Con \opt{keep-canvas} se conserva el lienzo del SVG, con
+  sus márgenes: $(0,0)$ en su esquina inferior izquierda, y el dibujo tan
+  grande como él. Las dos opciones que siguen fijan cada mitad de esto por
+  separado.
 \item[\opt{origin}] \index{origen}dónde está $(0,0)$: en la esquina
-  inferior izquierda del lienzo del SVG (\texttt{canvas}, por omisión), de
-  lo dibujado (\texttt{drawing}), en el centro del lienzo
-  (\texttt{center}) o en el origen del SVG mismo (\texttt{svg}). El eje
-  $y$ siempre va hacia arriba.
+  inferior izquierda de lo dibujado (\texttt{drawing}, por omisión) o del
+  lienzo del SVG (\texttt{canvas}, por omisión con \opt{keep-canvas}), en
+  el centro del lienzo (\texttt{center}) o en el origen del SVG mismo
+  (\texttt{svg}). El eje $y$ siempre va hacia arriba.
 \item[\opt{bbox}] \index{caja}el tamaño del dibujo: lo dibujado
   (\texttt{drawing}, por omisión), el lienzo entero, con sus márgenes
-  (\texttt{canvas}), o el lienzo con lo que queda fuera recortado
-  (\texttt{clip}), como hace SVG.
+  (\texttt{canvas}, por omisión con \opt{keep-canvas}), o el lienzo con lo
+  que queda fuera recortado (\texttt{clip}), como hace SVG.
 \item[\opt{id} ID] solo el elemento con ese id, con lo que contiene, tal
   como se dibuja en su sitio (con las transformaciones y los estilos de
   sus grupos); su esquina inferior izquierda va a $(0,0)$.
@@ -488,8 +509,8 @@ Lo que no se puede convertir se dice en un aviso, en la salida de errores
 \item el texto sobre un trazado (\verb|textPath|) va en línea recta, y el
   texto fluido de Inkscape (\verb|flowRoot|) debe convertirse antes en
   texto en Inkscape;
-\item un degradado en un trazo, y uno cuya opacidad cambia, se dibujan de
-  un solo color u opacos;
+\item un degradado en un trazo se dibuja de un solo color (y opaco, si su
+  opacidad cambia);
 \item el texto o una imagen inclinados, o reflejados, se dibujan sin la
   inclinación o el reflejo;
 \item los marcadores en medio de un trazado (\verb|marker-mid|) se dejan

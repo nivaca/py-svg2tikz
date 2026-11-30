@@ -637,8 +637,9 @@ class Reader:
         opacities = {round(s.opacity, 3) for s in stops}
         if len(opacities) == 1:
             alpha = stops[0].opacity
-        else:
-            self.warn("gradients with varying opacity are drawn opaque")
+        elif which == "stroke" or self.o.gradients != "shade":
+            # (como sombreado, la opacidad que cambia pasa a un desvanecido de PGF; en un color solo, no)
+            self.warn("gradients with varying opacity are drawn opaque when not drawn as shadings")
         return self.place_gradient(el, attr, stops, m, user_subpaths, which), alpha
 
     def place_gradient(self, el, attr, stops, m, user_subpaths, which):

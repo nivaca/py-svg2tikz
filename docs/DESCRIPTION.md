@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in nine stages.
+Here I explain how it was made, in ten stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -217,10 +217,31 @@ things: a CSS class named `node` can't name a TikZ style (it is one of
 TikZ's own keys), and `draw=black` was written in `\filldraw` where black
 is already TikZ's colour.
 
+10. Version 0.1.1: the drawing, not the canvas
+---------------------------------------------
+
+The first release went out on the day the program was finished, and two
+things came back from using it. An SVG's canvas is often much larger than
+its drawing, and a picture that kept the canvas came into the document
+with margins of white space; so the picture is now cropped to what is
+drawn, with (0,0) at its lower left corner, and `--keep-canvas` keeps the
+canvas for those who want it, as Inkscape shows it. The other was a
+warning: gradients whose stops differ in opacity were drawn opaque. PGF
+has fadings, grey pictures that set the opacity of what is drawn, and it
+fits them to a path just as it fits a shading; so the opacities of the
+stops became a grey shading, with the same positions and angle as the
+colours, made into a fading. Drawn over black lines, every case matched
+Inkscape, the clipped ones too.
+
+The release itself taught one more thing. Copr's builders have gpg but
+can't make keys, and the test of the release signing, which makes a key of
+its own, stopped the build there; the test now skips itself where that
+happens, and the package was built again as 0.1.0-2.
+
 Testing
 -------
 
-The program has 200 tests. They run with `uv run python tools/test.py`,
+The program has 206 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about half a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and

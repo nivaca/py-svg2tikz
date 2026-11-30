@@ -1,0 +1,29 @@
+\pgfdeclareverticalshading{svgshade1}{100bp}{rgb(0bp)=(0,0,0.502); rgb(25bp)=(0,0,0.502); rgb(75bp)=(0,0,0.502); rgb(100bp)=(0,0,0.502)}
+\pgfdeclareverticalshading{svgshade2}{100bp}{rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)}
+\pgfdeclarefading{svgfade1}{\pgfuseshading{svgshade2}}
+\pgfdeclareverticalshading{svgshade4}{100bp}{rgb(0bp)=(1,0,0); rgb(14.64bp)=(1,0,0); rgb(50bp)=(1,0.6471,0); rgb(85.36bp)=(0,0.502,0); rgb(100bp)=(0,0.502,0)}
+\pgfdeclareverticalshading{svgshade5}{100bp}{rgb(0bp)=(1,1,1); rgb(14.64bp)=(1,1,1); rgb(50bp)=(0.2,0.2,0.2); rgb(85.36bp)=(1,1,1); rgb(100bp)=(1,1,1)}
+\pgfdeclarefading{svgfade2}{\pgfuseshading{svgshade5}}
+\pgfdeclareradialshading{svgshade7}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(25bp)=(0.502,0,0.502); rgb(50bp)=(0.502,0,0.502)}
+\pgfdeclareradialshading{svgshade8}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(25bp)=(0,0,0); rgb(50bp)=(0,0,0)}
+\pgfdeclarefading{svgfade3}{\pgfuseshading{svgshade8}}
+\pgfdeclareradialshading{svgshade10}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,0.8431,0); rgb(0.01bp)=(1,0.8431,0); rgb(13.56bp)=(1,0.8431,0); rgb(50bp)=(1,0.8431,0)}
+\pgfdeclareradialshading{svgshade11}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(13.56bp)=(0,0,0); rgb(50bp)=(0,0,0)}
+\pgfdeclarefading{svgfade4}{\pgfuseshading{svgshade11}}
+\definecolor{cCCCCCC}{HTML}{CCCCCC}
+\begin{tikzpicture}[line width=2.26pt]
+  \useasboundingbox (0,0) rectangle (11.113,5.292);
+  \fill[cCCCCCC, even odd rule] (0,0) rectangle (11.113,5.292)
+      (0.265,0.265) rectangle (10.848,5.027);
+  \draw (0.397,3.836) -- (10.716,3.836);
+  \draw (0.397,1.455) -- (10.716,1.455);
+  \draw (1.587,4.895) -- (1.587,0.397);
+  \draw (10.054,4.895) -- (10.054,0.397);
+  \shade[shading=svgshade1, shading angle=-90, path fading=svgfade1, fading angle=-90] (0.529,2.91) rectangle (5.292,4.763);
+  \shade[shading=svgshade4, shading angle=-135, path fading=svgfade2, fading angle=-135] (5.821,2.91) rectangle (10.583,4.763);
+  \shade[shading=svgshade7, path fading=svgfade3] (2.91,1.588) circle[radius=1.058];
+  \begin{scope}
+    \clip (5.821,0.529) rectangle (10.583,2.381);
+    \shade[shading=svgshade10, path fading=svgfade4] (2.859,-0.067) rectangle (11.64,3.348);
+  \end{scope}
+\end{tikzpicture}

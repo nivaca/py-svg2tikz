@@ -16,8 +16,9 @@ class Options:
     scale: float = 1.0
     width: float | None = None  # tamaño buscado, en la unidad de salida
     height: float | None = None
-    origin: str = "canvas"  # canvas, drawing, center, svg
-    bbox: str = "drawing"  # drawing, canvas, clip
+    origin: str | None = None  # canvas, drawing, center, svg (None: drawing, o canvas con keep_canvas)
+    bbox: str | None = None  # drawing, canvas, clip (None: drawing, o canvas con keep_canvas)
+    keep_canvas: bool = False  # el lienzo del SVG, con sus márgenes, en lugar de solo lo dibujado
     shapes: bool = True
     simplify: str = "none"  # none, low, medium, high, extreme
     styles: bool = True
@@ -45,6 +46,13 @@ class Options:
     header: bool = True
     wrap: int = 100
     picture_options: str = ""  # opciones más para el tikzpicture
+
+    def __post_init__(self):
+        # Por omisión el dibujo se recorta a lo que tiene; keep_canvas conserva el lienzo del SVG
+        if self.origin is None:
+            self.origin = "canvas" if self.keep_canvas else "drawing"
+        if self.bbox is None:
+            self.bbox = "canvas" if self.keep_canvas else "drawing"
 
     def validate(self) -> Options:
         """Checks every value (raises ValueError, saying which and what it may be), and returns self."""

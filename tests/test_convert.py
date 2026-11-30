@@ -256,7 +256,8 @@ def test_automatic_precision():
     from py_svg2tikz.tikz import auto_precision
 
     assert [auto_precision(s) for s in (0.5, 2.6, 10, 30, 300)] == [4, 3, 3, 2, 1]
-    out, _ = convert(svg('<rect x="1.23456" y="0" width="10" height="10"/>', 20, 20), Options(header=False))
+    out, _ = convert(svg('<rect x="1.23456" y="0" width="10" height="10"/>', 20, 20),
+                     Options(header=False, origin="canvas"))
     assert "(0.0327," in out  # (0,53 cm de lienzo: 4 decimales)
 
 
@@ -304,3 +305,27 @@ def test_convert_file(tmp_path):
     p.write_bytes(svg('<circle cx="5" cy="5" r="4"/>'))
     code, warnings = convert_file(p, output=tmp_path / "a.tex", unit="mm", header=False)
     assert "x=1mm, y=1mm" in code and (tmp_path / "a.tex").read_text() == code and warnings == []
+
+
+def test_cropped_to_the_drawing_by_default():
+    data = svg('<rect x="40" y="30" width="20" height="10" fill="red"/>', 200, 100)
+    out, _ = convert(data, Options(header=False, precision=3))
+    assert "\\fill[red] (0,0) rectangle (0.529,0.265);" in out and "useasboundingbox" not in out
+    out, _ = convert(data, Options(header=False, precision=3, keep_canvas=True))
+    assert "\\useasboundingbox (0,0) rectangle (5.292,2.646);" in out
+    assert "\\fill[red] (1.058,1.588) rectangle (1.587,1.852);" in out
+    # Lo que se pida explícitamente manda sobre keep_canvas
+    out, _ = convert(data, Options(header=False, precision=3, keep_canvas=True, bbox="drawing"))
+    assert "useasboundingbox" not in out and "(1.058,1.588)" in out
+
+
+def test_varying_opacity_becomes_a_fading():
+    body = ('<defs><linearGradient id="g"><stop offset="0" stop-color="navy"/>'
+            '<stop offset="1" stop-color="navy" stop-opacity="0"/></linearGradient></defs>'
+            '<rect width="50" height="20" fill="url(#g)"/>')
+    out, warnings = tikz_warn(body)
+    assert "\\pgfdeclarefading{svgfade1}{\\pgfuseshading{svgshade2}}" in out
+    assert "rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)" in out
+    assert "path fading=svgfade1, fading angle=-90" in out and not warnings
+    out, warnings = tikz_warn(body, gradients="flat")
+    assert "fading" not in out and any("varying opacity" in w for w in warnings)

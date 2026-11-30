@@ -71,7 +71,8 @@ Qué convierte
   degradado. Cuando la caja de una figura no puede contener su degradado
   con exactitud (uno radial fuera del centro, uno en unidades de usuario y
   en diagonal), la figura recorta un rectángulo con las proporciones del
-  degradado, y es ese rectángulo el que se sombrea.
+  degradado, y es ese rectángulo el que se sombrea. Las paradas de
+  opacidad distinta pasan a un desvanecido de PGF, y lo de detrás se ve.
 * **Marcadores.** Las puntas de flecha pasan a puntas de arrows.meta
   (`Latex`, `Stealth`, `Triangle`, `Straight Barb`, `Circle`, `Square`,
   `Bar`, `Kite`), con el tamaño, la dirección, el color y lo que
@@ -153,7 +154,9 @@ py-svg2tikz`):
   `--no-comments`, `--wrap N`, `--clipboard`, `--check [MOTOR]`, `-q`,
   `-j N` (archivos en paralelo; por omisión, todos los procesadores),
   `--picture-options`, `--config ARCHIVO`, `--no-config`.
-* **Tamaño y coordenadas**: `--unit cm|mm|pt|bp|in`, `--precision N|auto`
+* **Tamaño y coordenadas**: `--keep-canvas` (por omisión el dibujo se
+  recorta a lo dibujado; esto conserva el lienzo del SVG, con sus
+  márgenes), `--unit cm|mm|pt|bp|in`, `--precision N|auto`
   (decimales; por omisión, los que pida el tamaño del dibujo), `--scale`, `--width`, `--height`, `--origin
   canvas|drawing|center|svg` (dónde está el (0,0)), `--bbox
   drawing|canvas|clip` (el tamaño del dibujo), `--no-scale-lines`,
@@ -229,7 +232,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 200 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 206 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes y las herramientas
 de publicación; cada SVG de `tests/data/` se convierte con tres niveles de

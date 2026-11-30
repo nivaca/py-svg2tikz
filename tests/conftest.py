@@ -20,11 +20,11 @@ def svg(body: str, width=100, height=100, extra="") -> bytes:
 
 def tikz(body: str, **options) -> str:
     """The TikZ of an SVG with BODY, with the options given (unit px-friendly: pt, 2 decimals)."""
-    o = Options(**{"header": False, "precision": 3, **options})
+    o = Options(**{"header": False, "precision": 3, "origin": "canvas", **options})
     code, _ = convert(svg(body), o)
     return code
 
 
 def tikz_warn(body: str, **options):
-    o = Options(**{"header": False, "precision": 3, **options})
+    o = Options(**{"header": False, "precision": 3, "origin": "canvas", **options})
     return convert(svg(body), o)

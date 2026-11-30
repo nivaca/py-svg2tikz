@@ -132,12 +132,15 @@ def parser() -> argparse.ArgumentParser:
     geo.add_argument("--scale", type=float, default=1.0, help="scale factor (default 1: the SVG's own size)")
     geo.add_argument("--width", metavar="LENGTH", help="scale to this width (e.g. 8cm, 50mm, 3in)")
     geo.add_argument("--height", metavar="LENGTH", help="scale to this height (with --width: fit in both)")
-    geo.add_argument("--origin", choices=("canvas", "drawing", "center", "svg"), default="canvas",
-                     help="where (0,0) is: the canvas' lower left corner (default), the drawing's lower left "
-                          "corner, the canvas' centre, or the SVG's origin")
-    geo.add_argument("--bbox", choices=("drawing", "canvas", "clip"), default="drawing",
-                     help="size of the picture: what is drawn (default), the whole SVG canvas, or the canvas "
-                          "with what lies outside it clipped")
+    geo.add_argument("--keep-canvas", action="store_true",
+                     help="keep the SVG's canvas, with its margins: (0,0) at its lower left corner and the "
+                          "picture as large as it (by default the picture is cropped to what is drawn)")
+    geo.add_argument("--origin", choices=("canvas", "drawing", "center", "svg"), default=None,
+                     help="where (0,0) is: the lower left corner of what is drawn (default) or of the canvas "
+                          "(default with --keep-canvas), the canvas' centre, or the SVG's origin")
+    geo.add_argument("--bbox", choices=("drawing", "canvas", "clip"), default=None,
+                     help="size of the picture: what is drawn (default), the whole SVG canvas (default with "
+                          "--keep-canvas), or the canvas with what lies outside it clipped")
     geo.add_argument("--no-scale-lines", action="store_true",
                      help="keep line widths as in the SVG when scaling (--scale, --width, --height)")
     geo.add_argument("--no-scale-text", action="store_true", help="keep font sizes as in the SVG when scaling")
@@ -192,6 +195,7 @@ def parser() -> argparse.ArgumentParser:
 def options_from(args) -> Options:
     o = Options(
         unit=args.unit, precision=args.precision, scale=args.scale, origin=args.origin, bbox=args.bbox,
+        keep_canvas=args.keep_canvas,
         simplify=args.simplify, shapes=not args.no_shapes, styles=not args.no_styles,
         style_threshold=max(2, args.style_threshold), hoist=not args.no_hoist, text=args.text,
         text_mode=args.texmode, text_mode_attribute=args.texmode_attribute, subsup=args.subsup,

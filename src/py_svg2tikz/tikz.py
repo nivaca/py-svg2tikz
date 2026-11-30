@@ -400,10 +400,11 @@ class Writer:
         u = (v[0] / length, v[1] / length)
         base = n1[0] * u[0] + n1[1] * u[1]
         positions = [50 + base + s.offset * length for s in g.stops]
-        spec = "; ".join(self.spread(positions, g.stops, 0, 100, self.rgb))
+        spec = "; ".join(self.spread(positions, g.stops, 0, 100, self.stop_rgb))
         angle = math.degrees(math.atan2(v[1], v[0])) - 90
         name = self.declare("vertical", spec, "{100bp}")
         out = {"opts": [f"shading={name}", f"shading angle={fmt(angle, 2)}"]}
+        out["opts"] += self.fading(g, positions, 0, 100, "vertical", "{100bp}", angle)
         if rect:
             out["rect"] = rect
         return out
@@ -439,20 +440,23 @@ class Writer:
             self.warn("a radial gradient turned on its shape is drawn as if it were not turned")
             rect, scale_bp = None, 25 * 2 * a / w
         positions = [s.offset * scale_bp for s in g.stops]
-        specs = self.spread(positions, g.stops, 0, 50, self.rgb)
+        specs = self.spread(positions, g.stops, 0, 50, self.stop_rgb)
         f = g.focus or g.p1
         # El foco, en bp desde el centro, en el espacio normalizado
         fx, fy = (f[0] - g.p1[0]) / w * 50, (f[1] - g.p1[1]) / h * 50
         name = self.declare("radial", "; ".join(specs), f"{{\\pgfpoint{{{fmt(fx, 2)}bp}}{{{fmt(fy, 2)}bp}}}}")
         out = {"opts": [f"shading={name}"]}
+        out["opts"] += self.fading(g, positions, 0, 50, "radial",
+                                   f"{{\\pgfpoint{{{fmt(fx, 2)}bp}}{{{fmt(fy, 2)}bp}}}}", None)
         if rect:
             out["rect"] = rect
         return out
 
     @staticmethod
-    def spread(positions, stops, lo, hi, rgb) -> list[str]:
-        """Colour specs from LO to HI bp: the first and last colours carried to the ends."""
-        specs = [f"rgb({lo}bp)={rgb(stops[0].color)}"]
+    def spread(positions, stops, lo, hi, value) -> list[str]:
+        """Colour specs from LO to HI bp: the first and last stops carried to the ends. VALUE gives the
+        (r,g,b) of a stop: its colour for a shading, its opacity as a grey for a fading."""
+        specs = [f"rgb({lo}bp)={value(stops[0])}"]
         last = lo
         for p, s in zip(positions, stops):
             p = min(hi, max(lo, p))
@@ -460,11 +464,40 @@ class Writer:
                 p = last + 0.01 if last + 0.01 <= hi else last
             if p > hi:
                 continue
-            specs.append(f"rgb({fmt(p, 2)}bp)={rgb(s.color)}")
+            specs.append(f"rgb({fmt(p, 2)}bp)={value(s)}")
             last = p
         if last < hi:
-            specs.append(f"rgb({hi}bp)={rgb(stops[-1].color)}")
+            specs.append(f"rgb({hi}bp)={value(stops[-1])}")
         return specs
+
+    def stop_rgb(self, s) -> str:
+        return self.rgb(s.color)
+
+    def fading(self, g: Gradient, positions, lo, hi, kind: str, arg: str, angle) -> list[str]:
+        """Options of a PGF fading for the stops' opacities, when they differ (none otherwise).
+
+        A fading is a grey picture, white where opaque and black where transparent, which PGF fits to the
+        box of the path as it fits a shading: so it is made as a grey shading with the same positions, and
+        turned by the same angle.
+        """
+        if len({round(s.opacity, 3) for s in g.stops}) < 2:
+            return []
+
+        def grey(s) -> str:
+            v = fmt(max(0.0, min(1.0, s.opacity)), 4)
+            return f"({v},{v},{v})"
+
+        shade = self.declare(kind, "; ".join(self.spread(positions, g.stops, lo, hi, grey)), arg)
+        key = f"fade|{shade}"
+        if key not in self.shadings:
+            name = f"svgfade{sum(1 for k in self.shadings if k.startswith('fade|')) + 1}"
+            self.shadings[key] = name
+            self.declarations.append(f"\\pgfdeclarefading{{{name}}}{{\\pgfuseshading{{{shade}}}}}")
+        self.libraries.add("fadings")
+        out = [f"path fading={self.shadings[key]}"]
+        if angle is not None:
+            out.append(f"fading angle={fmt(angle, 2)}")
+        return out
 
     def declare(self, kind: str, spec: str, arg: str) -> str:
         key = f"{kind}|{arg}|{spec}"

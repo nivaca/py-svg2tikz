@@ -53,7 +53,7 @@ def main(argv=None) -> int:
         subprocess.run([inkscape(), str(svg), "--export-type=png", f"--export-filename={t / 'svg.png'}",
                         f"--export-width={args.width}", "--export-background=white",
                         "--export-background-opacity=1"], capture_output=True, check=True)
-        if convert([str(svg), "-s", "-q", "--bbox", "canvas", "-o", str(t / "doc.tex"), *options]) != 0:
+        if convert([str(svg), "-s", "-q", "--keep-canvas", "-o", str(t / "doc.tex"), *options]) != 0:
             return 1
         done = subprocess.run([args.engine, "-interaction=nonstopmode", "-halt-on-error", "doc.tex"], cwd=t,
                               capture_output=True, text=True, errors="replace")

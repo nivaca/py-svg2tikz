@@ -22,14 +22,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 DOCS = ROOT / "docs"
 HERE = DOCS / "manual"
-# Las opciones de cada ejemplo (además de --no-header y --wrap 66; --bbox canvas da al TikZ el marco del SVG, como en la imagen de Inkscape)
+# Las opciones de cada ejemplo (además de --no-header y --wrap 66; --keep-canvas da al TikZ el marco del SVG, como en la imagen de Inkscape)
 EXAMPLES = {
-    "shapes": ["--bbox", "canvas"],
-    "styles": ["--bbox", "canvas"],
-    "text": ["--bbox", "canvas"],
-    "arrows": ["--bbox", "canvas"],
-    "gradients": ["--bbox", "canvas"],
-    "simplify": ["--bbox", "canvas", "--simplify", "high"],
+    "shapes": ["--keep-canvas"],
+    "styles": ["--keep-canvas"],
+    "text": ["--keep-canvas"],
+    "arrows": ["--keep-canvas"],
+    "gradients": ["--keep-canvas"],
+    "fading": ["--keep-canvas"],
+    "simplify": ["--keep-canvas", "--simplify", "high"],
 }
 LEVELS = ("none", "low", "medium", "high", "extreme")
 
