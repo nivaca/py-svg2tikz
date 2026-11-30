@@ -17,7 +17,8 @@ de usuario, en inglés y en español, hechos con la plantilla de pdfLaTeX de los
 
 Para la versión 0.2.0 se pidió además una ventana sencilla para manejar el programa: ajustar las opciones y ver
 el resultado. Después, más opciones: cambiar los colores (modelo de salida, filtros, ajustes,
-reemplazos) y transformar el dibujo entero (reflejo, giro, inclinación, estiramiento). Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
+reemplazos) y transformar el dibujo entero (reflejo, giro, inclinación, estiramiento). Por último, conjuntos de ajustes
+con nombre y una manera de volver a los valores habituales. Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
 suele traer márgenes en blanco), y no perder los degradados de opacidad variable.
 
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
@@ -113,7 +114,7 @@ cruzar esquinas; menos decimales y fuera las motas en los niveles altos.
 
 ## Validación
 
-Hay 226 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 233 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en unos treinta segundos. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
@@ -149,7 +150,9 @@ firmados. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz), el paquete
 La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con el RPM). Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
 `pipx install py-svg2tikz` (con `[text]` para fontTools). Desde el código: `uv run py-svg2tikz dibujo.svg`.
 
-Las opciones de siempre pueden guardarse en `~/.config/py-svg2tikz/config.toml` (o en otro archivo, con `--config`);
+Las opciones de siempre pueden guardarse en `~/.config/py-svg2tikz/config.toml` (o en otro archivo, con `--config`;
+`--reset-defaults` las olvida), y grupos de opciones con nombre, en `~/.config/py-svg2tikz/presets/` (`--preset`,
+`--save-preset`; cinco vienen con el programa); un conjunto toma el lugar de los valores guardados;
 las demás se dan en la línea de órdenes (`py-svg2tikz --help`, `man py-svg2tikz`). Los manuales de usuario son
 `docs/MANUAL_en.pdf` y `docs/MANUAL_es.pdf`, hechos con pdfLaTeX (`tools/manual_examples.py --build`); sus ejemplos
 los convierte el programa mismo.

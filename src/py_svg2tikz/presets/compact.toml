@@ -1,0 +1,4 @@
+# Shorter code: paths simplified (within 0.2 % of the drawing), two decimals, no comments.
+simplify = "medium"
+precision = 2
+no-comments = true

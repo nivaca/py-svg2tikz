@@ -172,7 +172,10 @@ py-svg2tikz`):
   `--code-only` (solo las órdenes de dibujo), `--no-header`,
   `--no-comments`, `--wrap N`, `--clipboard`, `--check [MOTOR]`, `-q`,
   `-j N` (archivos en paralelo; por omisión, todos los procesadores),
-  `--picture-options`, `--config ARCHIVO`, `--no-config`.
+  `--picture-options`.
+* **Ajustes y conjuntos**: `--config ARCHIVO`, `--no-config`,
+  `--reset-defaults`, `--preset NOMBRE`, `--save-preset NOMBRE`,
+  `--list-presets`, `--delete-preset NOMBRE`.
 * **Tamaño y coordenadas**: `--keep-canvas` (por omisión el dibujo se
   recorta a lo dibujado; esto conserva el lienzo del SVG, con sus
   márgenes), `--unit cm|mm|pt|bp|in`, `--precision N|auto`
@@ -214,7 +217,32 @@ simplify = "low"
 no-comments = true
 ```
 
-La línea de órdenes va antes que el archivo; `--no-config` no lee ninguno.
+La línea de órdenes va antes que el archivo; `--no-config` no lee ninguno, y
+`--reset-defaults` olvida lo que guarda (en la ventana: **Ajustes > Olvidar
+mis valores guardados**; **Volver a los valores habituales** reinicia los
+ajustes de la ventana).
+
+### Conjuntos de ajustes
+
+Un conjunto (*preset*) es un grupo de opciones con nombre, guardado como un
+archivo pequeño del mismo tipo en `~/.config/py-svg2tikz/presets/`. Toma el
+lugar de los valores guardados; varios se aplican uno tras otro, y la línea
+de órdenes va por encima de todos:
+
+```bash
+py-svg2tikz --save-preset diapositivas --unit mm --simplify medium --color-model cmyk
+py-svg2tikz dibujo.svg --preset diapositivas
+py-svg2tikz dibujo.svg --preset compact --preset grayscale
+py-svg2tikz --list-presets
+py-svg2tikz --delete-preset diapositivas
+```
+
+`--preset` acepta también la ruta de un archivo `.toml`, para compartirlo.
+Con el programa vienen cinco: `compact` (simplificado, dos decimales, sin
+comentarios), `faithful` (el lienzo del SVG, cuatro decimales, nada
+simplificado), `print-cmyk`, `grayscale` y `document-fonts` (las órdenes de
+tamaño de LaTeX, sin familias de letra). En la ventana, el conjunto en uso
+se elige arriba de los ajustes, junto a **Guardar…** y **Borrar**.
 
 ### Desde Python
 
@@ -259,7 +287,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 226 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 233 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes y las herramientas
 de publicación; cada SVG de `tests/data/` se convierte con tres niveles de

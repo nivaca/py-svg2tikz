@@ -53,12 +53,28 @@ convert several files N at a time (default: as many as there are processors)
 .TP
 \fB\-\-picture\-options\fR OPTIONS
 more options for the tikzpicture, e.g. 'scale=0.5, transform shape'
+.SH SETTINGS AND PRESETS
 .TP
 \fB\-\-config\fR FILE
 read default options from FILE (default: ~/.config/py\-svg2tikz/config.toml, if it exists)
 .TP
 \fB\-\-no\-config\fR
 don't read any configuration file
+.TP
+\fB\-\-reset\-defaults\fR
+forget the saved defaults (the options in the configuration file; the window's own settings stay)
+.TP
+\fB\-\-preset\fR NAME
+use a preset instead of the saved defaults (a name, or a .toml file); several are applied in order, and the command line's options go above them
+.TP
+\fB\-\-save\-preset\fR NAME
+save the options in effect (those that differ from the usual values) as a preset
+.TP
+\fB\-\-list\-presets\fR
+list the presets, the user's and the built\-in ones
+.TP
+\fB\-\-delete\-preset\fR NAME
+delete one of the user's presets
 .SH SIZE AND COORDINATES
 .TP
 \fB\-u, \-\-unit\fR {cm,mm,pt,bp,in}

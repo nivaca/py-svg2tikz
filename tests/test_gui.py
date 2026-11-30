@@ -165,3 +165,31 @@ def test_colour_and_transformation_settings(app, window):
     from py_svg2tikz.gui import options as opt
 
     assert opt.from_config({"replace-color": ["red=navy", "blue=black"]})["replace-color"] == "red=navy, blue=black"
+
+
+def test_presets_in_the_window(app, window, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog, QMessageBox
+
+    from py_svg2tikz import settings
+
+    window.use_preset("print-cmyk")
+    assert window.values["color-model"] == "cmyk" and window.values["unit"] == "cm"
+    assert window.preset_box.currentData() == "print-cmyk"
+    window.changed("unit", "mm")
+    monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: ("mine", True))
+    window.save_preset()
+    saved = (settings.presets_dir() / "mine.toml").read_text()
+    assert 'unit = "mm"' in saved and 'color-model = "cmyk"' in saved
+    assert window.preset == "mine" and window.user_preset()
+    window.reset()
+    assert window.values == __import__("py_svg2tikz.gui.options", fromlist=["x"]).defaults()
+    window.use_preset("mine")
+    assert window.values["unit"] == "mm"
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window.delete_preset()
+    assert "mine" not in settings.presets() and window.preset is None
+    # Olvidar los valores guardados
+    window.changed("unit", "pt")
+    window.save_defaults()
+    window.forget_defaults()
+    assert "unit" not in settings.read() and window.values["unit"] == "cm"

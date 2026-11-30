@@ -1,0 +1,4 @@
+# As close to the SVG as TikZ allows: its canvas kept, more decimals, nothing simplified.
+keep-canvas = true
+precision = 4
+simplify = "none"

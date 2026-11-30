@@ -572,6 +572,53 @@ Las opciones de la línea de órdenes van antes que las del archivo.
 valor que no le corresponde, detienen el programa con un mensaje que dice
 cuál.
 
+\index{reiniciar}%
+\opt{reset-defaults} olvida los valores guardados, sin tocar los ajustes
+propios de la ventana (su idioma, sus archivos recientes). En la ventana,
+\menu{Ajustes\then Olvidar mis valores guardados} hace lo mismo, y
+\menu{Volver a los valores habituales} (también un botón al pie de los
+ajustes) devuelve todos los ajustes de la ventana a su valor habitual, sin
+tocar el archivo.
+
+\subsection{Conjuntos de ajustes}
+\label{sec:presets}
+
+\index{conjuntos de ajustes}%
+Un conjunto (\emph{preset}) es un grupo de opciones con nombre, guardado
+como un archivo del mismo tipo en
+\nolinkurl{~/.config/py-svg2tikz/presets/}, cuya primera línea de
+comentario dice para qué sirve. Un conjunto toma el lugar de los valores
+guardados; las opciones que no nombra quedan con su valor habitual. Varios
+se aplican uno tras otro, y la línea de órdenes va por encima de todos:
+\begin{verbatim}
+py-svg2tikz --save-preset diapos --unit mm --simplify low
+py-svg2tikz dibujo.svg --preset diapos
+py-svg2tikz dibujo.svg --preset compact --preset grayscale
+py-svg2tikz --list-presets
+py-svg2tikz --delete-preset diapos
+\end{verbatim}
+\opt{save-preset} guarda las opciones en uso que difieren de los valores
+habituales (no guarda a dónde va la salida, ni \opt{jobs} o \opt{check}).
+\opt{preset} acepta también la ruta de un archivo \texttt{.toml}, y así un
+conjunto se comparte con facilidad.
+
+Con el programa vienen cinco conjuntos, que no se pueden borrar (uno suyo
+con el mismo nombre va antes):
+\begin{description}
+\item[compact] trazados simplificados (\opt{simplify medium}), dos
+  decimales, sin comentarios;
+\item[faithful] el lienzo del SVG, cuatro decimales, nada simplificado;
+\item[print-cmyk] los colores en CMYK;
+\item[grayscale] todos los colores pasados a gris, y escritos en gris;
+\item[document-fonts] las órdenes de tamaño de \LaTeX{} y sin familias de
+  letra, para que el texto tome las letras del documento.
+\end{description}
+En la ventana, el conjunto en uso se elige arriba de los ajustes (también
+están \menu{(mis valores guardados)} y \menu{(los valores habituales)}),
+junto a \menu{Guardar…}, que guarda los ajustes como están con un nombre,
+y \menu{Borrar}, para los conjuntos propios; \menu{Ajustes\then Usar un
+conjunto} hace lo mismo que la lista.
+
 \section{Usarlo desde Python}
 \label{sec:python}
 

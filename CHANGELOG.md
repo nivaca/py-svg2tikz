@@ -7,6 +7,16 @@ source packages, ZIPs and RPMs, are on
 
 ## 0.2.0 (unreleased)
 
+- Presets: named sets of options in `~/.config/py-svg2tikz/presets/`
+  (`--preset NAME` or a `.toml` file, several in order;
+  `--save-preset`, `--list-presets`, `--delete-preset`), five of them
+  built in (`compact`, `faithful`, `print-cmyk`, `grayscale`,
+  `document-fonts`); in the window, chosen at the top of the settings,
+  with **Save…** and **Delete**.
+- `--reset-defaults` (and **Settings > Forget my saved defaults**) forgets
+  the saved defaults; **Back to the usual values** is also a button at the
+  foot of the window's settings.
+
 - Colours: an output model (`--color-model HTML|rgb|RGB|cmyk|gray`, for
   `\definecolor`, inline colours and shadings), a filter
   (`--color-filter grayscale|sepia|invert|monochrome`), adjustments

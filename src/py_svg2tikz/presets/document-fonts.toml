@@ -1,0 +1,3 @@
+# Text in the document's own fonts: LaTeX's size commands, no font families.
+font-size = "latex"
+no-font-family = true

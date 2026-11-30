@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in twelve stages.
+Here I explain how it was made, in thirteen stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -302,10 +302,32 @@ circle is the same circle. Distortions that are not affine (perspective,
 waves) were left out on purpose: they would turn every shape into Bézier
 curves, against what the program is for.
 
+13. Presets, and going back
+---------------------------
+
+With so many options, I wanted to keep sets of them under a name, and to
+go back to the usual values at once. A preset is a file of the same kind
+as the configuration file, in a folder beside it; it is read by the same
+code, with the same checks, so a key that isn't an option, or a value it
+can't take, is refused with its name. The one decision was how a preset
+meets the saved defaults. Mixing them would make the result depend on
+what happened to be saved, so a preset takes their place: options it
+doesn't name keep their usual values, several presets go on top of each
+other in order, and the command line goes above them all. The window
+behaves the same way, so a preset gives the same result in both.
+`--save-preset` keeps what differs from the usual values, but not where
+the output goes or how the program runs (`--jobs`, `--check`), which
+belong to one use and not to a way of converting. Five presets come with
+the program and can't be deleted. Going back has two meanings, and both
+are there: the window's **Back to the usual values** resets its settings
+and leaves the file alone, and `--reset-defaults` (or **Forget my saved
+defaults**) empties the file of its options, keeping the window's own
+table.
+
 Testing
 -------
 
-The program has 226 tests. They run with `uv run python tools/test.py`,
+The program has 233 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about half a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and

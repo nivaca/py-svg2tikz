@@ -16,9 +16,10 @@ from PySide6.QtCore import QFileSystemWatcher, QRectF, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import (QAction, QDesktopServices, QFontDatabase, QGuiApplication, QIcon, QImage, QKeySequence,
                            QPainter, QPixmap)
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QLabel,
-                               QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QScrollArea, QSpinBox,
-                               QSizePolicy, QSplitter, QTabWidget, QToolBar, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox,
+                               QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox,
+                               QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter,
+                               QTabWidget, QToolBar, QVBoxLayout, QWidget)
 
 from .. import __version__, interface, settings
 from ..interface import tr
@@ -95,6 +96,8 @@ class Window(QMainWindow):
         self.number = 0  # el último pedido de conversión
         config = settings.read()
         self.values = opt.from_config(config)
+        # Lo que dio los valores puestos: None (los propios guardados), "" (los habituales) o un conjunto
+        self.preset: str | None = None
         g = config.get("gui", {}) if isinstance(config.get("gui"), dict) else {}
         self.engine = g.get("engine") if g.get("engine") in opt.ENGINES else "lualatex"
         self.auto_preview = bool(g.get("preview", True))
@@ -208,7 +211,10 @@ class Window(QMainWindow):
         self.a_preview = act(tr("Draw the preview"), self.preview_now, "F5", "view-preview")
         self.a_quit = act(tr("Quit"), self.close, QKeySequence.StandardKey.Quit, "application-exit")
         self.a_defaults = act(tr("Save as my defaults"), self.save_defaults)
+        self.a_forget = act(tr("Forget my saved defaults"), self.forget_defaults)
         self.a_reset = act(tr("Back to the usual values"), self.reset)
+        self.a_save_preset = act(tr("Save as preset…"), self.save_preset)
+        self.a_delete_preset = act(tr("Delete this preset"), self.delete_preset)
         self.a_manual = act(tr("User manual"), self.manual, QKeySequence.StandardKey.HelpContents, "help-contents")
         self.a_about = act(tr("About py-svg2tikz"), self.about)
 
@@ -228,7 +234,18 @@ class Window(QMainWindow):
         m.addAction(self.a_preview)
         m = self.menuBar().addMenu(tr("&Settings"))
         m.addAction(self.a_defaults)
+        m.addAction(self.a_forget)
         m.addAction(self.a_reset)
+        m.addSeparator()
+        presets = m.addMenu(tr("Use a preset"))
+        for name in settings.presets():
+            a = presets.addAction(name)
+            a.triggered.connect(lambda _=False, n=name: self.use_preset(n))
+        presets.setEnabled(bool(settings.presets()))
+        m.addAction(self.a_save_preset)
+        m.addAction(self.a_delete_preset)
+        self.a_delete_preset.setEnabled(self.user_preset())
+        m.addSeparator()
         lang = m.addMenu(tr("Language"))
         for code, name in interface.names().items():
             a = lang.addAction(name)
@@ -251,6 +268,29 @@ class Window(QMainWindow):
     def make_panel(self) -> QWidget:
         panel = QWidget()
         lay = QVBoxLayout(panel)
+        # Arriba: el conjunto de ajustes en uso, y guardar o borrar
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr("Preset:")))
+        self.preset_box = QComboBox()
+        self.preset_box.addItem(tr("(my saved defaults)"), None)
+        self.preset_box.addItem(tr("(the usual values)"), "")
+        for name, (path, builtin) in settings.presets().items():
+            self.preset_box.addItem(name if not builtin else f"{name} ({tr('built in')})", name)
+            self.preset_box.setItemData(self.preset_box.count() - 1, settings.preset_description(path),
+                                        Qt.ItemDataRole.ToolTipRole)
+        self.preset_box.setCurrentIndex(max(0, self.preset_box.findData(self.preset)))
+        self.preset_box.activated.connect(lambda i: self.use_preset(self.preset_box.itemData(i)))
+        row.addWidget(self.preset_box, 1)
+        save = QPushButton(tr("Save…"))
+        save.setToolTip(tr("Save these settings as a preset"))
+        save.clicked.connect(self.save_preset)
+        row.addWidget(save)
+        delete = QPushButton(tr("Delete"))
+        delete.setToolTip(tr("Delete this preset (only yours; the built-in ones stay)"))
+        delete.setEnabled(self.user_preset())
+        delete.clicked.connect(self.delete_preset)
+        row.addWidget(delete)
+        lay.addLayout(row)
         self.controls: dict[str, QWidget] = {}
         for title, group in opt.GROUPS:
             box = QGroupBox(tr(title))
@@ -266,6 +306,9 @@ class Window(QMainWindow):
                 else:
                     form.addRow(tr(s.label), w)
             lay.addWidget(box)
+        reset = QPushButton(tr("Back to the usual values"))
+        reset.clicked.connect(self.reset)
+        lay.addWidget(reset)
         lay.addStretch(1)
         return panel
 
@@ -333,9 +376,77 @@ class Window(QMainWindow):
         self.statusBar().showMessage(tr("Saved as your defaults in {path}", path=str(path)), 6000)
 
     def reset(self):
-        self.values = opt.defaults()
+        self.use_preset("")
+
+    def forget_defaults(self):
+        if settings.reset_defaults():
+            self.statusBar().showMessage(tr("Your saved defaults are forgotten."), 5000)
+        else:
+            self.statusBar().showMessage(tr("There were no saved defaults."), 5000)
+        if self.preset is None:
+            self.use_preset(None)
+
+    # ----------------------------------------------------------------- conjuntos de ajustes
+
+    def use_preset(self, name: str | None):
+        """Sets every setting from a preset (those it doesn't name, to the usual values), from the saved
+        defaults (None) or to the usual values ("")."""
+        if name is None:
+            values = opt.from_config(settings.read())
+        elif name == "":
+            values = opt.defaults()
+        else:
+            try:
+                values = opt.from_config(settings.read(settings.preset_path(name)))
+            except ValueError as e:
+                QMessageBox.warning(self, tr("Use a preset"), str(e))
+                return
+        self.values = values
+        self.preset = name
         self.build()
         self.timer.start()
+        self.statusBar().showMessage(tr("Using the preset {name}.", name=name) if name else
+                                     tr("Using the usual values.") if name == "" else
+                                     tr("Using your saved defaults."), 4000)
+
+    def user_preset(self) -> bool:
+        """Whether the preset in use is one of the user's (which can be deleted)."""
+        known = settings.presets()
+        return bool(self.preset) and self.preset in known and not known[self.preset][1]
+
+    def save_preset(self):
+        name, ok = QInputDialog.getText(self, tr("Save as preset"), tr("Name of the preset:"),
+                                        text=self.preset or "")
+        if not ok or not name.strip():
+            return
+        try:
+            name = settings.check_name(name)
+        except ValueError:
+            QMessageBox.warning(self, tr("Save as preset"),
+                                tr("A preset's name has letters, digits, spaces, '.', '_' or '-'."))
+            return
+        known = settings.presets()
+        if name in known and not known[name][1]:
+            answer = QMessageBox.question(self, tr("Save as preset"),
+                                          tr("There is already a preset called {name}. Replace it?", name=name))
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        settings.save_preset(name, opt.to_config(self.values))
+        self.preset = name
+        self.build()
+        self.statusBar().showMessage(tr("Saved the preset {name}.", name=name), 5000)
+
+    def delete_preset(self):
+        if not self.user_preset():
+            return
+        name = self.preset
+        answer = QMessageBox.question(self, tr("Delete this preset"), tr("Delete the preset {name}?", name=name))
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        settings.delete_preset(name)
+        self.preset = None
+        self.build()
+        self.statusBar().showMessage(tr("Deleted the preset {name}.", name=name), 5000)
 
     # ----------------------------------------------------------------- archivos
 

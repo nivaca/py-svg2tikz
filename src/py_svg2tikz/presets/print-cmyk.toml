@@ -1,0 +1,2 @@
+# For print: colours in CMYK (the plain conversion, without a colour profile).
+color-model = "cmyk"

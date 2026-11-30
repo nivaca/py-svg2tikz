@@ -57,3 +57,90 @@ def write(options: dict, gui_table: dict, where: Path | None = None) -> Path:
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(target)
     return target
+
+
+# --------------------------------------------------------------------- valores propios y conjuntos de ajustes
+
+def reset_defaults(where: Path | None = None) -> bool:
+    """Forgets the saved defaults (the options at the top of the file), keeping the [gui] table. Whether there
+    were any."""
+    data = read(where)
+    g = data.pop("gui", {}) if isinstance(data.get("gui"), dict) else {}
+    if not data:
+        return False
+    if g:
+        write({}, g, where)
+    else:
+        (where or path()).unlink(missing_ok=True)
+    return True
+
+
+# Los conjuntos de ajustes (presets): archivos TOML como el de configuración, sin [gui]. Los del usuario están en
+# ~/.config/py-svg2tikz/presets/; los que trae el programa, en la carpeta presets del paquete (no se cambian).
+BUILTIN = Path(__file__).resolve().parent / "presets"
+_NAME = __import__("re").compile(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}")
+
+
+def presets_dir() -> Path:
+    return path().parent / "presets"
+
+
+def presets() -> dict[str, tuple[Path, bool]]:
+    """{name: (file, built in)}, sorted by name; the user's preset goes before a built-in one of the same name."""
+    found: dict[str, tuple[Path, bool]] = {}
+    for folder, builtin in ((BUILTIN, True), (presets_dir(), False)):
+        if folder.is_dir():
+            for p in folder.glob("*.toml"):
+                found[p.stem] = (p, builtin)
+    return dict(sorted(found.items(), key=lambda kv: kv[0].lower()))
+
+
+def preset_path(name: str) -> Path:
+    """The file of a preset, by its name or as a path to a .toml file (raises ValueError if there is none)."""
+    candidate = Path(name).expanduser()
+    if name.endswith(".toml") or "/" in name:
+        if candidate.is_file():
+            return candidate
+        raise ValueError(f"there is no preset file {name}")
+    known = presets()
+    if name not in known:
+        raise ValueError(f"there is no preset called {name!r} (--list-presets shows them)")
+    return known[name][0]
+
+
+def check_name(name: str) -> str:
+    name = name.strip()
+    if not _NAME.fullmatch(name):
+        raise ValueError("a preset's name has letters, digits, spaces, '.', '_' or '-' (at most 64)")
+    return name
+
+
+def save_preset(name: str, options: dict, comment: str = "") -> Path:
+    """Writes the preset NAME (the user's) with OPTIONS, long option names as keys."""
+    target = presets_dir() / f"{check_name(name)}.toml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"# {comment}" if comment else "# A preset of py-svg2tikz: the options it sets, by their long names."]
+    lines += [f"{k} = {_value(v)}" for k, v in options.items() if v is not None]
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
+def delete_preset(name: str) -> Path:
+    """Deletes the user's preset NAME (built-in ones can't be deleted; raises ValueError)."""
+    known = presets()
+    if name not in known:
+        raise ValueError(f"there is no preset called {name!r}")
+    p, builtin = known[name]
+    if builtin:
+        raise ValueError(f"{name!r} comes with the program and can't be deleted")
+    p.unlink()
+    return p
+
+
+def preset_description(p: Path) -> str:
+    """The first comment line of a preset file, without its '#'."""
+    try:
+        first = p.read_text(encoding="utf-8").splitlines()[0]
+    except (OSError, IndexError):
+        return ""
+    return first.lstrip("#").strip() if first.startswith("#") else ""

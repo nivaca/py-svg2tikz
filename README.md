@@ -190,7 +190,10 @@ them all):
   `--code-only` (only the drawing commands), `--no-header`,
   `--no-comments`, `--wrap N`, `--clipboard`, `--check [ENGINE]`, `-q`,
   `-j N` (files converted in parallel; all processors by default),
-  `--picture-options`, `--config FILE`, `--no-config`.
+  `--picture-options`.
+* **Settings and presets**: `--config FILE`, `--no-config`,
+  `--reset-defaults`, `--preset NAME`, `--save-preset NAME`,
+  `--list-presets`, `--delete-preset NAME`.
 * **Size and coordinates**: `--keep-canvas` (the picture is cropped to
   what is drawn by default; this keeps the SVG's canvas, margins
   included), `--unit cm|mm|pt|bp|in`, `--precision N|auto`
@@ -233,7 +236,32 @@ simplify = "low"
 no-comments = true
 ```
 
-The command line goes before the file; `--no-config` reads none.
+The command line goes before the file; `--no-config` reads none, and
+`--reset-defaults` forgets what it holds (in the window: **Settings >
+Forget my saved defaults**; **Back to the usual values** resets the
+window's settings).
+
+### Presets
+
+A preset is a named set of options, kept as a small file of the same kind
+in `~/.config/py-svg2tikz/presets/`. It takes the place of the saved
+defaults; several are applied in order, and the command line goes above
+them all:
+
+```bash
+py-svg2tikz --save-preset slides --unit mm --simplify medium --color-model cmyk
+py-svg2tikz drawing.svg --preset slides
+py-svg2tikz drawing.svg --preset compact --preset grayscale
+py-svg2tikz --list-presets
+py-svg2tikz --delete-preset slides
+```
+
+`--preset` also takes the path of a `.toml` file, to share one. Five come
+with the program: `compact` (simplified, two decimals, no comments),
+`faithful` (the SVG's canvas, four decimals, nothing simplified),
+`print-cmyk`, `grayscale` and `document-fonts` (LaTeX's size commands, no
+font families). In the window, the preset in use is chosen at the top of
+the settings, beside **Save…** and **Delete**.
 
 ### From Python
 
@@ -278,7 +306,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 226 tests, each test file in a process of its own, all at once.
+runs the 233 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, and the release
 tools; every SVG of `tests/data/` is converted with three levels of

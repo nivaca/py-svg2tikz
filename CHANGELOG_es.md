@@ -7,6 +7,16 @@ fuente, ZIP y RPM, están en
 
 ## 0.2.0 (sin publicar)
 
+- Conjuntos de ajustes: grupos de opciones con nombre en
+  `~/.config/py-svg2tikz/presets/` (`--preset NOMBRE` o un archivo `.toml`,
+  varios en orden; `--save-preset`, `--list-presets`, `--delete-preset`),
+  cinco de ellos con el programa (`compact`, `faithful`, `print-cmyk`,
+  `grayscale`, `document-fonts`); en la ventana, se eligen arriba de los
+  ajustes, con **Guardar…** y **Borrar**.
+- `--reset-defaults` (y **Ajustes > Olvidar mis valores guardados**)
+  olvida los valores guardados; **Volver a los valores habituales** es
+  también un botón al pie de los ajustes de la ventana.
+
 - Colores: un modelo de salida (`--color-model HTML|rgb|RGB|cmyk|gray`,
   para `\definecolor`, los colores en las opciones y los sombreados), un
   filtro (`--color-filter grayscale|sepia|invert|monochrome`), ajustes

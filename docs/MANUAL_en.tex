@@ -554,6 +554,51 @@ The options of the command line go before those of the file.
 \opt{no-config} reads no file. A key that isn't an option, or a value that
 it can't take, stops the program with a message that says which.
 
+\index{reset}%
+\opt{reset-defaults} forgets the saved defaults, keeping the window's own
+settings (its language, its recent files). In the window, \menu{Settings\then
+Forget my saved defaults} does the same, and \menu{Back to the usual
+values} (also a button at the foot of the settings) sets every setting of
+the window back, without touching the file.
+
+\subsection{Presets}
+\label{sec:presets}
+
+\index{presets}%
+A preset is a named set of options, kept as a file of the same kind in
+\nolinkurl{~/.config/py-svg2tikz/presets/}, whose first comment line says
+what it is for. A preset takes the place of the saved defaults; options
+it doesn't name keep their usual values. Several are applied in order,
+and the command line goes above them all:
+\begin{verbatim}
+py-svg2tikz --save-preset slides --unit mm --simplify low
+py-svg2tikz drawing.svg --preset slides
+py-svg2tikz drawing.svg --preset compact --preset grayscale
+py-svg2tikz --list-presets
+py-svg2tikz --delete-preset slides
+\end{verbatim}
+\opt{save-preset} keeps the options in effect that differ from the usual
+values (where the output goes, and \opt{jobs} or \opt{check}, are not
+kept). \opt{preset} also takes the path of a \texttt{.toml} file, which
+makes a preset easy to share.
+
+Five presets come with the program, and can't be deleted (a preset of
+yours with the same name goes before one of them):
+\begin{description}
+\item[compact] paths simplified (\opt{simplify medium}), two decimals, no
+  comments;
+\item[faithful] the SVG's canvas kept, four decimals, nothing simplified;
+\item[print-cmyk] colours in CMYK;
+\item[grayscale] every colour turned to grey, and written in grey;
+\item[document-fonts] \LaTeX's size commands and no font families, so the
+  text takes the document's fonts.
+\end{description}
+In the window, the preset in use is chosen at the top of the settings
+(\menu{(my saved defaults)} and \menu{(the usual values)} are there too),
+beside \menu{Save…}, which saves the settings as they are under a name,
+and \menu{Delete}, for your own presets; \menu{Settings\then Use a preset}
+does the same as the list.
+
 \section{Using it from Python}
 \label{sec:python}
 

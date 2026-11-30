@@ -24,8 +24,20 @@
     <tr>(según el ajuste del lienzo)</tr>
   </text>
   <text>
+    <en>(my saved defaults)</en>
+    <tr>(mis valores guardados)</tr>
+  </text>
+  <text>
+    <en>(the usual values)</en>
+    <tr>(los valores habituales)</tr>
+  </text>
+  <text>
     <en>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;SVG drawings into TikZ code for LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Free software, under the GNU General Public License, version 3 or later.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</en>
     <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</tr>
+  </text>
+  <text>
+    <en>A preset's name has letters, digits, spaces, '.', '_' or '-'.</en>
+    <tr>El nombre de un conjunto lleva letras, dígitos, espacios, «.», «_» o «-».</tr>
   </text>
   <text>
     <en>A setting is wrong: {error}</en>
@@ -62,6 +74,10 @@
   <text>
     <en>Brightness</en>
     <tr>Brillo</tr>
+  </text>
+  <text>
+    <en>built in</en>
+    <tr>del programa</tr>
   </text>
   <text>
     <en>By default the picture is cropped to what is drawn</en>
@@ -120,6 +136,26 @@
     <tr>Decimales</tr>
   </text>
   <text>
+    <en>Delete</en>
+    <tr>Borrar</tr>
+  </text>
+  <text>
+    <en>Delete the preset {name}?</en>
+    <tr>¿Borrar el conjunto {name}?</tr>
+  </text>
+  <text>
+    <en>Delete this preset</en>
+    <tr>Borrar este conjunto</tr>
+  </text>
+  <text>
+    <en>Delete this preset (only yours; the built-in ones stay)</en>
+    <tr>Borrar este conjunto (solo los suyos; los que trae el programa quedan)</tr>
+  </text>
+  <text>
+    <en>Deleted the preset {name}.</en>
+    <tr>Borrado el conjunto {name}.</tr>
+  </text>
+  <text>
     <en>Draw the preview</en>
     <tr>Dibujar la vista previa</tr>
   </text>
@@ -154,6 +190,10 @@
   <text>
     <en>For example: scale=0.5, transform shape</en>
     <tr>Por ejemplo: scale=0.5, transform shape</tr>
+  </text>
+  <text>
+    <en>Forget my saved defaults</en>
+    <tr>Olvidar mis valores guardados</tr>
   </text>
   <text>
     <en>Gradients</en>
@@ -212,6 +252,10 @@
     <tr>Más opciones del dibujo</tr>
   </text>
   <text>
+    <en>Name of the preset:</en>
+    <tr>Nombre del conjunto:</tr>
+  </text>
+  <text>
     <en>Named styles for repeated options</en>
     <tr>Estilos con nombre para las opciones repetidas</tr>
   </text>
@@ -260,6 +304,10 @@
     <tr>Tamaño del dibujo</tr>
   </text>
   <text>
+    <en>Preset:</en>
+    <tr>Conjunto:</tr>
+  </text>
+  <text>
     <en>Press F5 to draw the preview.</en>
     <tr>Pulse F5 para dibujar la vista previa.</tr>
   </text>
@@ -296,6 +344,18 @@
     <tr>Guardar como mis valores</tr>
   </text>
   <text>
+    <en>Save as preset</en>
+    <tr>Guardar como conjunto</tr>
+  </text>
+  <text>
+    <en>Save as preset…</en>
+    <tr>Guardar como conjunto…</tr>
+  </text>
+  <text>
+    <en>Save these settings as a preset</en>
+    <tr>Guardar estos ajustes como un conjunto</tr>
+  </text>
+  <text>
     <en>Save TikZ</en>
     <tr>Guardar el TikZ</tr>
   </text>
@@ -308,8 +368,16 @@
     <tr>Guardados como sus valores en {path}</tr>
   </text>
   <text>
+    <en>Saved the preset {name}.</en>
+    <tr>Guardado el conjunto {name}.</tr>
+  </text>
+  <text>
     <en>Saved {path}</en>
     <tr>Guardado {path}</tr>
+  </text>
+  <text>
+    <en>Save…</en>
+    <tr>Guardar…</tr>
   </text>
   <text>
     <en>Scale</en>
@@ -392,6 +460,14 @@
     <tr>El SVG no se pudo convertir: {error}</tr>
   </text>
   <text>
+    <en>There is already a preset called {name}. Replace it?</en>
+    <tr>Ya hay un conjunto llamado {name}. ¿Reemplazarlo?</tr>
+  </text>
+  <text>
+    <en>There were no saved defaults.</en>
+    <tr>No había valores guardados.</tr>
+  </text>
+  <text>
     <en>TikZ code</en>
     <tr>Código TikZ</tr>
   </text>
@@ -412,12 +488,28 @@
     <tr>Unidad</tr>
   </text>
   <text>
+    <en>Use a preset</en>
+    <tr>Usar un conjunto</tr>
+  </text>
+  <text>
     <en>User manual</en>
     <tr>Manual de usuario</tr>
   </text>
   <text>
     <en>Uses that make a style</en>
     <tr>Usos que hacen un estilo</tr>
+  </text>
+  <text>
+    <en>Using the preset {name}.</en>
+    <tr>Usando el conjunto {name}.</tr>
+  </text>
+  <text>
+    <en>Using the usual values.</en>
+    <tr>Usando los valores habituales.</tr>
+  </text>
+  <text>
+    <en>Using your saved defaults.</en>
+    <tr>Usando sus valores guardados.</tr>
   </text>
   <text>
     <en>Warnings</en>
@@ -438,6 +530,10 @@
   <text>
     <en>Width</en>
     <tr>Ancho</tr>
+  </text>
+  <text>
+    <en>Your saved defaults are forgotten.</en>
+    <tr>Sus valores guardados quedaron olvidados.</tr>
   </text>
   <text>
     <en>{lines} lines, {chars} characters</en>

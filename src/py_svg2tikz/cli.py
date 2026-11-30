@@ -40,7 +40,10 @@ EPILOG = """examples:
 
 CONFIG_HINT = "~/.config/py-svg2tikz/config.toml"
 # Las opciones que un archivo de configuración no puede fijar
-NOT_IN_CONFIG = {"inputs", "output", "help", "version", "config", "no_config", "id"}
+NOT_IN_CONFIG = {"inputs", "output", "help", "version", "config", "no_config", "id", "preset", "save_preset",
+                 "list_presets", "delete_preset", "reset_defaults"}
+# Lo que --save-preset no guarda: a dónde va la salida y cómo se corre, no cómo se convierte
+NOT_IN_PRESET = NOT_IN_CONFIG | {"output_dir", "jobs", "check", "clipboard", "quiet", "image_dir"}
 
 
 def precision_arg(text: str) -> int | None:
@@ -105,7 +108,7 @@ def load_config(p: argparse.ArgumentParser, path: Path) -> dict:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="py-svg2tikz", description=DESCRIPTION, epilog=EPILOG,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("inputs", nargs="+", metavar="SVG", help="SVG or SVGZ files ('-' reads standard input)")
+    p.add_argument("inputs", nargs="*", metavar="SVG", help="SVG or SVGZ files ('-' reads standard input)")
     p.add_argument("-V", "--version", action="version", version=f"py-svg2tikz {__version__}")
 
     out = p.add_argument_group("output")
@@ -128,9 +131,21 @@ def parser() -> argparse.ArgumentParser:
                      help="convert several files N at a time (default: as many as there are processors)")
     out.add_argument("--picture-options", metavar="OPTIONS", default="",
                      help="more options for the tikzpicture, e.g. 'scale=0.5, transform shape'")
-    out.add_argument("--config", metavar="FILE",
-                     help=f"read default options from FILE (default: {CONFIG_HINT}, if it exists)")
-    out.add_argument("--no-config", action="store_true", help="don't read any configuration file")
+
+    st = p.add_argument_group("settings and presets")
+    st.add_argument("--config", metavar="FILE",
+                    help=f"read default options from FILE (default: {CONFIG_HINT}, if it exists)")
+    st.add_argument("--no-config", action="store_true", help="don't read any configuration file")
+    st.add_argument("--reset-defaults", action="store_true",
+                    help="forget the saved defaults (the options in the configuration file; the window's own "
+                         "settings stay)")
+    st.add_argument("--preset", action="append", default=[], metavar="NAME",
+                    help="use a preset instead of the saved defaults (a name, or a .toml file); several are "
+                         "applied in order, and the command line's options go above them")
+    st.add_argument("--save-preset", metavar="NAME",
+                    help="save the options in effect (those that differ from the usual values) as a preset")
+    st.add_argument("--list-presets", action="store_true", help="list the presets, the user's and the built-in ones")
+    st.add_argument("--delete-preset", metavar="NAME", help="delete one of the user's presets")
 
     geo = p.add_argument_group("size and coordinates")
     geo.add_argument("-u", "--unit", choices=UNITS, default="cm", help="unit of the coordinates (default cm)")
@@ -425,6 +440,54 @@ def convert_one(name: str, target: Path | None, args, options: Options, data: by
     return out, messages, status
 
 
+def manage(args, settings) -> int | None:
+    """The options that manage settings and presets. An exit status when there is nothing to convert after
+    them, None to go on converting."""
+    managing = args.list_presets or args.delete_preset or args.reset_defaults or args.save_preset
+    try:
+        if args.reset_defaults:
+            forgot = settings.reset_defaults()
+            print("py-svg2tikz: " + ("the saved defaults are forgotten" if forgot else "there were no saved defaults"),
+                  file=sys.stderr)
+        if args.delete_preset:
+            gone = settings.delete_preset(args.delete_preset)
+            print(f"py-svg2tikz: deleted {gone}", file=sys.stderr)
+        if args.save_preset:
+            target = settings.save_preset(args.save_preset, effective(args))
+            print(f"py-svg2tikz: saved {target}", file=sys.stderr)
+        if args.list_presets:
+            for name, (path, builtin) in settings.presets().items():
+                where = "built in" if builtin else str(path)
+                about = settings.preset_description(path)
+                print(f"{name}\t({where}){chr(9) + about if about else ''}")
+    except (OSError, ValueError) as e:
+        print(f"py-svg2tikz: {e}", file=sys.stderr)
+        return 2
+    if not args.inputs:
+        if managing:
+            return 0
+        print("py-svg2tikz: no SVG given (py-svg2tikz --help)", file=sys.stderr)
+        return 2
+    return None
+
+
+def effective(args) -> dict:
+    """The options in effect that differ from the usual values, by their long names (for a preset)."""
+    pristine = parser()
+    out = {}
+    for action in pristine._actions:
+        if action.dest in NOT_IN_PRESET or not action.option_strings:
+            continue
+        value = getattr(args, action.dest, None)
+        if value == action.default or value is None:
+            continue
+        name = next((o for o in action.option_strings if o.startswith("--")), action.option_strings[0]).lstrip("-")
+        if action.dest == "precision":
+            value = "auto" if value is None else value
+        out[name] = list(value) if isinstance(value, list) else value
+    return out
+
+
 def _worker(job):
     return convert_one(*job)
 
@@ -432,22 +495,31 @@ def _worker(job):
 def main(argv=None) -> int:
     import os
 
+    from . import settings
+
     p = parser()
     argv = list(sys.argv[1:] if argv is None else argv)
-    # Primero el archivo de configuración: sus valores son los nuevos valores por omisión
+    # Primero los valores por omisión: los de los conjuntos pedidos, uno tras otro, o si no los guardados
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--config")
     pre.add_argument("--no-config", action="store_true")
+    pre.add_argument("--preset", action="append", default=[])
     known, _ = pre.parse_known_args(argv)
-    if not known.no_config:
-        path = Path(known.config).expanduser() if known.config else config_path()
-        if known.config or path.is_file():
-            try:
+    try:
+        if known.preset:
+            for name in known.preset:
+                p.set_defaults(**load_config(p, settings.preset_path(name)))
+        elif not known.no_config:
+            path = Path(known.config).expanduser() if known.config else config_path()
+            if known.config or path.is_file():
                 p.set_defaults(**load_config(p, path))
-            except ValueError as e:
-                print(f"py-svg2tikz: {e}", file=sys.stderr)
-                return 2
+    except ValueError as e:
+        print(f"py-svg2tikz: {e}", file=sys.stderr)
+        return 2
     args = p.parse_args(argv)
+    done = manage(args, settings)
+    if done is not None:
+        return done
     try:
         options = options_from(args)
         options.validate()
