@@ -1,6 +1,6 @@
 [project]
 name = "py-svg2tikz"
-version = "0.1.1"
+version = "0.2.0"
 description = "Convert SVG drawings into clean TikZ code for LaTeX: shapes recognised, styles factored, text as nodes"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -20,6 +20,7 @@ dependencies = []
 
 [project.optional-dependencies]
 text = ["fonttools>=4.40"]
+gui = ["pyside6-essentials>=6.10"]
 
 [project.urls]
 Homepage = "https://github.com/nivaca/py-svg2tikz"
@@ -27,6 +28,9 @@ Repository = "https://codeberg.org/nivaca/py-svg2tikz"
 
 [project.scripts]
 py-svg2tikz = "py_svg2tikz.cli:main"
+
+[project.gui-scripts]
+py-svg2tikz-gui = "py_svg2tikz.gui:main"
 
 [build-system]
 requires = ["uv_build>=0.10,<0.14"]
@@ -36,4 +40,5 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
     "fonttools>=4.40",
+    "pyside6-essentials>=6.10",
 ]

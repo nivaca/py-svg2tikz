@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- La ventana de py-svg2tikz en español: cada <text> da un texto del programa en inglés (<en>)
+     y su traducción (<tr>). Véase src/py_svg2tikz/interface.py; tests/test_interface.py comprueba que
+     estén todos los textos del programa, y ninguno más (tools/texts.py dice cuáles faltan). -->
+<interface code="es" name="Spanish" native="Español">
+  <text>
+    <en>&amp;Edit</en>
+    <tr>&amp;Editar</tr>
+  </text>
+  <text>
+    <en>&amp;File</en>
+    <tr>&amp;Archivo</tr>
+  </text>
+  <text>
+    <en>&amp;Help</en>
+    <tr>A&amp;yuda</tr>
+  </text>
+  <text>
+    <en>&amp;Settings</en>
+    <tr>&amp;Ajustes</tr>
+  </text>
+  <text>
+    <en>(as the canvas setting says)</en>
+    <tr>(según el ajuste del lienzo)</tr>
+  </text>
+  <text>
+    <en>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;SVG drawings into TikZ code for LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Free software, under the GNU General Public License, version 3 or later.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</en>
+    <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</tr>
+  </text>
+  <text>
+    <en>A setting is wrong: {error}</en>
+    <tr>Un ajuste está mal: {error}</tr>
+  </text>
+  <text>
+    <en>A whole document (standalone)</en>
+    <tr>Un documento entero (standalone)</tr>
+  </text>
+  <text>
+    <en>About py-svg2tikz</en>
+    <tr>Acerca de py-svg2tikz</tr>
+  </text>
+  <text>
+    <en>Attribute with the text mode</en>
+    <tr>Atributo con el modo del texto</tr>
+  </text>
+  <text>
+    <en>auto: as many as the size of the drawing needs</en>
+    <tr>auto: los que pida el tamaño del dibujo</tr>
+  </text>
+  <text>
+    <en>Back to the usual values</en>
+    <tr>Volver a los valores habituales</tr>
+  </text>
+  <text>
+    <en>Break paths at (characters)</en>
+    <tr>Partir los trazados a los (caracteres)</tr>
+  </text>
+  <text>
+    <en>By default the picture is cropped to what is drawn</en>
+    <tr>Por omisión, el dibujo se recorta a lo dibujado</tr>
+  </text>
+  <text>
+    <en>Colours</en>
+    <tr>Colores</tr>
+  </text>
+  <text>
+    <en>Comments at the top</en>
+    <tr>Comentarios al principio</tr>
+  </text>
+  <text>
+    <en>Comments with ids and layer names</en>
+    <tr>Comentarios con los ids y los nombres de capa</tr>
+  </text>
+  <text>
+    <en>Common settings once, in the picture</en>
+    <tr>Los ajustes comunes, una vez, en el dibujo</tr>
+  </text>
+  <text>
+    <en>Compiling with {engine}…</en>
+    <tr>Compilando con {engine}…</tr>
+  </text>
+  <text>
+    <en>Converted.</en>
+    <tr>Convertido.</tr>
+  </text>
+  <text>
+    <en>Converting…</en>
+    <tr>Convirtiendo…</tr>
+  </text>
+  <text>
+    <en>Copy the code</en>
+    <tr>Copiar el código</tr>
+  </text>
+  <text>
+    <en>Decimals</en>
+    <tr>Decimales</tr>
+  </text>
+  <text>
+    <en>Draw the preview</en>
+    <tr>Dibujar la vista previa</tr>
+  </text>
+  <text>
+    <en>drawn by Qt, simplified</en>
+    <tr>dibujado por Qt, simplificado</tr>
+  </text>
+  <text>
+    <en>drawn by {name}</en>
+    <tr>dibujado por {name}</tr>
+  </text>
+  <text>
+    <en>Font families</en>
+    <tr>Familias de letra</tr>
+  </text>
+  <text>
+    <en>Font sizes</en>
+    <tr>Tamaños de letra</tr>
+  </text>
+  <text>
+    <en>For example 8cm, 50mm or 3in (empty: none)</en>
+    <tr>Por ejemplo 8cm, 50mm o 3in (vacío: ninguno)</tr>
+  </text>
+  <text>
+    <en>For example: scale=0.5, transform shape</en>
+    <tr>Por ejemplo: scale=0.5, transform shape</tr>
+  </text>
+  <text>
+    <en>Gradients</en>
+    <tr>Degradados</tr>
+  </text>
+  <text>
+    <en>Height</en>
+    <tr>Alto</tr>
+  </text>
+  <text>
+    <en>Images</en>
+    <tr>Imágenes</tr>
+  </text>
+  <text>
+    <en>Keep the SVG's canvas, margins included</en>
+    <tr>Conservar el lienzo del SVG, con sus márgenes</tr>
+  </text>
+  <text>
+    <en>Language</en>
+    <tr>Idioma</tr>
+  </text>
+  <text>
+    <en>LaTeX could not draw it:</en>
+    <tr>LaTeX no pudo dibujarlo:</tr>
+  </text>
+  <text>
+    <en>LaTeX files (*.tex);;All files (*)</en>
+    <tr>Archivos de LaTeX (*.tex);;Todos los archivos (*)</tr>
+  </text>
+  <text>
+    <en>LaTeX:</en>
+    <tr>LaTeX:</tr>
+  </text>
+  <text>
+    <en>Main</en>
+    <tr>Principal</tr>
+  </text>
+  <text>
+    <en>Markers</en>
+    <tr>Marcadores</tr>
+  </text>
+  <text>
+    <en>math keeps $...$; escape escapes all; raw leaves the text as it is</en>
+    <tr>math conserva $...$; escape lo escapa todo; raw deja el texto como está</tr>
+  </text>
+  <text>
+    <en>More picture options</en>
+    <tr>Más opciones del dibujo</tr>
+  </text>
+  <text>
+    <en>Named styles for repeated options</en>
+    <tr>Estilos con nombre para las opciones repetidas</tr>
+  </text>
+  <text>
+    <en>no file</en>
+    <tr>sin archivo</tr>
+  </text>
+  <text>
+    <en>No warnings.</en>
+    <tr>Sin avisos.</tr>
+  </text>
+  <text>
+    <en>Open an SVG file</en>
+    <tr>Abrir un archivo SVG</tr>
+  </text>
+  <text>
+    <en>Open an SVG file (File &gt; Open, or drop it here).</en>
+    <tr>Abra un archivo SVG (Archivo &gt; Abrir, o suéltelo aquí).</tr>
+  </text>
+  <text>
+    <en>Open recent</en>
+    <tr>Abrir reciente</tr>
+  </text>
+  <text>
+    <en>Open…</en>
+    <tr>Abrir…</tr>
+  </text>
+  <text>
+    <en>Origin</en>
+    <tr>Origen</tr>
+  </text>
+  <text>
+    <en>Output</en>
+    <tr>Salida</tr>
+  </text>
+  <text>
+    <en>path needs fontTools</en>
+    <tr>path necesita fontTools</tr>
+  </text>
+  <text>
+    <en>Pics for repeated elements</en>
+    <tr>Pics para los elementos repetidos</tr>
+  </text>
+  <text>
+    <en>Picture size</en>
+    <tr>Tamaño del dibujo</tr>
+  </text>
+  <text>
+    <en>Press F5 to draw the preview.</en>
+    <tr>Pulse F5 para dibujar la vista previa.</tr>
+  </text>
+  <text>
+    <en>Preview as I change</en>
+    <tr>Vista previa con cada cambio</tr>
+  </text>
+  <text>
+    <en>Quit</en>
+    <tr>Salir</tr>
+  </text>
+  <text>
+    <en>Recognise rectangles, circles and ellipses</en>
+    <tr>Reconocer rectángulos, círculos y elipses</tr>
+  </text>
+  <text>
+    <en>Reload</en>
+    <tr>Volver a leer</tr>
+  </text>
+  <text>
+    <en>Save as my defaults</en>
+    <tr>Guardar como mis valores</tr>
+  </text>
+  <text>
+    <en>Save TikZ</en>
+    <tr>Guardar el TikZ</tr>
+  </text>
+  <text>
+    <en>Save TikZ as…</en>
+    <tr>Guardar el TikZ como…</tr>
+  </text>
+  <text>
+    <en>Saved as your defaults in {path}</en>
+    <tr>Guardados como sus valores en {path}</tr>
+  </text>
+  <text>
+    <en>Saved {path}</en>
+    <tr>Guardado {path}</tr>
+  </text>
+  <text>
+    <en>Scale</en>
+    <tr>Escala</tr>
+  </text>
+  <text>
+    <en>Scale font sizes with the drawing</en>
+    <tr>Escalar el tamaño de la letra con el dibujo</tr>
+  </text>
+  <text>
+    <en>Scale line widths with the drawing</en>
+    <tr>Escalar el grosor de las líneas con el dibujo</tr>
+  </text>
+  <text>
+    <en>Shapes and styles</en>
+    <tr>Figuras y estilos</tr>
+  </text>
+  <text>
+    <en>Shorter code, with small differences that grow with the level</en>
+    <tr>Código más corto, con diferencias pequeñas que crecen con el nivel</tr>
+  </text>
+  <text>
+    <en>Simplify</en>
+    <tr>Simplificar</tr>
+  </text>
+  <text>
+    <en>Size and coordinates</en>
+    <tr>Tamaño y coordenadas</tr>
+  </text>
+  <text>
+    <en>Special characters</en>
+    <tr>Caracteres especiales</tr>
+  </text>
+  <text>
+    <en>Superscripts</en>
+    <tr>Superíndices</tr>
+  </text>
+  <text>
+    <en>SVG</en>
+    <tr>SVG</tr>
+  </text>
+  <text>
+    <en>SVG files (*.svg *.svgz);;All files (*)</en>
+    <tr>Archivos SVG (*.svg *.svgz);;Todos los archivos (*)</tr>
+  </text>
+  <text>
+    <en>Text</en>
+    <tr>Texto</tr>
+  </text>
+  <text>
+    <en>Text as</en>
+    <tr>Texto como</tr>
+  </text>
+  <text>
+    <en>The code is on the clipboard.</en>
+    <tr>El código está en el portapapeles.</tr>
+  </text>
+  <text>
+    <en>The SVG could not be converted: {error}</en>
+    <tr>El SVG no se pudo convertir: {error}</tr>
+  </text>
+  <text>
+    <en>TikZ code</en>
+    <tr>Código TikZ</tr>
+  </text>
+  <text>
+    <en>TikZ, drawn by LaTeX</en>
+    <tr>TikZ, dibujado por LaTeX</tr>
+  </text>
+  <text>
+    <en>Tolerance of recognition</en>
+    <tr>Tolerancia del reconocimiento</tr>
+  </text>
+  <text>
+    <en>Unit</en>
+    <tr>Unidad</tr>
+  </text>
+  <text>
+    <en>User manual</en>
+    <tr>Manual de usuario</tr>
+  </text>
+  <text>
+    <en>Uses that make a style</en>
+    <tr>Usos que hacen un estilo</tr>
+  </text>
+  <text>
+    <en>Warnings</en>
+    <tr>Avisos</tr>
+  </text>
+  <text>
+    <en>Warnings ({count})</en>
+    <tr>Avisos ({count})</tr>
+  </text>
+  <text>
+    <en>What the picture covers (empty: as the canvas setting says)</en>
+    <tr>Lo que cubre el dibujo (vacío: según el ajuste del lienzo)</tr>
+  </text>
+  <text>
+    <en>Where (0,0) is (empty: as the canvas setting says)</en>
+    <tr>Dónde está (0,0) (vacío: según el ajuste del lienzo)</tr>
+  </text>
+  <text>
+    <en>Width</en>
+    <tr>Ancho</tr>
+  </text>
+  <text>
+    <en>{lines} lines, {chars} characters</en>
+    <tr>{lines} líneas, {chars} caracteres</tr>
+  </text>
+  <text>
+    <en>{path} could not be read: {error}</en>
+    <tr>No se pudo leer {path}: {error}</tr>
+  </text>
+  <text>
+    <en>{path} could not be written: {error}</en>
+    <tr>No se pudo escribir {path}: {error}</tr>
+  </text>
+</interface>

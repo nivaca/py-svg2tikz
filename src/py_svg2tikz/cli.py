@@ -56,10 +56,9 @@ def precision_arg(text: str) -> int | None:
 
 
 def config_path() -> Path:
-    import os
+    from . import settings
 
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "py-svg2tikz" / "config.toml"
+    return settings.path()
 
 
 def load_config(p: argparse.ArgumentParser, path: Path) -> dict:
@@ -75,6 +74,9 @@ def load_config(p: argparse.ArgumentParser, path: Path) -> dict:
     actions = {a.dest: a for a in p._actions}
     out = {}
     for key, value in data.items():
+        if key == "gui":
+            # (la tabla de la ventana: la línea de órdenes no la usa)
+            continue
         dest = key.lstrip("-").replace("-", "_")
         action = actions.get(dest)
         if action is None or dest in NOT_IN_CONFIG:

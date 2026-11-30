@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=py-svg2tikz
+GenericName=SVG to TikZ converter
+GenericName[es]=Conversor de SVG a TikZ
+Comment=Convert SVG drawings into TikZ code for LaTeX, with a preview
+Comment[es]=Convertir dibujos SVG en código TikZ para LaTeX, con vista previa
+Keywords=SVG;TikZ;PGF;LaTeX;vector;drawing;convert;
+Keywords[es]=SVG;TikZ;PGF;LaTeX;vectorial;dibujo;convertir;
+Categories=Graphics;2DGraphics;VectorGraphics;Publishing;
+Icon=py-svg2tikz
+Exec=py-svg2tikz-gui %f
+MimeType=image/svg+xml;image/svg+xml-compressed;
+Terminal=false
+StartupNotify=true
+StartupWMClass=py-svg2tikz

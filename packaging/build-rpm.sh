@@ -11,7 +11,7 @@
 # Builds py-svg2tikz's RPM (and source RPM) from this checkout, into
 # build/rpm/ — not ~/rpmbuild, so nothing outside the repo is touched. The
 # RPM (signed, with --sign) is also copied to dist/, replacing the older RPMs
-# there. dist/ keeps only the newest .rpm, .tar.gz and .zip: tools/release.py
+# there (only when signed). dist/ keeps only the newest .rpm, .tar.gz and .zip: tools/release.py
 # makes the rest of a release in build/release/, copies the source package
 # and the ZIP to dist/, and deletes build/release/ once all is published.
 #
@@ -143,22 +143,26 @@ if [ "$SIGN" = 1 ]; then
     done
 fi
 
-# The latest RPM in dist/ too (after signing, so that it is the signed one),
-# in place of the older ones there
-mkdir -p "$DIR/dist"
-rm -f "$DIR"/dist/py-svg2tikz-*.rpm
-for rpm in "$TOP"/RPMS/*/*.rpm; do
-    cp -p "$rpm" "$DIR/dist/"
-done
+# The latest RPM in dist/ too, in place of the older ones there; only a signed
+# one (a test build, unsigned, must not take the place of a release's RPM)
+if [ "$SIGN" = 1 ]; then
+    mkdir -p "$DIR/dist"
+    rm -f "$DIR"/dist/py-svg2tikz-*.rpm
+    for rpm in "$TOP"/RPMS/*/*.rpm; do
+        cp -p "$rpm" "$DIR/dist/"
+    done
+fi
 
 echo
 echo "Built:"
 for rpm in "${RPMS[@]}"; do
     echo "  $rpm"
 done
-for rpm in "$TOP"/RPMS/*/*.rpm; do
-    echo "  dist/$(basename "$rpm")"
-done
+if [ "$SIGN" = 1 ]; then
+    for rpm in "$TOP"/RPMS/*/*.rpm; do
+        echo "  dist/$(basename "$rpm")"
+    done
+fi
 if [ "$SIGN" = 1 ]; then
     echo "Signed by $FPR; public key: $TOP/RPM-GPG-KEY-py-svg2tikz"
 fi

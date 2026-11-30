@@ -1,4 +1,4 @@
-# py-svg2tikz 0.1.1: descripción
+# py-svg2tikz 0.2.0: descripción
 
 ## Análisis
 
@@ -15,7 +15,8 @@ sumó, durante el trabajo, una opción para simplificar los trazados en cuatro n
 Después de la primera versión se pidió una revisión para ganar precisión, flexibilidad y velocidad, y dos manuales
 de usuario, en inglés y en español, hechos con la plantilla de pdfLaTeX de los demás manuales del autor.
 
-Con la versión 0.1.1 llegaron dos pedidos más: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
+Para la versión 0.2.0 se pidió además una ventana sencilla para manejar el programa: ajustar las opciones y ver
+el resultado. Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
 suele traer márgenes en blanco), y no perder los degradados de opacidad variable.
 
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
@@ -35,6 +36,10 @@ TikZ. Así el código se lee sin esfuerzo y, sobre todo, una figura se reconoce 
 grupos haya pasado. Los grupos solo se conservan como scope cuando hacen falta: para un recorte o para la opacidad
 de grupo.
 
+La ventana (`gui/`) es una capa más, opcional: no interpreta las opciones por su cuenta, sino que arma con sus
+valores los argumentos de la línea de órdenes y los lee con el mismo analizador. Sus valores propios se guardan en
+el mismo archivo de configuración, con una tabla `[gui]` que la línea de órdenes pasa por alto.
+
 Los módulos menores: `geometry.py` (matrices, segmentos, arcos), `pathdata.py` (los atributos d y transform),
 `css.py` (hojas de estilo), `colors.py` (colores y sus nombres para xcolor), `text.py` (texto y escapes de LaTeX),
 `fonts.py` (contornos de letras con fontTools), `options.py` y `cli.py` (la línea de órdenes).
@@ -44,8 +49,8 @@ centro y una matriz 2×2, de modo que cualquier transformación afín lo conserv
 
 ## Implementación
 
-Python 3.14, solo con la biblioteca estándar; fontTools y fc-match son opcionales. El paquete tiene unas 4.500
-líneas; con pruebas y herramientas, unas 7.600.
+Python 3.14, solo con la biblioteca estándar; fontTools, fc-match y PySide6 (la ventana) son opcionales. El paquete
+tiene unas 5.700 líneas, con la ventana; con pruebas y herramientas, unas 9.100.
 
 ### Arcos
 
@@ -85,6 +90,13 @@ un archivo de 15.000 trazados con 400 clases pasó de 3,6 a 1,6 segundos. Las ca
 calculan exactas, por sus extremos, y no con puntos de muestra. Los decimales dependen del tamaño del dibujo
 (`--precision auto`), y los ángulos de los arcos llevan los que pide su radio.
 
+### La ventana
+
+PySide6. Las conversiones y las compilaciones corren en hilos, cada pedido con su número; una respuesta que llega
+después de un pedido más nuevo se descarta, y las conversiones tienen un hilo propio para no esperar detrás de
+LaTeX. El SVG lo dibuja rsvg-convert o Inkscape (el dibujo de Qt, SVG Tiny, es el último recurso). Los textos están
+en inglés y, por `locale/es.xml`, en español, con el módulo de lengua de py-redact.
+
 ### Simplificación
 
 Ramer–Douglas–Peucker para las poligonales; unión de cúbicas por mínimos cuadrados (método de Schneider), sin
@@ -92,10 +104,11 @@ cruzar esquinas; menos decimales y fuera las motas en los niveles altos.
 
 ## Validación
 
-Hay 206 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 216 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en unos treinta segundos. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
-conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la
+conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
+textos en español, la
 página de manual, los ejemplos de los manuales y las herramientas de publicación (la firma, con una clave hecha
 para la prueba). Antes y después de la revisión se compararon, línea por línea, las salidas de los SVG más grandes del
 equipo: eran las mismas, salvo los degradados que se corrigieron.
@@ -112,8 +125,9 @@ curvas, puntas que no sobresalían como en SVG y puntas que debían mirar hacia 
 
 Funciona donde funcione Python 3.14 o posterior: Linux, Windows y macOS. No necesita nada más para convertir. Para
 `--text path` hacen falta fontTools y `fc-match` (de fontconfig); para `--check`, una instalación de LaTeX con TikZ
-(LuaLaTeX por omisión). El código que produce necesita TikZ y, si hay flechas, las bibliotecas `arrows.meta` y
-`bending`. No usa internet.
+(LuaLaTeX por omisión). La ventana necesita PySide6 (el `python3-pyside6` de Fedora, o el extra `gui`) y, para
+dibujar bien el SVG, rsvg-convert o Inkscape. El código que produce necesita TikZ y, si hay flechas o desvanecidos,
+las bibliotecas `arrows.meta`, `bending` y `fadings`. No usa internet.
 
 ## Ambiente
 
@@ -123,7 +137,7 @@ El código está en Codeberg (https://codeberg.org/nivaca/py-svg2tikz) y en GitH
 (https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP y RPM,
 firmados. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz), el paquete en PyPI y cada versión en Zenodo.
 
-Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
+La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con el RPM). Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
 `pipx install py-svg2tikz` (con `[text]` para fontTools). Desde el código: `uv run py-svg2tikz dibujo.svg`.
 
 Las opciones de siempre pueden guardarse en `~/.config/py-svg2tikz/config.toml` (o en otro archivo, con `--config`);

@@ -4,7 +4,7 @@ py-svg2tikz
 *(English: [README.md](README.md))*
 
 py-svg2tikz convierte dibujos SVG en código TikZ para LaTeX. Es un programa
-de línea de órdenes, y procura escribir el código que alguien escribiría a
+de línea de órdenes, con ventana también (`py-svg2tikz-gui`), y procura escribir el código que alguien escribiría a
 mano, no un montón de curvas de Bézier: un rectángulo del SVG pasa a ser
 un `rectangle`, un círculo un `circle`, un arco un `arc`, el texto un
 `\node`, y las opciones que se repiten se vuelven estilos con nombre.
@@ -92,11 +92,30 @@ Inkscape no se convierten: el programa lo avisa y dibuja lo que puede (un
 patrón como un color, el texto sobre un trazado en línea recta). Un
 degradado en un trazo se dibuja de un solo color.
 
+La ventana
+----------
+
+`py-svg2tikz-gui` muestra los ajustes a la izquierda y, a la derecha, el
+SVG y su TikZ dibujados lado a lado, con el código debajo: cada cambio de
+un ajuste vuelve a convertir, y LaTeX dibuja el resultado. El SVG de la
+izquierda lo dibuja rsvg-convert o Inkscape, el que esté instalado (el
+dibujo de Qt, más simple, es el último recurso). Un SVG abierto en la
+ventana se vuelve a leer cuando otro programa lo guarda, así que puede
+corregirse en Inkscape y mirarse aquí. El código puede copiarse o
+guardarse; **Ajustes > Guardar como mis valores** guarda los ajustes en el
+archivo de configuración que lee también la línea de órdenes. La ventana
+está en inglés o en español (**Ajustes > Idioma**).
+
+![La ventana](docs/img/window_es.png)
+
+Necesita PySide6 (`pipx install "py-svg2tikz[gui]"`, o el
+`python3-pyside6` de Fedora), y LaTeX para la vista previa.
+
 Instalación
 -----------
 
-Necesita Python 3.14 o posterior y nada más: solo usa la biblioteca
-estándar. `--text path` necesita además
+La línea de órdenes necesita Python 3.14 o posterior y nada más: solo usa
+la biblioteca estándar; la ventana necesita PySide6. `--text path` necesita además
 [fontTools](https://github.com/fonttools/fonttools) y `fc-match`, de
 fontconfig, y `--check` una instalación de LaTeX.
 
@@ -232,7 +251,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 206 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 216 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes y las herramientas
 de publicación; cada SVG de `tests/data/` se convierte con tres niveles de

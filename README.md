@@ -4,8 +4,8 @@ py-svg2tikz
 *(Español: [README_es.md](README_es.md))*
 
 py-svg2tikz converts SVG drawings into TikZ code for LaTeX. It is a
-command-line program, and it tries to write the code a person would write
-by hand, not a heap of Bézier curves: a rectangle in the SVG becomes a
+command-line program, with a window too (`py-svg2tikz-gui`), and it tries
+to write the code a person would write by hand, not a heap of Bézier curves: a rectangle in the SVG becomes a
 `rectangle`, a circle a `circle`, an arc an `arc`, text a `\node`, and
 options that repeat become named styles.
 
@@ -111,11 +111,30 @@ the program says so in a warning, and draws what it can (a pattern as a
 plain colour, text on a path on a straight line). A gradient on a stroke
 is drawn in one colour.
 
+The window
+----------
+
+`py-svg2tikz-gui` shows the settings on the left and, on the right, the
+SVG and its TikZ drawn side by side, with the code below: every change of
+a setting converts again, and LaTeX draws the result. The SVG on the left
+is drawn by rsvg-convert or Inkscape, whichever is installed (Qt's own
+drawing, simpler, is the last resort). An SVG open in the window is read
+again when another program saves it, so it can be edited in Inkscape and
+watched here. The code can be copied or saved; **Settings > Save as my
+defaults** keeps the settings in the configuration file that the command
+line reads too. The window is in English or Spanish (**Settings >
+Language**).
+
+![The window](docs/img/window_en.png)
+
+It needs PySide6 (`pipx install "py-svg2tikz[gui]"`, or Fedora's
+`python3-pyside6`), and LaTeX for the preview.
+
 Installation
 ------------
 
-It needs Python 3.14 or later and nothing else: it uses only the standard
-library. `--text path` also needs [fontTools](https://github.com/fonttools/fonttools)
+The command line needs Python 3.14 or later and nothing else: it uses only
+the standard library; the window needs PySide6. `--text path` also needs [fontTools](https://github.com/fonttools/fonttools)
 and fontconfig's `fc-match`, and `--check` a LaTeX installation.
 
 * **Fedora** (44 or later), from Copr:
@@ -251,7 +270,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 206 tests, each test file in a process of its own, all at once.
+runs the 216 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, and the release
 tools; every SVG of `tests/data/` is converted with three levels of

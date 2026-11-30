@@ -5,7 +5,16 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## 0.1.1 (sin publicar)
+## 0.2.0 (sin publicar)
+
+- Una ventana, `py-svg2tikz-gui` (PySide6, opcional: el extra `gui`): los
+  ajustes a la izquierda; el SVG (dibujado por rsvg-convert o Inkscape) y
+  su TikZ (dibujado por LaTeX) lado a lado; el código y los avisos debajo.
+  Vuelve a convertir con cada cambio, vuelve a leer el SVG cuando otro
+  programa lo guarda, copia y guarda el código, guarda los ajustes como
+  valores propios en el archivo de configuración (el mismo de la línea de
+  órdenes, que pasa por alto su tabla `[gui]`), y está en inglés o en
+  español. Con el RPM vienen una entrada para el menú y un ícono.
 
 - Por omisión el dibujo se recorta a lo dibujado: (0,0) en la esquina
   inferior izquierda del dibujo, no del lienzo del SVG. `--keep-canvas`

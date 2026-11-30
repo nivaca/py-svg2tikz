@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 # Los archivos que más tardan, que arrancan primero (los demás siguen en orden alfabético): medidos con -v
 # (2026-11-30), por su ruta en tests/
-SLOW = ("test_corpus.py", "test_zenodo.py", "test_cli.py")
+SLOW = ("test_corpus.py", "test_gui.py", "test_zenodo.py", "test_cli.py")
 
 
 def files(names: list[str]) -> list[Path]:
@@ -85,7 +85,9 @@ def main(argv=None) -> int:
         print("tools/test.py: no tests match " + " ".join(args.names), file=sys.stderr)
         return 2
     work = Path(tempfile.mkdtemp(prefix="py-svg2tikz-tests-"))
-    env = dict(os.environ)
+    # La ventana siempre fuera de la pantalla (cada proceso tiene su carpeta de ejecución, sin el enchufe de
+    # Wayland del escritorio)
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}
     start = time.time()
     failed: list[tuple[Path, str]] = []
     totals: dict[str, int] = {}

@@ -5,9 +5,9 @@ Software libre que usa py-svg2tikz
 
 py-svg2tikz es software libre, bajo la Licencia Pública General de GNU,
 versión 3 o posterior (GPL-3.0-or-later). Su código es propio: no hay en él
-código copiado de los proyectos que siguen. Los dibujos de prueba de
-`tests/data/svg2tikz/` son lo único que se tomó entero de otro proyecto
-(véase svg2tikz, abajo).
+código copiado de proyectos ajenos (un módulo viene de py-redact, del mismo
+autor). Los dibujos de prueba de `tests/data/svg2tikz/` son lo único que se
+tomó entero de un proyecto ajeno (véase svg2tikz, abajo).
 
 Con qué funciona el programa
 ----------------------------
@@ -16,6 +16,8 @@ Con qué funciona el programa
 |---|---|---|
 | [Python](https://www.python.org/) 3.14 o posterior, con su biblioteca estándar | El lenguaje del programa; `xml.etree` lee el SVG | Python Software Foundation License (PSF-2.0) |
 | [fontTools](https://github.com/fonttools/fonttools), opcional | Lee los contornos de las letras, para `--text path` | MIT |
+| [PySide6](https://doc.qt.io/qtforpython-6/) (Qt para Python, de The Qt Company), opcional | La ventana, `py-svg2tikz-gui`; QtSvg dibuja un SVG cuando no hay nada mejor instalado, y QtPdf (donde está) el PDF de la vista previa | LGPL-3.0-only (también GPL-2.0/3.0) |
+| [librsvg](https://gitlab.gnome.org/GNOME/librsvg) (`rsvg-convert`) o [Inkscape](https://inkscape.org/), opcionales | Dibujan el SVG en la ventana | LGPL-2.1-or-later; GPL-2.0-or-later |
 | [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig/) (`fc-match`), opcional | Encuentra el archivo de una familia de letra, para `--text path` | Estilo MIT (HPND) |
 | [TeX Live](https://tug.org/texlive/) con TikZ/PGF, opcional | Compila el resultado, con `--check` | LPPL y otras; PGF/TikZ: GPL-2.0 o LPPL-1.3c |
 
@@ -38,6 +40,10 @@ Qué se tomó de otros proyectos
     como `Latex`, `Arrow2` como `Stealth`, `Stop` como barra). Su código
     trabaja con la biblioteca de Inkscape (inkex); py-svg2tikz lee el SVG
     por su cuenta, con su propia geometría, y no usó nada de ese código.
+
+- **py-redact**, del mismo autor (GPL-3.0-or-later): su módulo de la lengua
+  de la interfaz (`interface.py`, con los archivos `locale/es.xml`) se
+  copió y se adaptó.
 
 Métodos tomados de trabajos publicados
 --------------------------------------

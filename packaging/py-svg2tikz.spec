@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-svg2tikz
-Version:        0.1.1
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Convert SVG drawings into clean TikZ code for LaTeX
 
@@ -21,12 +21,17 @@ Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  python3-devel
-# For %%check: the whole test suite
+BuildRequires:  desktop-file-utils
+# For %%check: the whole test suite, the window drawn offscreen
 BuildRequires:  python3-pytest
+BuildRequires:  python3-pyside6
 
 # Text as outlines (--text path) needs fontTools and fontconfig's fc-match
 Recommends:     python3-fonttools
 Recommends:     fontconfig
+# The window (py-svg2tikz-gui): Fedora's PySide6, with QtPdf for the preview
+Recommends:     python3-pyside6
+Requires:       hicolor-icon-theme
 
 %description
 py-svg2tikz converts SVG drawings into TikZ code for LaTeX. It recognises
@@ -36,6 +41,9 @@ sets text as TikZ nodes (or as outlines), turns gradients into PGF shadings,
 markers into arrows.meta tips, clip paths into \clip scopes and repeated
 <use> elements into pics. Paths can be simplified at four levels. It can
 compile its result with LaTeX to check it.
+
+py-svg2tikz-gui is its window, in English or Spanish: the settings, the SVG
+and its TikZ drawn side by side, and the code to copy or save.
 
 %prep
 %autosetup -n %{name}-%{version}
@@ -50,12 +58,16 @@ compile its result with LaTeX to check it.
 %pyproject_install
 %pyproject_save_files -l py_svg2tikz
 install -Dpm 0644 packaging/py-svg2tikz.1 %{buildroot}%{_mandir}/man1/py-svg2tikz.1
+desktop-file-install --dir=%{buildroot}%{_datadir}/applications packaging/py-svg2tikz.desktop
+install -Dpm 0644 src/py_svg2tikz/icons/py-svg2tikz.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/py-svg2tikz.svg
 
 %check
-%pyproject_check_import
+desktop-file-validate %{buildroot}%{_datadir}/applications/py-svg2tikz.desktop
+%pyproject_check_import -e 'py_svg2tikz.gui*'
 # The whole test suite on the installed package, each test file in a pytest
 # of its own, as many at once as there are processors (tools/test.py)
-export HOME="$PWD/check-home"
+export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %{py3_test_envvars} %{python3} tools/test.py
 %{py3_test_envvars} %{buildroot}%{_bindir}/py-svg2tikz --version | grep -q '%{version}'
 
@@ -63,12 +75,17 @@ export HOME="$PWD/check-home"
 %doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md
 %doc docs/MANUAL_en.pdf docs/MANUAL_es.pdf
 %{_bindir}/py-svg2tikz
+%{_bindir}/py-svg2tikz-gui
+%{_datadir}/applications/py-svg2tikz.desktop
+%{_datadir}/icons/hicolor/scalable/apps/py-svg2tikz.svg
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
-* Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.1-1
-- Version 0.1.1: the picture cropped to what is drawn by default (--keep-canvas
-  keeps the SVG's canvas); gradients of varying opacity as PGF fadings
+* Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.2.0-1
+- Version 0.2.0: a window (py-svg2tikz-gui), with the settings, the SVG and its
+  TikZ drawn side by side, and the code; the picture cropped to what is drawn by
+  default (--keep-canvas keeps the SVG's canvas); gradients of varying opacity
+  as PGF fadings
 
 * Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-2
 - The test of the signing skips itself where gpg can't make keys (as on Copr);

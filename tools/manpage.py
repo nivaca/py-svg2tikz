@@ -48,7 +48,8 @@ def page() -> str:
             out += [".TP", "\\fB" + esc(", ".join(a.option_strings)) + "\\fR" + esc(meta),
                     esc(a.help % {"default": a.default} if "%" in (a.help or "") else a.help or "")]
     out += [".SH EXAMPLES", ".nf"] + [esc(line) for line in EPILOG.splitlines()[1:]] + [".fi"]
-    out += [".SH SEE ALSO", "The README, and docs/DESCRIPTION.md: https://github.com/nivaca/py\\-svg2tikz",
+    out += [".SH SEE ALSO", "py\\-svg2tikz\\-gui, the window of the same program (settings, previews and code).",
+            ".br", "The README, and docs/DESCRIPTION.md: https://github.com/nivaca/py\\-svg2tikz",
             ".SH AUTHOR", "Nicolas Vaughan <nicolasvaughan@proton.me>"]
     return "\n".join(out) + "\n"
 

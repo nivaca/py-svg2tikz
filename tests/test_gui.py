@@ -1,0 +1,154 @@
+"""La ventana, sin pantalla (QT_QPA_PLATFORM=offscreen): abrir un SVG, cambiar ajustes y ver cambiar el código,
+guardar el TikZ y los valores propios (que la línea de órdenes lee después), cambiar la lengua y, si hay LaTeX,
+dibujar la vista previa. Con una carpeta de configuración propia: nunca la del usuario."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import time
+
+import pytest
+from conftest import ROOT
+
+pytest.importorskip("PySide6")
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox  # noqa: E402
+
+SHOWCASE = ROOT / "tests" / "data" / "showcase.svg"
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def window(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    from py_svg2tikz import interface
+    from py_svg2tikz.gui.window import Window
+
+    interface.use(None)
+    w = Window()
+    # (sin vistas previas lentas, salvo en la prueba que las mira)
+    w.auto_preview = False
+    monkeypatch.setattr(w.worker, "draw_svg", lambda *a: None)
+    yield w
+    w.close()
+    interface.use(None)
+
+
+def wait(app, done, seconds=20.0):
+    """Runs Qt's events until DONE() is true (or the time is up)."""
+    end = time.time() + seconds
+    while time.time() < end:
+        app.processEvents()
+        if done():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def converted(app, w, before=""):
+    w.timer.stop()
+    w.convert_now()
+    assert wait(app, lambda: w.code and w.code != before), "no conversion"
+    return w.code
+
+
+def test_open_and_convert(app, window):
+    window.load(SHOWCASE)
+    code = converted(app, window)
+    assert "\\begin{tikzpicture}" in code and "box/.style" in code
+    assert window.windowTitle().startswith("showcase.svg")
+    assert "lines" in window.size_label.text()
+    assert window.recent[0] == str(SHOWCASE.resolve())
+
+
+def test_settings_change_the_code(app, window):
+    window.load(SHOWCASE)
+    before = converted(app, window)
+    unit = window.controls["unit"]
+    assert isinstance(unit, QComboBox)
+    unit.setCurrentIndex(unit.findData("mm"))
+    after = converted(app, window, before)
+    assert "x=1mm, y=1mm" in after
+    styles = window.controls["no-styles"]
+    assert isinstance(styles, QCheckBox) and styles.isChecked()
+    styles.setChecked(False)  # (sin estilos con nombre: --no-styles)
+    assert window.values["no-styles"] is True
+    plain = converted(app, window, after)
+    assert "/.style" not in plain.split("every node")[0] + plain.split("},", 1)[-1]
+
+
+def test_save_tikz(app, window, tmp_path):
+    window.load(SHOWCASE)
+    converted(app, window)
+    target = tmp_path / "out" / "showcase.tex"
+    target.parent.mkdir()
+    window.write(target)
+    assert "\\begin{tikzpicture}" in target.read_text() and window.saved_to == target
+
+
+def test_defaults_are_shared_with_the_command_line(app, window, tmp_path, capsys):
+    from py_svg2tikz import settings
+    from py_svg2tikz.cli import main
+
+    window.changed("unit", "pt")
+    window.changed("no-comments", True)
+    window.save_defaults()
+    data = settings.read()
+    assert data["unit"] == "pt" and data["no-comments"] is True and data["gui"]["engine"] == "lualatex"
+    # La línea de órdenes los toma, y no se queja de la tabla [gui]
+    assert main([str(SHOWCASE), "--no-header"]) == 0
+    assert "x=1pt, y=1pt" in capsys.readouterr().out
+    window.reset()
+    assert window.values["unit"] == "cm"
+
+
+def test_language(app, window):
+    window.set_language("es")
+    menus = [a.text() for a in window.menuBar().actions()]
+    assert "&Archivo" in menus and "&Ajustes" in menus
+    from py_svg2tikz import settings
+
+    assert settings.gui()["interface"] == "es"
+    window.set_language("en")
+    assert "&File" in [a.text() for a in window.menuBar().actions()]
+
+
+def test_bad_file(app, window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    bad = tmp_path / "bad.svg"
+    bad.write_text("<svg")
+    shown = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a))
+    window.load(bad)
+    window.timer.stop()
+    assert wait(app, lambda: "could not be converted" in window.statusBar().currentMessage())
+    window.load(tmp_path / "missing.svg")
+    assert shown
+
+
+@pytest.mark.skipif(not shutil.which("lualatex"), reason="needs lualatex")
+def test_preview_is_drawn(app, window):
+    window.auto_preview = True
+    window.load(SHOWCASE)
+    converted(app, window)
+    assert wait(app, lambda: not window.tikz_view.image.isNull(), 120), window.tikz_view.text()
+
+
+def test_options_round_trip():
+    from py_svg2tikz.gui import options as opt
+
+    values = opt.defaults()
+    values.update(unit="mm", precision="2", simplify="medium", width="8cm")
+    o = opt.options(values)
+    assert (o.unit, o.precision, o.simplify) == ("mm", 2, "medium") and o.width == pytest.approx(80)
+    assert opt.from_config(opt.to_config(values)) == values
+    values["width"] = "8 furlongs"
+    with pytest.raises(ValueError):
+        opt.options(values)

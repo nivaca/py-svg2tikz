@@ -4,9 +4,10 @@ Open-source software used by py-svg2tikz
 *(Español: [THIRD-PARTY_es.md](THIRD-PARTY_es.md))*
 
 py-svg2tikz is free software, under the GNU General Public License,
-version 3 or later (GPL-3.0-or-later). Its code is its own: no code of the
-projects below is copied into it. The test drawings of `tests/data/svg2tikz/`
-are the one thing taken whole from another project (see svg2tikz below).
+version 3 or later (GPL-3.0-or-later). Its code is its own: no code of other
+people's projects is copied into it (one module comes from py-redact, by
+the same author). The test drawings of `tests/data/svg2tikz/` are the one
+thing taken whole from another's project (see svg2tikz below).
 
 What the program runs with
 --------------------------
@@ -15,6 +16,8 @@ What the program runs with
 |---|---|---|
 | [Python](https://www.python.org/) 3.14 or later, with its standard library | The language of the program; `xml.etree` reads the SVG | Python Software Foundation License (PSF-2.0) |
 | [fontTools](https://github.com/fonttools/fonttools), optional | Reads the outlines of the letters, for `--text path` | MIT |
+| [PySide6](https://doc.qt.io/qtforpython-6/) (Qt for Python, by The Qt Company), optional | The window, `py-svg2tikz-gui`; QtSvg draws an SVG when nothing better is installed, and QtPdf (where it is) the PDF of the preview | LGPL-3.0-only (also GPL-2.0/3.0) |
+| [librsvg](https://gitlab.gnome.org/GNOME/librsvg) (`rsvg-convert`) or [Inkscape](https://inkscape.org/), optional | Draw the SVG in the window | LGPL-2.1-or-later; GPL-2.0-or-later |
 | [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig/) (`fc-match`), optional | Finds the font file of a family, for `--text path` | MIT-style (HPND) |
 | [TeX Live](https://tug.org/texlive/) with TikZ/PGF, optional | Compiles the result, with `--check` | LPPL and others; PGF/TikZ: GPL-2.0 or LPPL-1.3c |
 
@@ -37,6 +40,10 @@ What was taken from other projects
     `Latex`, `Arrow2` as `Stealth`, `Stop` as a bar). Its code works
     through Inkscape's own library (inkex); py-svg2tikz reads the SVG by
     itself, with its own geometry, and none of that code was used.
+
+- **py-redact**, by the same author (GPL-3.0-or-later): its module for the
+  language of the interface (`interface.py`, with the `locale/es.xml`
+  files) was copied and adapted.
 
 Methods taken from published work
 ---------------------------------

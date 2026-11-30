@@ -1,4 +1,4 @@
-\newcommand*{\version}{0.1.1}
+\newcommand*{\version}{0.2.0}
 
 \documentclass[12pt,
               article,
@@ -38,7 +38,7 @@
 \noindent
 \index{tikz@TikZ}\index{svg@SVG}%
 \prog{} converts SVG drawings into TikZ code for \LaTeX. It works on the
-command line, and it tries to write the code that a person would write by
+command line, and has a window too (section~\ref{sec:window}), and it tries to write the code that a person would write by
 hand: a rectangle of the SVG becomes a \verb|rectangle|, a circle a
 \verb|circle|, an arc an \verb|arc|, text a \verb|\node|, and the options
 that repeat become named styles. The result can be pasted into a document,
@@ -60,7 +60,7 @@ from other projects, is listed in \texttt{docs/THIRD-PARTY.md}.
 \label{sec:install}
 
 \index{python}\index{requirements}%
-It needs Python 3.14 or later. \opt{text path} also needs fontTools and
+It needs Python 3.14 or later; the window also needs PySide6. \opt{text path} also needs fontTools and
 the program \texttt{fc-match} of fontconfig, and \opt{check} a \LaTeX{}
 installation with TikZ.
 
@@ -297,6 +297,48 @@ it (\opt{no-pics} repeats it instead).
 PNG and JPEG images become \verb|\includegraphics| in a node. An image
 embedded in the SVG is written beside the output, as
 \texttt{NAME-image1.png}, or in the folder of \opt{image-dir}.
+
+\section{The window}
+\label{sec:window}
+
+\index{window}\index{py-svg2tikz-gui@\texttt{py-svg2tikz-gui}}%
+\texttt{py-svg2tikz-gui} is the program's window (figure~\ref{fig:window}).
+It needs PySide6: Fedora's \texttt{python3-pyside6}, or
+\texttt{pipx install "py-svg2tikz[gui]"}. An SVG is opened with
+\menu{File\then Open}, by dropping it on the window, or by giving it on the
+command line (\texttt{py-svg2tikz-gui drawing.svg}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{img/window_en.png}
+  \caption{The window, with the drawing of figure~\ref{fig:shapes}'s kind:
+    the settings, the SVG and its TikZ side by side, and the code.}
+  \label{fig:window}
+\end{figure}
+
+\begin{description}
+\item[The settings] on the left are the options of the command line,
+  grouped as in this manual, each with a short explanation when the mouse
+  rests on it. Every change converts the SVG again.
+\item[The two drawings] \index{preview}on the right are the SVG, drawn by
+  rsvg-convert or Inkscape (whichever is installed; Qt's own drawing,
+  which leaves out clipping paths and most markers, is the last resort,
+  and the title says which drew it), and the TikZ, drawn by \LaTeX{} with
+  the engine of the toolbar. With \menu{Preview as I change} off, the
+  \LaTeX{} drawing is made only with \key{F5}.
+\item[The code and the warnings] are below, with the size of the code in
+  the status bar. \menu{Edit\then Copy the code} puts it on the clipboard;
+  \menu{File\then Save TikZ} writes it to a file, with the embedded images
+  beside it.
+\item[The SVG is watched:] when another program saves it (Inkscape, for
+  instance), the window reads it again, so a drawing can be changed there
+  and its TikZ watched here.
+\item[\menu{Settings\then Save as my defaults}] \index{configuration file}keeps the
+  settings in the configuration file (section~\ref{sec:config}), which the
+  command line reads too; \menu{Back to the usual values} forgets them in
+  the window. \menu{Settings\then Language} shows the window in English or
+  Spanish.
+\end{description}
 
 \section{Size, units and coordinates}
 \label{sec:size}

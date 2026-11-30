@@ -1,4 +1,4 @@
-\newcommand*{\version}{0.1.1}
+\newcommand*{\version}{0.2.0}
 
 \documentclass[12pt,
               article,
@@ -41,7 +41,7 @@
 \noindent
 \index{tikz@TikZ}\index{svg@SVG}%
 \prog{} convierte dibujos SVG en código TikZ para \LaTeX. Funciona en la
-línea de órdenes y procura escribir el código que alguien escribiría a
+línea de órdenes, y tiene también una ventana (sección~\ref{sec:window}) y procura escribir el código que alguien escribiría a
 mano: un rectángulo del SVG pasa a ser un \verb|rectangle|, un círculo un
 \verb|circle|, un arco un \verb|arc|, el texto un \verb|\node|, y las
 opciones que se repiten se vuelven estilos con nombre. El resultado puede
@@ -64,7 +64,7 @@ usa, y lo que tomó de otros proyectos, se lista en
 \label{sec:install}
 
 \index{python}\index{requisitos}%
-Necesita Python 3.14 o posterior. \opt{text path} necesita además
+Necesita Python 3.14 o posterior; la ventana necesita además PySide6. \opt{text path} necesita además
 fontTools y el programa \texttt{fc-match}, de fontconfig, y \opt{check} una
 instalación de \LaTeX{} con TikZ.
 
@@ -310,6 +310,50 @@ cada uso (\opt{no-pics} lo repite).
 Las imágenes PNG y JPEG pasan a un \verb|\includegraphics| dentro de un
 nodo. Una imagen incrustada en el SVG se escribe junto a la salida, como
 \texttt{NOMBRE-image1.png}, o en la carpeta de \opt{image-dir}.
+
+\section{La ventana}
+\label{sec:window}
+
+\index{ventana}\index{py-svg2tikz-gui@\texttt{py-svg2tikz-gui}}%
+\texttt{py-svg2tikz-gui} es la ventana del programa
+(figura~\ref{fig:window}). Necesita PySide6: el \texttt{python3-pyside6}
+de Fedora, o \texttt{pipx install "py-svg2tikz[gui]"}. Un SVG se abre con
+\menu{Archivo\then Abrir…}, soltándolo sobre la ventana o dándolo en la
+línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{img/window_es.png}
+  \caption{La ventana: los ajustes, el SVG y su TikZ lado a lado, y el
+    código.}
+  \label{fig:window}
+\end{figure}
+
+\begin{description}
+\item[Los ajustes] de la izquierda son las opciones de la línea de órdenes,
+  agrupadas como en este manual, cada una con una explicación breve
+  cuando el ratón se posa sobre ella. Cada cambio vuelve a convertir el
+  SVG.
+\item[Los dos dibujos] \index{vista previa}de la derecha son el SVG,
+  dibujado por rsvg-convert o por Inkscape (el que esté instalado; el
+  dibujo de Qt, que deja de lado los recortes y casi todos los
+  marcadores, es el último recurso, y el título dice quién lo dibujó), y
+  el TikZ, dibujado por \LaTeX{} con el motor de la barra de
+  herramientas. Sin \menu{Vista previa con cada cambio}, el dibujo de
+  \LaTeX{} se hace solo con \key{F5}.
+\item[El código y los avisos] están debajo, con el tamaño del código en la
+  barra de estado. \menu{Editar\then Copiar el código} lo pone en el
+  portapapeles; \menu{Archivo\then Guardar el TikZ} lo escribe en un
+  archivo, con las imágenes incrustadas al lado.
+\item[El SVG se vigila:] cuando otro programa lo guarda (Inkscape, por
+  ejemplo), la ventana lo vuelve a leer; así un dibujo puede cambiarse allí
+  y su TikZ mirarse aquí.
+\item[\menu{Ajustes\then Guardar como mis valores}] \index{archivo de configuracion@archivo de configuración}guarda
+  los ajustes en el archivo de configuración (sección~\ref{sec:config}),
+  que lee también la línea de órdenes; \menu{Volver a los valores
+  habituales} los olvida en la ventana. \menu{Ajustes\then Idioma} muestra
+  la ventana en inglés o en español.
+\end{description}
 
 \section{Tamaño, unidades y coordenadas}
 \label{sec:size}

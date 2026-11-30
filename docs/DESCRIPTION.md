@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in ten stages.
+Here I explain how it was made, in eleven stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -217,8 +217,8 @@ things: a CSS class named `node` can't name a TikZ style (it is one of
 TikZ's own keys), and `draw=black` was written in `\filldraw` where black
 is already TikZ's colour.
 
-10. Version 0.1.1: the drawing, not the canvas
----------------------------------------------
+10. The drawing, not the canvas
+-------------------------------
 
 The first release went out on the day the program was finished, and two
 things came back from using it. An SVG's canvas is often much larger than
@@ -238,22 +238,59 @@ can't make keys, and the test of the release signing, which makes a key of
 its own, stopped the build there; the test now skips itself where that
 happens, and the package was built again as 0.1.0-2.
 
+11. A window
+------------
+
+The last stage was a window, `py-svg2tikz-gui`, made with PySide6, which
+stays optional: the command line still needs nothing but Python. I wanted
+it simple, a place to try the settings on a drawing and see what they do.
+Its settings are the options of the command line, and it doesn't
+interpret them by itself: it writes the arguments that the values stand
+for and reads them with the command line's own parser, so the window and
+the command can't understand an option in two ways. Its defaults are kept
+in the same configuration file, with a `[gui]` table for what belongs only
+to the window (the language, the LaTeX engine, the recent files), which
+the command line now skips.
+
+The window shows the SVG and its TikZ side by side, the second drawn by
+LaTeX. The first picture of the window showed a problem with the other
+side: Qt draws SVG Tiny, without clipping paths and with few markers, so
+the SVG looked worse than its TikZ. The SVG is now drawn by rsvg-convert
+or Inkscape, whichever is there, with Qt's drawing only as a quick first
+look and the last resort, and the title says which drew it. Conversions
+and compilations run in threads, each request numbered, and an answer that
+comes after a newer request is dropped. The tests found the next problem:
+a conversion could wait behind two compilations in the same pool of
+threads, so conversions now have a thread of their own. The SVG is
+watched, and read again when another program saves it, so a drawing can
+be changed in Inkscape and its TikZ watched in the window.
+
+The texts of the window are in English, and in Spanish through
+`locale/es.xml`, with the module of py-redact that does the same there; a
+test reads the code with Python's parser, collects every text given to
+`tr()`, and fails if one is missing in the Spanish file or if the file has
+one too many. As this version brought a window, it became 0.2.0 rather
+than 0.1.1, which had not been released.
+
 Testing
 -------
 
-The program has 206 tests. They run with `uv run python tools/test.py`,
+The program has 216 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about half a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and
 option of the conversion by the TikZ it gives, the command line, the man
-page, the examples of the manuals and the release tools; the signing of a release is tested with a key
+page, the examples of the manuals, the window (drawn offscreen: opening a
+drawing, changing settings, saving, the defaults shared with the command
+line, the language, the preview) with its Spanish texts, and the release
+tools; the signing of a release is tested with a key
 made for the test. Every SVG of `tests/data/` (the svg2tikz drawings and
 a drawing of my own with most features) is converted with three levels of
 simplification, and, when LuaLaTeX is installed, compiled with three sets
 of options. Besides the tests, `tools/compare.py` draws an SVG with
 Inkscape and its TikZ with LuaLaTeX side by side; I went through every
 test drawing with it, and the problems with markers described above were
-found that way. The program has 63 files of its own (besides the test
-drawings and the examples of the manuals), around 11,100 lines with the
-documentation; of them, the Python code is around 7,600 lines, 4,500 of
-them in the program itself.
+found that way. The program has 78 files of its own (besides the test
+drawings and the examples of the manuals), around 13,500 lines with the
+documentation; of them, the Python code is around 9,100 lines, 5,700 of
+them in the program itself (the window included).

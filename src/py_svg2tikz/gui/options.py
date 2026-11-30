@@ -1,0 +1,146 @@
+"""Los ajustes que la ventana muestra: cada uno es una opción de la línea de órdenes, con su rótulo y su control.
+
+La ventana guarda sus valores por el nombre largo de la opción (unit, keep-canvas...), como el archivo de
+configuración; para convertir arma con ellos los argumentos de la línea de órdenes y los lee con el mismo
+analizador (cli.parser), así que la ventana y py-svg2tikz no pueden entender una opción de dos maneras.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from ..interface import N_
+
+
+@dataclass(frozen=True)
+class Setting:
+    key: str  # nombre largo de la opción (sin --)
+    kind: str  # bool, choice, int, float, text
+    label: str  # en inglés: se traduce al mostrarlo
+    choices: tuple = ()
+    invert: bool = False  # casilla marcada = la opción --no-... sin dar
+    default: object = None  # el valor de la línea de órdenes sin la opción
+    minimum: float = 0
+    maximum: float = 1000
+    tip: str = ""
+
+
+# Grupos de ajustes, en el orden de la ventana
+GROUPS: list[tuple[str, list[Setting]]] = [
+    (N_("Size and coordinates"), [
+        Setting("keep-canvas", "bool", N_("Keep the SVG's canvas, margins included"), default=False,
+                tip=N_("By default the picture is cropped to what is drawn")),
+        Setting("unit", "choice", N_("Unit"), ("cm", "mm", "pt", "bp", "in"), default="cm"),
+        Setting("precision", "choice", N_("Decimals"), ("auto", "0", "1", "2", "3", "4", "5", "6"),
+                default="auto", tip=N_("auto: as many as the size of the drawing needs")),
+        Setting("scale", "float", N_("Scale"), default=1.0, minimum=0.001, maximum=1000),
+        Setting("width", "text", N_("Width"), default="", tip=N_("For example 8cm, 50mm or 3in (empty: none)")),
+        Setting("height", "text", N_("Height"), default="", tip=N_("For example 8cm, 50mm or 3in (empty: none)")),
+        Setting("origin", "choice", N_("Origin"), ("", "drawing", "canvas", "center", "svg"), default="",
+                tip=N_("Where (0,0) is (empty: as the canvas setting says)")),
+        Setting("bbox", "choice", N_("Picture size"), ("", "drawing", "canvas", "clip"), default="",
+                tip=N_("What the picture covers (empty: as the canvas setting says)")),
+        Setting("no-scale-lines", "bool", N_("Scale line widths with the drawing"), invert=True, default=False),
+        Setting("no-scale-text", "bool", N_("Scale font sizes with the drawing"), invert=True, default=False),
+    ]),
+    (N_("Shapes and styles"), [
+        Setting("simplify", "choice", N_("Simplify"), ("none", "low", "medium", "high", "extreme"), default="none",
+                tip=N_("Shorter code, with small differences that grow with the level")),
+        Setting("no-shapes", "bool", N_("Recognise rectangles, circles and ellipses"), invert=True,
+                default=False),
+        Setting("tolerance", "float", N_("Tolerance of recognition"), default=0.001, minimum=0.00001,
+                maximum=0.1),
+        Setting("no-styles", "bool", N_("Named styles for repeated options"), invert=True, default=False),
+        Setting("style-threshold", "int", N_("Uses that make a style"), default=3, minimum=2, maximum=100),
+        Setting("no-hoist", "bool", N_("Common settings once, in the picture"), invert=True, default=False),
+        Setting("colors", "choice", N_("Colours"), ("smart", "inline"), default="smart"),
+        Setting("gradients", "choice", N_("Gradients"), ("shade", "flat", "ignore"), default="shade"),
+        Setting("markers", "choice", N_("Markers"), ("arrows", "ignore"), default="arrows"),
+        Setting("no-pics", "bool", N_("Pics for repeated elements"), invert=True, default=False),
+    ]),
+    (N_("Text"), [
+        Setting("text", "choice", N_("Text as"), ("node", "path", "ignore"), default="node",
+                tip=N_("path needs fontTools")),
+        Setting("texmode", "choice", N_("Special characters"), ("math", "escape", "raw"), default="math",
+                tip=N_("math keeps $...$; escape escapes all; raw leaves the text as it is")),
+        Setting("texmode-attribute", "text", N_("Attribute with the text mode"), default=""),
+        Setting("subsup", "choice", N_("Superscripts"), ("text", "math"), default="text"),
+        Setting("font-size", "choice", N_("Font sizes"), ("exact", "latex", "none"), default="exact"),
+        Setting("no-font-family", "bool", N_("Font families"), invert=True, default=False),
+    ]),
+    (N_("Output"), [
+        Setting("standalone", "bool", N_("A whole document (standalone)"), default=False),
+        Setting("no-header", "bool", N_("Comments at the top"), invert=True, default=False),
+        Setting("no-comments", "bool", N_("Comments with ids and layer names"), invert=True, default=False),
+        Setting("wrap", "int", N_("Break paths at (characters)"), default=100, minimum=0, maximum=1000),
+        Setting("picture-options", "text", N_("More picture options"), default="",
+                tip=N_("For example: scale=0.5, transform shape")),
+        Setting("images", "choice", N_("Images"), ("include", "ignore"), default="include"),
+    ]),
+]
+
+SETTINGS: dict[str, Setting] = {s.key: s for _, group in GROUPS for s in group}
+ENGINES = ("lualatex", "pdflatex", "xelatex")
+
+
+def defaults() -> dict:
+    return {s.key: s.default for s in SETTINGS.values()}
+
+
+def from_config(data: dict) -> dict:
+    """The window's values from a configuration file's top level (unknown or bad keys are passed over)."""
+    values = defaults()
+    for key, value in data.items():
+        s = SETTINGS.get(key)
+        if s is None:
+            continue
+        if s.kind == "bool" and isinstance(value, bool):
+            values[key] = value
+        elif s.kind == "choice" and str(value) in s.choices:
+            values[key] = str(value)
+        elif s.kind == "int" and isinstance(value, int) and not isinstance(value, bool):
+            values[key] = value
+        elif s.kind == "float" and isinstance(value, (int, float)) and not isinstance(value, bool):
+            values[key] = float(value)
+        elif s.kind == "text" and isinstance(value, str):
+            values[key] = value
+    return values
+
+
+def to_config(values: dict) -> dict:
+    """What differs from the defaults, for the configuration file."""
+    out = {}
+    for key, value in values.items():
+        s = SETTINGS[key]
+        if value == s.default:
+            continue
+        out[key] = int(value) if key == "precision" and value != "auto" else value
+    return out
+
+
+def argv(values: dict) -> list[str]:
+    """The command line's arguments for VALUES (only what differs from its defaults)."""
+    out: list[str] = []
+    for key, value in values.items():
+        s = SETTINGS[key]
+        if value == s.default or (s.kind in ("text",) and not str(value).strip()) or (
+                s.kind == "choice" and value == ""):
+            continue
+        if s.kind == "bool":
+            if value:
+                out.append(f"--{key}")
+        else:
+            out.append(f"--{key}={value}")
+    return out
+
+
+def options(values: dict):
+    """Options for VALUES, through the command line's own parser (raises ValueError if a value is wrong)."""
+    from .. import cli
+
+    p = cli.parser()
+    try:
+        args = p.parse_args(["x.svg", "--no-config", *argv(values)])
+    except SystemExit:
+        raise ValueError("bad value") from None
+    return cli.options_from(args).validate()
