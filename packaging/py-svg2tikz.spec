@@ -11,7 +11,7 @@
 
 Name:           py-svg2tikz
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Convert SVG drawings into clean TikZ code for LaTeX
 
 License:        GPL-3.0-or-later
@@ -66,6 +66,10 @@ export HOME="$PWD/check-home"
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
+* Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-2
+- The test of the signing skips itself where gpg can't make keys (as on Copr);
+  the program is the same as 0.1.0-1
+
 * Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-1
 - First version: shapes recognised, styles factored, text as nodes or
   outlines, gradients, markers, clips and pics; four levels of simplification;

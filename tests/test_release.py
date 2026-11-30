@@ -17,7 +17,8 @@ def test_versions_agree():
     spec = (ROOT / "packaging" / "py-svg2tikz.spec").read_text()
     assert __version__ == version
     assert re.search(r"^Version:\s+(\S+)", spec, re.M).group(1) == version
-    assert f"- {version}-1" in spec.split("%changelog", 1)[1].splitlines()[1]
+    # (la última entrada del changelog es de esta versión, con cualquier número de release)
+    assert re.search(rf"- {re.escape(version)}-\d+$", spec.split("%changelog", 1)[1].splitlines()[1])
 
 
 def test_signing_key_is_pinned():

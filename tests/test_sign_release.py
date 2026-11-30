@@ -23,8 +23,11 @@ def make_key(home: Path, name: str) -> tuple[str, Path]:
     """A key without a passphrase in HOME: its fingerprint, and its public key exported."""
     home.mkdir(mode=0o700)
     env = {"GNUPGHOME": str(home), "PATH": "/usr/bin:/bin"}
-    subprocess.run(["gpg", "--batch", "--passphrase", "", "--quick-gen-key", f"{name} <{name}@example.org>",
-                    "ed25519", "sign", "never"], env=env, check=True, capture_output=True)
+    made = subprocess.run(["gpg", "--batch", "--passphrase", "", "--quick-gen-key", f"{name} <{name}@example.org>",
+                           "ed25519", "sign", "never"], env=env, capture_output=True, text=True)
+    if made.returncode != 0:
+        # En algunos entornos de construcción (el de Copr) gpg está, pero no puede hacer claves
+        pytest.skip(f"gpg can't make a key here: {made.stderr.strip()[-200:]}")
     out = subprocess.run(["gpg", "--batch", "--with-colons", "--list-secret-keys"], env=env, check=True,
                          capture_output=True, text=True).stdout
     fpr = next(line.split(":")[9] for line in out.splitlines() if line.startswith("fpr"))
@@ -36,12 +39,16 @@ def make_key(home: Path, name: str) -> tuple[str, Path]:
 
 @pytest.fixture
 def keys(tmp_path, monkeypatch):
-    home = tmp_path / "gnupg"
+    import tempfile
+
+    # Bajo /tmp: el enchufe de gpg-agent no cabe en una ruta larga
+    home = Path(tempfile.mkdtemp(prefix="sign-test-", dir="/tmp" if Path("/tmp").is_dir() else None)) / "gnupg"
     fpr, public = make_key(home, "release")
     monkeypatch.setenv("GNUPGHOME", str(home))
     yield fpr, public
     subprocess.run(["gpgconf", "--kill", "all"], env={"GNUPGHOME": str(home), "PATH": "/usr/bin:/bin"},
                    capture_output=True)
+    shutil.rmtree(home.parent, ignore_errors=True)
 
 
 def test_every_file_signed_and_checked(tmp_path, keys):
