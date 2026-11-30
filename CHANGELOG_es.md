@@ -5,7 +5,7 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## 0.2.0 (sin publicar)
+## 0.2.0 (2026-11-30)
 
 - Conjuntos de ajustes: grupos de opciones con nombre en
   `~/.config/py-svg2tikz/presets/` (`--preset NOMBRE` o un archivo `.toml`,

@@ -83,9 +83,11 @@ export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %changelog
 * Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.2.0-1
 - Version 0.2.0: a window (py-svg2tikz-gui), with the settings, the SVG and its
-  TikZ drawn side by side, and the code; the picture cropped to what is drawn by
-  default (--keep-canvas keeps the SVG's canvas); gradients of varying opacity
-  as PGF fadings
+  TikZ drawn side by side, and the code; colour models, filters, adjustments and
+  replacements; mirror, rotation, skews, stretches and SVG transforms of the
+  whole drawing; presets and --reset-defaults; the picture cropped to what is
+  drawn by default (--keep-canvas keeps the SVG's canvas); gradients of varying
+  opacity as PGF fadings
 
 * Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-2
 - The test of the signing skips itself where gpg can't make keys (as on Copr);

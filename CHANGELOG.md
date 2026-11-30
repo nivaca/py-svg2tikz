@@ -5,7 +5,7 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-11-30)
 
 - Presets: named sets of options in `~/.config/py-svg2tikz/presets/`
   (`--preset NAME` or a `.toml` file, several in order;
