@@ -66,6 +66,9 @@ KEPT = ((SDIST, "py_svg2tikz-*.tar.gz"), (ZIP, f"{NAME}-*.zip"))
 SPEC = f"packaging/{NAME}.spec"
 PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
+# Los manuales en PDF van también con cada versión, copiados a build/release/ con la versión en el nombre (así sus
+# firmas no quedan en docs/)
+MANUALS = [f"{OUT}/{NAME}-{VERSION}-manual-{lang}.pdf" for lang in ("en", "es")]
 COPR_PROJECT = NAME
 CODEBERG_API = "https://codeberg.org/api/v1"
 
@@ -281,6 +284,8 @@ class Release:
         self.plan("Make the wheel and the source package", "uv", "build", "--out-dir", OUT)
         self.plan("Make the ZIP of the source", "git", "archive", "--format=zip", f"--prefix={NAME}-{VERSION}/",
                   "--output", ZIP, "HEAD")
+        for manual, lang in zip(MANUALS, ("en", "es")):
+            self.plan(f"Copy the manual ({lang})", "cp", "-p", f"docs/MANUAL_{lang}.pdf", manual)
         if self.args.rpm:
             self.plan("Make the signed RPM", "packaging/build-rpm.sh", "--sign")
 
@@ -328,7 +333,7 @@ class Release:
         a = self.args
         self.forges = [a.only] if a.only else ["github", "codeberg"]
         a.rpm = not a.no_rpm
-        self.files = [WHEEL, SDIST, ZIP] + ([rpm()] if a.rpm else []) + [PUBLIC_KEY]
+        self.files = [WHEEL, SDIST, ZIP] + ([rpm()] if a.rpm else []) + MANUALS + [PUBLIC_KEY]
         self.check()
         repos = self.repos()
         self.tests()

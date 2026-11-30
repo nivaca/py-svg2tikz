@@ -1,0 +1,15 @@
+\definecolor{steelblue}{HTML}{4682B4}
+\definecolor{lightsteelblue}{HTML}{B0C4DE}
+\definecolor{gold}{HTML}{FFD700}
+\definecolor{darkgreen}{HTML}{006400}
+\definecolor{tomato}{HTML}{FF6347}
+\begin{tikzpicture}[line width=0.75pt, miter limit=4]
+  \useasboundingbox (0,0) rectangle (7.938,2.91);
+  \filldraw[draw=steelblue, fill=lightsteelblue, line width=1.51pt] (0.265,1.588) rectangle (2.117,2.646);
+  \draw[rounded corners=0.212cm] (2.646,1.588) rectangle (4.498,2.646);
+  \filldraw[fill=gold] (5.821,2.117) circle[radius=0.529];
+  \draw[violet, dash pattern=on 3.01pt off 1.51pt, rotate around={15:(1.191,0.794)}] (1.191,0.794) ellipse[x radius=0.926, y radius=0.397];
+  \draw[darkgreen, line width=2.26pt] (2.91,0.397) arc[start angle=180, end angle=0, radius=0.794];
+  \fill[tomato] (5.689,0.794) circle[radius=0.397];
+  \draw[line join=round] (6.615,0.397) -- (7.144,1.191) -- (7.673,0.397) -- cycle;
+\end{tikzpicture}

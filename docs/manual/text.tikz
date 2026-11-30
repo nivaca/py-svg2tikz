@@ -1,0 +1,10 @@
+\definecolor{crimson}{HTML}{DC143C}
+\begin{tikzpicture}[
+    every node/.style={inner sep=0pt, outer sep=0pt, font={\fontsize{10.54}{12.65}\selectfont\sffamily}},
+  ]
+  \useasboundingbox (0,0) rectangle (7.938,2.381);
+  \node[anchor=base west] at (0.265,1.72) {Plain text: 50\% \& \#1};
+  \node[anchor=base west] at (0.265,1.058) {Some {\bfseries bold}, some \textcolor{crimson}{{\itshape red italic}}};
+  \node[anchor=base west, font={\fontsize{10.54}{12.65}\selectfont\rmfamily}] at (0.265,0.397) {Mathematics: $e^{i\pi} + 1 = 0$, and x\textsuperscript{2}};
+  \node[anchor=base, font={\fontsize{8.28}{9.94}\selectfont\sffamily}, rotate=90] at (7.541,1.191) {Rotated};
+\end{tikzpicture}

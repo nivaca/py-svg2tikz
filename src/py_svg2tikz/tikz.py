@@ -182,7 +182,13 @@ class Writer:
             opts.extend(shading["opts"])
         if kind == "draw":
             stroke_opts = self.bare(stroke_opts, stroke)
-        opts = (stroke_opts[:1] + opts + stroke_opts[1:]) if stroke is not None else opts
+        elif stroke == BLACK and stroke_opts:
+            # (el negro es el color de TikZ: no hace falta decirlo)
+            stroke_opts = stroke_opts[1:]
+        if stroke is not None and stroke != BLACK:
+            opts = stroke_opts[:1] + opts + stroke_opts[1:]
+        elif stroke is not None:
+            opts = opts + stroke_opts
         opts += fill_opts + eo + whole
         return Cmd(kind, opts=opts, extra=extra, state=state, body=body)
 

@@ -12,6 +12,9 @@ escribiría a mano. Eso se concretó en cuatro exigencias: reconocer figuras (un
 texto de LaTeX y no como contornos; y convertir degradados, marcadores, recortes y elementos reutilizados. A eso se
 sumó, durante el trabajo, una opción para simplificar los trazados en cuatro niveles (`--simplify`).
 
+Después de la primera versión se pidió una revisión para ganar precisión, flexibilidad y velocidad, y dos manuales
+de usuario, en inglés y en español, hechos con la plantilla de pdfLaTeX de los demás manuales del autor.
+
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
 letras como contornos), leer SVG y SVGZ, convertir muchos archivos de una vez, y poder comprobar el resultado
 compilándolo. Ya existía svg2tikz, de xyz2tex, pero funciona como extensión de Inkscape y depende de su biblioteca;
@@ -38,8 +41,8 @@ centro y una matriz 2×2, de modo que cualquier transformación afín lo conserv
 
 ## Implementación
 
-Python 3.14, solo con la biblioteca estándar; fontTools y fc-match son opcionales. El paquete tiene unas 4.100
-líneas; con pruebas y herramientas, unas 6.900.
+Python 3.14, solo con la biblioteca estándar; fontTools y fc-match son opcionales. El paquete tiene unas 4.500
+líneas; con pruebas y herramientas, unas 7.600.
 
 ### Arcos
 
@@ -65,9 +68,18 @@ valores distintos al mismo nombre.
 ### Degradados y marcadores
 
 Los degradados pasan a sombreados de PGF, calculados en el cuadrado normalizado de 50bp que PGF ajusta a la caja del
-trazado: para los degradados en unidades de la caja, el resultado es exacto. Los marcadores pasan a puntas de
+trazado: para los degradados en unidades de la caja, el resultado es exacto. Si la caja no puede contener el
+degradado (uno radial fuera del centro, uno en unidades de usuario y en diagonal), el trazado recorta un rectángulo
+con las proporciones del degradado, que es el que se sombrea. Los marcadores pasan a puntas de
 arrows.meta, con forma, tamaño, color y dirección leídos de su geometría; el trazado se alarga lo que el marcador
 sobresale, y la biblioteca `bending` endereza las puntas en las curvas.
+
+### Velocidad y precisión
+
+Las reglas de CSS se indexan por la última parte de su selector, y cada elemento prueba solo las que pueden valerle:
+un archivo de 15.000 trazados con 400 clases pasó de 3,6 a 1,6 segundos. Las cajas de las curvas y los arcos se
+calculan exactas, por sus extremos, y no con puntos de muestra. Los decimales dependen del tamaño del dibujo
+(`--precision auto`), y los ángulos de los arcos llevan los que pide su radio.
 
 ### Simplificación
 
@@ -76,11 +88,13 @@ cruzar esquinas; menos decimales y fuera las motas en los niveles altos.
 
 ## Validación
 
-Hay 183 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 200 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en unos treinta segundos. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
-conversión por el TikZ que produce, la línea de órdenes, la página de manual y las herramientas de publicación (la
-firma, con una clave hecha para la prueba).
+conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la
+página de manual, los ejemplos de los manuales y las herramientas de publicación (la firma, con una clave hecha
+para la prueba). Antes y después de la revisión se compararon, línea por línea, las salidas de los SVG más grandes del
+equipo: eran las mismas, salvo los degradados que se corrigieron.
 
 Cada SVG de `tests/data/` se convierte con tres niveles de simplificación y, si está LuaLaTeX, se compila con tres
 juegos de opciones. Esos dibujos son, casi todos, los de las pruebas de svg2tikz (GPL 2 o posterior), copiados con
@@ -108,6 +122,9 @@ firmados. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz), el paquete
 Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
 `pipx install py-svg2tikz` (con `[text]` para fontTools). Desde el código: `uv run py-svg2tikz dibujo.svg`.
 
-No guarda configuración: todo se da en la línea de órdenes (`py-svg2tikz --help`, `man py-svg2tikz`).
+Las opciones de siempre pueden guardarse en `~/.config/py-svg2tikz/config.toml` (o en otro archivo, con `--config`);
+las demás se dan en la línea de órdenes (`py-svg2tikz --help`, `man py-svg2tikz`). Los manuales de usuario son
+`docs/MANUAL_en.pdf` y `docs/MANUAL_es.pdf`, hechos con pdfLaTeX (`tools/manual_examples.py --build`); sus ejemplos
+los convierte el programa mismo.
 
 Contacto: nicolasvaughan@proton.me.

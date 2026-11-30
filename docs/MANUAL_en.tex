@@ -1,0 +1,515 @@
+\newcommand*{\version}{0.1.0}
+
+\documentclass[12pt,
+              article,
+              oneside
+              ]{memoir}
+
+\usepackage[
+  english,
+]{babel}
+
+\input{mypreamble}
+
+\title{\bfseries%
+  \texttt{py-svg2tikz} v.\version{} \\
+  User Manual}
+
+\author{%
+  Nicolás Vaughan\\
+  \begin{minipage}[t]{0.8\linewidth}
+    \centering\small%
+    \href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}\\
+    \url{https://nicolasvaughan.org}\\
+    \url{https://github.com/nivaca/py-svg2tikz}\\
+    \url{https://codeberg.org/nivaca/py-svg2tikz}\\
+  \end{minipage}}
+
+\date{2026-11-30}
+
+\hypersetup{pdftitle={py-svg2tikz User Manual}, pdfauthor={Nicolás Vaughan}}
+
+\begin{document}
+\maketitle
+
+\tableofcontents*
+
+\section{Introduction}
+\noindent
+\index{tikz@TikZ}\index{svg@SVG}%
+\prog{} converts SVG drawings into TikZ code for \LaTeX. It works on the
+command line, and it tries to write the code that a person would write by
+hand: a rectangle of the SVG becomes a \verb|rectangle|, a circle a
+\verb|circle|, an arc an \verb|arc|, text a \verb|\node|, and the options
+that repeat become named styles. The result can be pasted into a document,
+edited and read.
+
+Every example of this manual is real: the drawings on the left were drawn
+from their SVG files by Inkscape, and those on the right are the TikZ code
+that \prog{} gave for them, drawn by \LaTeX{} while this manual was
+compiled. The code is shown below each of them. The SVG files are in
+\texttt{docs/manual/}.
+
+\index{licence}%
+\prog{} is free software, under the GNU General Public License, version~3
+or later. It needs only Python and its standard library; fontTools, which
+is optional, draws text as outlines. The software it uses, and what it took
+from other projects, is listed in \texttt{docs/THIRD-PARTY.md}.
+
+\section{Installing it}
+\label{sec:install}
+
+\index{python}\index{requirements}%
+It needs Python 3.14 or later. \opt{text path} also needs fontTools and
+the program \texttt{fc-match} of fontconfig, and \opt{check} a \LaTeX{}
+installation with TikZ.
+
+\index{fedora (copr, rpm)@Fedora (Copr, RPM)}%
+\paragraph{Fedora.} The package is in Copr, for Fedora 44 and later:
+\begin{verbatim}
+sudo dnf copr enable nivaca/py-svg2tikz
+sudo dnf install py-svg2tikz
+\end{verbatim}
+
+\index{pypi@PyPI}\index{pipx}%
+\paragraph{Any system, from PyPI.} With pipx or uv:
+\begin{verbatim}
+pipx install py-svg2tikz
+pipx install "py-svg2tikz[text]"     # with fontTools
+uv tool install py-svg2tikz
+\end{verbatim}
+
+\index{uv}\index{source}%
+\paragraph{From the source.} With uv, which brings the rest:
+\begin{verbatim}
+git clone https://codeberg.org/nivaca/py-svg2tikz.git
+cd py-svg2tikz
+uv run py-svg2tikz drawing.svg
+\end{verbatim}
+
+\index{signatures}%
+\paragraph{Releases and signatures.} Each version is published on Codeberg
+and GitHub with its wheel, its source package, a ZIP of the source and the
+RPM. Each file has a detached signature (\texttt{FILE.asc}), and
+\texttt{SHA256SUMS}, also signed, lists their checksums. They are checked
+with the public key published with the release:
+\begin{verbatim}
+gpg --import RPM-GPG-KEY-py-svg2tikz
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c SHA256SUMS
+\end{verbatim}
+
+\section{A first conversion}
+
+\index{standard output}\index{output!file}%
+With only the name of an SVG file, \prog{} writes the TikZ code to the
+standard output; \texttt{-o} writes it to a file:
+\begin{verbatim}
+py-svg2tikz drawing.svg
+py-svg2tikz drawing.svg -o drawing.tex
+\end{verbatim}
+
+\index{tikzpicture}\index{preamble}%
+The output is a \verb|tikzpicture|, with the colour definitions and the
+shadings it needs written just before it. Its first lines are comments:
+where it came from, and what the document must load. A document that
+uses it needs TikZ and, when there are arrows, two of its libraries:
+\begin{verbatim}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,bending}
+...
+\begin{figure}
+  \centering
+  \input{drawing.tex}
+  \caption{A drawing}
+\end{figure}
+\end{verbatim}
+
+\index{standalone}\index{check}%
+\texttt{-s} (\opt{standalone}) writes a whole document of the class
+\texttt{standalone}, which can be compiled on its own, into a PDF of the
+size of the drawing. \opt{check} compiles the result (with
+\texttt{lualatex}, or with the engine given, as in \opt{check pdflatex})
+and says whether it worked, with \LaTeX's first error if it didn't:
+\begin{verbatim}
+py-svg2tikz drawing.svg -s -o drawing.tex --check
+\end{verbatim}
+
+\index{svgz@SVGZ}\index{standard input}%
+SVGZ files (compressed SVG) are read as well, and \texttt{-} reads the SVG
+from the standard input.
+
+\section{What is converted}
+
+\subsection{Shapes}
+
+\index{shapes}\index{rectangle}\index{circle}\index{ellipse}\index{arc}%
+Every SVG shape is read: \verb|<rect>|, \verb|<circle>|, \verb|<ellipse>|,
+\verb|<line>|, \verb|<polyline>|, \verb|<polygon>| and \verb|<path>|, with
+every command of its path data. The transforms of the shape and of the
+groups that hold it are applied to the coordinates; then each closed part
+of a path is looked at:
+\begin{itemize}
+\item four lines along the axes are a \verb|rectangle|;
+\item with four equal quarter circles at the corners, a \verb|rectangle|
+  with \verb|rounded corners|;
+\item a closed curve that stays on an ellipse is a \verb|circle| or an
+  \verb|ellipse|, with \verb|rotate around| if it is turned. This also
+  finds the circles that Inkscape writes as four Bézier curves.
+\end{itemize}
+Elliptical arcs whose axes are horizontal and vertical are written as
+\verb|arc|; the others as Bézier curves. Straight Bézier curves become
+lines, and lines that go on in the same direction are joined.
+Figure~\ref{fig:shapes} shows each case.
+
+\example{shapes}{SVG (Inkscape)}{TikZ (\LaTeX)}{Shapes: a rectangle, a
+  rounded rectangle, a circle, a turned and dashed ellipse, an arc, a
+  circle made of four Bézier curves, and a triangle.}
+
+\VerbatimInput{manual/shapes.tikz}
+
+\index{no-shapes@\opt{no-shapes}}\index{tolerance@\opt{tolerance}}%
+\opt{no-shapes} leaves every path as it is, segment by segment.
+\opt{tolerance} (0.001 by default, a part of the size of each path) says
+how close a path must be to a figure to be taken for it.
+
+\subsection{Styles and colours}
+
+\index{styles}\index{css@CSS}\index{colours}%
+Fill, stroke, line width, dashes, caps, joins, miter limit, opacities and
+the even-odd rule are read from the presentation attributes
+(\verb|fill="red"|), from the \verb|style| attribute and from the
+\verb|<style>| sheets of the SVG: type, class and id selectors, the
+descendant and child combinators, specificity and \verb|!important|, as
+CSS gives them. Only what differs from TikZ's defaults is written.
+
+Then the whole drawing is looked at:
+\begin{itemize}
+\item \index{hoisting}the most common line width, cap, join and font go
+  once to the options of the \verb|tikzpicture|, when two or more commands
+  use them and more than any other value; the commands keep only what
+  differs (\opt{no-hoist} leaves this out);
+\item \index{named styles}lists of options used three times or more
+  (\opt{style-threshold}) become named styles. A style takes the name of
+  the CSS class that its commands share, if they share one and the name
+  can be used in TikZ; otherwise it is called \verb|line1|, \verb|area1|,
+  \verb|shape1| and so on. When only the colours and dashes repeat, they
+  become the style, and the rest stays in each command
+  (figure~\ref{fig:styles}). \opt{no-styles} leaves this out;
+\item \index{xcolor}colours get names: xcolor's own when they are its
+  base colours (\verb|red|, \verb|teal|); their CSS names otherwise
+  (\verb|steelblue|), with \verb|\definecolor|; and their code if they
+  have no name (\verb|c555555|). A CSS name that xcolor uses for another
+  colour gets a prefix: CSS's \verb|green| is \verb|svggreen|.
+  \opt{colors inline} writes every colour in its option instead, with no
+  definitions.
+\end{itemize}
+
+\example{styles}{SVG (Inkscape)}{TikZ (\LaTeX)}{Styles: the three boxes
+  share the class \texttt{box} of the SVG's style sheet; the third has a
+  wider line, which stays in its command.}
+
+\VerbatimInput{manual/styles.tikz}
+
+\subsection{Text}
+
+\index{text}\index{node}%
+Text becomes \verb|\node|s, placed on the baseline, with the anchor that
+\verb|text-anchor| gives, the rotation of its transform, its size
+(\verb|\fontsize|) and its family: serif fonts become \verb|\rmfamily|,
+sans-serif ones \verb|\sffamily| and monospaced ones \verb|\ttfamily|.
+Each line of Inkscape's text (a \verb|<tspan>| with a position of its own)
+is a node of its own. Changes inside a line are written with \LaTeX's
+commands: \verb|\bfseries|, \verb|\itshape|, \verb|\textcolor|, a size, and
+\verb|\textsuperscript| or \verb|\textsubscript|.
+Figure~\ref{fig:text} shows them, and section~\ref{sec:text} the options.
+
+\example{text}{SVG (Inkscape)}{TikZ (\LaTeX)}{Text: special characters,
+  bold and coloured italics inside a line, mathematics between dollar
+  signs, a superscript and rotated text.}
+
+\VerbatimInput{manual/text.tikz}
+
+\subsection{Gradients}
+
+\index{gradients}\index{shading}%
+Linear and radial gradients become PGF shadings, declared once before the
+picture. PGF fits a shading to the bounding box of the path it fills;
+\prog{} places the stops and the angle of the gradient in that box, so
+the result is exact for the gradients given in the units of the box,
+which is the usual case. When the box can't hold the gradient (a radial
+gradient off the centre of its shape, or a gradient given in user units
+at an angle on a box that is not square), the path clips a rectangle with
+the gradient's own proportions, which is shaded instead
+(figure~\ref{fig:gradients}). \opt{gradients flat} fills with one colour
+instead, and \opt{gradients ignore} leaves gradients out. A gradient on a
+stroke is drawn in one colour.
+
+\example{gradients}{SVG (Inkscape)}{TikZ (\LaTeX)}{Gradients: diagonal ones
+  in the units of the box and in user units, a radial gradient off the
+  centre, one in user units on a wide box, and one with its focus moved.}
+
+\subsection{Markers and arrows}
+
+\index{markers}\index{arrows}\index{arrows.meta}%
+Markers become tips of the library \texttt{arrows.meta}. The kind of tip is
+taken from the shape of the marker (or from its name, for Inkscape's
+markers): \verb|Triangle|, \verb|Stealth|, \verb|Latex|,
+\verb|Straight Barb|, \verb|Circle|, \verb|Square|, \verb|Kite| or
+\verb|Bar|, with its size, its colour if it has its own, and its
+direction (a marker that points inwards gets \verb|reversed|). In SVG a
+marker may stand out of the end of its line, where a TikZ tip ends at the
+end of it; the line is lengthened by as much (\verb|shorten >=-...|). Tips
+on curves use the library \texttt{bending}, so that they follow the curve
+(figure~\ref{fig:arrows}). \opt{markers ignore} leaves markers out.
+
+\example{arrows}{SVG (Inkscape)}{TikZ (\LaTeX)}{Markers: a triangle, a dot
+  and an open barb, and a triangle at the end of a curve.}
+
+\VerbatimInput{manual/arrows.tikz}
+
+\subsection{Groups, clipping, repetitions and images}
+
+\index{groups}\index{clipping}\index{transparency group}\index{pic}\index{images}%
+Groups are not written as scopes: their transforms are already in the
+coordinates. A scope is written only where one is needed: for a clipping
+path, which becomes \verb|\clip|, and for the opacity of a group, which
+becomes a \verb|transparency group|. Inkscape's layer names, and the ids
+that were given by hand, are kept as comments (\opt{no-comments} leaves
+them out).
+
+An element shown more than once by \verb|<use>| becomes a \verb|pic|,
+drawn once in the options of the picture and placed where each use puts
+it (\opt{no-pics} repeats it instead).
+
+PNG and JPEG images become \verb|\includegraphics| in a node. An image
+embedded in the SVG is written beside the output, as
+\texttt{NAME-image1.png}, or in the folder of \opt{image-dir}.
+
+\section{Size, units and coordinates}
+\label{sec:size}
+
+\index{units}\index{size}%
+By default the drawing keeps the size of the SVG, at 96 pixels to the
+inch, as browsers draw it, and the coordinates are in centimetres, TikZ's
+own unit. Lines keep their widths in points.
+\begin{description}
+\item[\opt{unit} cm, mm, pt, bp, in] the unit of the coordinates; with
+  any but \texttt{cm} the picture gets \verb|x=1mm, y=1mm| (or the unit
+  given).
+\item[\opt{precision} N] \index{precision}the decimals of the
+  coordinates. By default (\texttt{auto}) they depend on the size of the
+  drawing: as many as keep the rounding within 1/2000 of it (three for a
+  drawing of 10\,cm, two for one of 30\,cm). The angles of arcs get as
+  many decimals as their radius needs, so that their ends don't move.
+\item[\opt{scale}, \opt{width}, \opt{height}] a scale factor, or the width
+  or height the drawing must have (\texttt{8cm}, \texttt{50mm},
+  \texttt{3in}); with both, it fits in both. \opt{no-scale-lines} and
+  \opt{no-scale-text} keep the line widths and the font sizes of the SVG.
+\item[\opt{origin}] \index{origin}where $(0,0)$ is: the lower left corner
+  of the SVG's canvas (\texttt{canvas}, the default), of what is drawn
+  (\texttt{drawing}), the centre of the canvas (\texttt{center}), or the
+  SVG's own origin (\texttt{svg}). The $y$ axis always goes up.
+\item[\opt{bbox}] \index{bounding box}the size of the picture: what is
+  drawn (\texttt{drawing}, the default), the whole canvas, with its
+  margins (\texttt{canvas}), or the canvas with what lies outside it
+  clipped (\texttt{clip}), as SVG does.
+\item[\opt{id} ID] only the element with that id, with what it holds, as
+  it is drawn in its place (its groups' transforms and styles); its lower
+  left corner is put at $(0,0)$.
+\item[\opt{picture-options}] more options for the \verb|tikzpicture|, as
+  \texttt{"scale=0.5, transform shape"}.
+\end{description}
+
+\section{Simplifying}
+\label{sec:simplify}
+
+\index{simplify}%
+\opt{simplify} makes the code shorter, at the cost of small differences.
+Each level has a tolerance, a part of the diagonal of the drawing, and
+nothing moves farther than that:
+\begin{description}
+\item[none] (the default) nothing moves: only the exact cleaning and the
+  recognition of shapes.
+\item[low] (0.05\,\%) curves that are nearly straight become lines, and
+  lines that nearly go on in the same direction are joined.
+\item[medium] (0.2\,\%) besides, \index{Ramer--Douglas--Peucker}polylines
+  lose the points they don't need (the Ramer--Douglas--Peucker algorithm),
+  and curves that go on smoothly are joined into one, fitted by least
+  squares; curves are never joined across a corner.
+\item[high] (0.6\,\%) besides, two decimals at most, and specks smaller
+  than the tolerance are left out.
+\item[extreme] (1.5\,\%) the same, with a larger tolerance.
+\end{description}
+Shapes are recognised with the same tolerance, so that at the higher
+levels what is nearly a circle becomes a circle. Table~\ref{tab:simplify}
+shows what each level does to the example of figure~\ref{fig:simplify}, a
+noisy line of 160 points and a wavy curve of five Bézier curves.
+
+\input{manual/simplify-table.tex}
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    Level & Lines & Characters & Coordinates \\
+    \midrule
+    \simplifyrows
+    \bottomrule
+  \end{tabular}
+  \caption{The code of figure~\ref{fig:simplify} at each level.}
+  \label{tab:simplify}
+\end{table}
+
+\example{simplify}{SVG (Inkscape)}{TikZ, \opt{simplify high}}{A noisy line
+  and a wavy curve, simplified.}
+
+\section{Text}
+\label{sec:text}
+
+\index{text!modes}\index{texmode@\opt{texmode}}%
+\LaTeX's special characters (\verb|\ { } $ & % # _ ^ ~|) would break the
+code, so they are escaped. \opt{texmode} says how:
+\begin{description}
+\item[math] (the default) everything is escaped but what lies between
+  dollar signs, which stays mathematics: \verb|$x^2$| is $x^2$.
+\item[escape] everything is escaped: \verb|$x^2$| is written as it is.
+\item[raw] nothing is escaped: the text is \LaTeX{} already
+  (\verb|\emph{word}|).
+\end{description}
+\index{texmode-attribute@\opt{texmode-attribute}}%
+\opt{texmode-attribute} names an attribute of the SVG (for instance
+\texttt{data-texmode}) whose value, \texttt{math}, \texttt{escape} or
+\texttt{raw}, sets the mode of an element and of what it holds, so that a
+drawing can mix them.
+
+\index{fonts}%
+\opt{font-size} says how sizes are written: \texttt{exact} (the default,
+with \verb|\fontsize|), \texttt{latex} (the nearest of \verb|\small|,
+\verb|\large| and the rest, from a base of 10\,pt) or \texttt{none} (the
+document's size). \opt{no-font-family} leaves the families out.
+\opt{subsup math} writes superscripts and subscripts as mathematics
+(\verb|$^{2}$|) instead of \verb|\textsuperscript{2}|.
+
+\index{outlines}\index{fonttools@fontTools}%
+\opt{text path} draws the letters as filled outlines, with the font that
+fontconfig finds for the family of the text, so the drawing looks the
+same whatever the fonts of the document; the text can't be edited any
+more. It needs fontTools and \texttt{fc-match}; without them, the text
+stays as nodes, with a warning. \opt{text ignore} leaves text out.
+
+\section{Many files}
+\label{sec:batch}
+
+\index{batch}\index{output-dir@\opt{output-dir}}%
+Several files can be given at once. Without \texttt{-o}, each one is
+written beside its SVG, as \texttt{NAME.tex}; with \texttt{-d FOLDER}
+(\opt{output-dir}), in that folder. When two inputs have the same name
+(the icons of a theme, in folders of each size), their names get the
+folders they come from (\texttt{16x16\_apps\_edit.tex}), so none is
+overwritten.
+\begin{verbatim}
+py-svg2tikz figures/*.svg -d tikz/
+py-svg2tikz figures/*.svg -d tikz/ --check -j 4
+\end{verbatim}
+
+\index{jobs@\opt{jobs}}\index{parallel}%
+The files are converted in parallel, as many at a time as there are
+processors (\texttt{-j N} changes that); the messages come out in the
+order of the files. With \opt{check} each result is also compiled, which
+is where the parallel work shows most.
+
+\section{The configuration file}
+\label{sec:config}
+
+\index{configuration file}%
+The options used every time can be kept in
+\nolinkurl{~/.config/py-svg2tikz/config.toml} (or in
+\nolinkurl{$XDG_CONFIG_HOME/py-svg2tikz/config.toml}), or in a file given
+with \opt{config}. Its keys are the long names of the options; options
+without a value take \texttt{true}:
+\begin{verbatim}
+unit = "mm"
+precision = "auto"
+simplify = "low"
+font-size = "latex"
+no-comments = true
+picture-options = "font=\\small"
+\end{verbatim}
+The options of the command line go before those of the file.
+\opt{no-config} reads no file. A key that isn't an option, or a value that
+it can't take, stops the program with a message that says which.
+
+\section{Using it from Python}
+\label{sec:python}
+
+\index{python!api}\index{convert@\texttt{convert}}\index{convert\_file@\texttt{convert\_file}}%
+The package can be used from Python. \texttt{convert\_file} converts a
+file, and takes the fields of \texttt{Options} as keywords;
+\texttt{convert} converts the bytes of an SVG. Both give the code and the
+list of warnings:
+\begin{verbatim}
+from py_svg2tikz import Options, convert, convert_file
+
+code, warnings = convert_file("drawing.svg", unit="mm",
+                              simplify="medium",
+                              output="drawing.tex")
+
+options = Options(text_mode="raw", colors="inline")
+code, warnings = convert(svg_bytes, options)
+\end{verbatim}
+\texttt{Options.validate()} checks every value and says what is wrong.
+
+\section{Limits and warnings}
+\label{sec:limits}
+
+\index{warnings}\index{limits}%
+What can't be converted is said in a warning, on the standard error
+(\texttt{-q} silences them), and the program draws what it can:
+\begin{itemize}
+\item masks and filters (blurs, shadows) are left out, and what they
+  affect is drawn without them;
+\item a pattern fill becomes a plain colour, that of the pattern;
+\item text on a path (\verb|textPath|) is set on a straight line, and
+  Inkscape's flowed text (\verb|flowRoot|) must first be converted to text
+  in Inkscape;
+\item a gradient on a stroke, and a gradient whose opacity changes, are
+  drawn in one colour or opaque;
+\item text or an image under a skew, or mirrored, is drawn without the
+  skew or the mirror;
+\item markers in the middle of a path (\verb|marker-mid|) are left out.
+\end{itemize}
+
+\section{Troubleshooting}
+
+\begin{description}
+\item[The document doesn't compile] compile the drawing alone with
+  \opt{check}: if it works, the document lacks a package or a library
+  (see the comment \texttt{\% Needs:} at the top of the output). With
+  \opt{texmode raw}, the text must be correct \LaTeX.
+\item[The drawing is too large] use \opt{width} or \opt{height}, or
+  \verb|\resizebox| in the document; \opt{no-scale-lines} keeps the line
+  widths if they get too thin.
+\item[The text is not where it was] \LaTeX's fonts are not those of the
+  SVG, so lines may be longer or shorter; the anchor of each node is
+  right. \opt{font-size latex} and \opt{no-font-family} let the
+  document's fonts rule, and \opt{text path} keeps the SVG's letters.
+\item[The code is too long] use \opt{simplify}, and see whether
+  \opt{precision 2} is enough.
+\end{description}
+
+\noindent\index{troubleshooting}%
+Problems and wishes can be written as issues on Codeberg or GitHub (the
+addresses are on the first page), or sent to
+\href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}};
+the SVG that shows the problem helps most.
+
+\printindex
+
+\end{document}
+
+% ===============================================
+%%% Local Variables:
+%%% mode: latex
+%%% lsp-ltex-plus-language: "en-GB"
+%%% TeX-master: t
+%%% End:

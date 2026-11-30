@@ -68,7 +68,10 @@ Qué convierte
   como contornos, con fontTools.
 * **Degradados.** Los lineales y los radiales pasan a sombreados de PGF,
   declarados una vez, con las paradas en su lugar y el ángulo del
-  degradado.
+  degradado. Cuando la caja de una figura no puede contener su degradado
+  con exactitud (uno radial fuera del centro, uno en unidades de usuario y
+  en diagonal), la figura recorta un rectángulo con las proporciones del
+  degradado, y es ese rectángulo el que se sombrea.
 * **Marcadores.** Las puntas de flecha pasan a puntas de arrows.meta
   (`Latex`, `Stealth`, `Triangle`, `Straight Barb`, `Circle`, `Square`,
   `Bar`, `Kite`), con el tamaño, la dirección, el color y lo que
@@ -121,8 +124,8 @@ fontconfig, y `--check` una instalación de LaTeX.
 Cada versión está en las publicaciones de
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): la rueda, el
-paquete fuente, un ZIP del código y el RPM, todos firmados (véase
-«Firmas»).
+paquete fuente, un ZIP del código, el RPM y los dos manuales, todos
+firmados (véase «Firmas»).
 
 Uso
 ---
@@ -147,9 +150,11 @@ py-svg2tikz`):
 
 * **Salida**: `-o ARCHIVO`, `-d CARPETA`, `-s` (documento standalone),
   `--code-only` (solo las órdenes de dibujo), `--no-header`,
-  `--no-comments`, `--wrap N`, `--clipboard`, `--check [MOTOR]`, `-q`.
-* **Tamaño y coordenadas**: `--unit cm|mm|pt|bp|in`, `--precision N`
-  (decimales), `--scale`, `--width`, `--height`, `--origin
+  `--no-comments`, `--wrap N`, `--clipboard`, `--check [MOTOR]`, `-q`,
+  `-j N` (archivos en paralelo; por omisión, todos los procesadores),
+  `--picture-options`, `--config ARCHIVO`, `--no-config`.
+* **Tamaño y coordenadas**: `--unit cm|mm|pt|bp|in`, `--precision N|auto`
+  (decimales; por omisión, los que pida el tamaño del dibujo), `--scale`, `--width`, `--height`, `--origin
   canvas|drawing|center|svg` (dónde está el (0,0)), `--bbox
   drawing|canvas|clip` (el tamaño del dibujo), `--no-scale-lines`,
   `--no-scale-text`, `--id ID` (solo ese elemento).
@@ -162,6 +167,33 @@ py-svg2tikz`):
   el modo de un elemento y de lo que contiene), `--subsup text|math`,
   `--font-size exact|latex|none`, `--no-font-family`.
 * **Imágenes**: `--images include|ignore`, `--image-dir CARPETA`.
+
+Con `-d`, las entradas que se llaman igual (los íconos de un tema, en
+carpetas de cada tamaño) llevan en su nombre las carpetas de donde vienen,
+y ninguna se sobrescribe.
+
+### El archivo de configuración
+
+Las opciones de todos los días pueden guardarse en
+`~/.config/py-svg2tikz/config.toml` (o en un archivo que se da con
+`--config`), con los nombres largos de las opciones como claves:
+
+```toml
+unit = "mm"
+simplify = "low"
+no-comments = true
+```
+
+La línea de órdenes va antes que el archivo; `--no-config` no lee ninguno.
+
+### Desde Python
+
+```python
+from py_svg2tikz import Options, convert, convert_file
+
+codigo, avisos = convert_file("dibujo.svg", unit="mm", output="dibujo.tex")
+codigo, avisos = convert(bytes_del_svg, Options(simplify="medium"))
+```
 
 ### Simplificar
 
@@ -180,6 +212,16 @@ dibujo (su diagonal):
 El reconocimiento de figuras usa la misma tolerancia: en los niveles altos,
 lo que es casi un círculo pasa a ser un círculo.
 
+Los manuales
+------------
+
+Los manuales de usuario, en inglés y en español, son `docs/MANUAL_en.pdf`
+y `docs/MANUAL_es.pdf` (hechos con pdfLaTeX; van con cada versión y con el
+RPM). Sus ejemplos son reales: cada SVG de `docs/manual/` aparece dibujado
+por Inkscape junto al TikZ que py-svg2tikz da para él, dibujado por LaTeX
+al compilar el manual. `uv run python tools/manual_examples.py --pictures
+--build` rehace los ejemplos y los dos PDF.
+
 Pruebas
 -------
 
@@ -187,7 +229,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 183 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 200 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes y las herramientas
 de publicación; cada SVG de `tests/data/` se convierte con tres niveles de

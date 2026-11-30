@@ -88,7 +88,10 @@ What it converts
   mathematics. With `--text path` the letters are drawn as outlines, with
   fontTools.
 * **Gradients.** Linear and radial gradients become PGF shadings, declared
-  once, with the stops in their places and the angle of the gradient.
+  once, with the stops in their places and the angle of the gradient. When
+  the box of a shape can't hold its gradient exactly (a radial gradient off
+  its centre, a gradient in user units at an angle), the shape clips a
+  rectangle with the gradient's own proportions, which is shaded instead.
 * **Markers.** Arrow heads become arrows.meta tips (`Latex`, `Stealth`,
   `Triangle`, `Straight Barb`, `Circle`, `Square`, `Bar`, `Kite`), with the
   size, direction, colour and overhang of the marker.
@@ -138,8 +141,8 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
 Every version is in the releases on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): the wheel, the
-source package, a ZIP of the source and the RPM, each signed (see
-"Signatures").
+source package, a ZIP of the source, the RPM and the two manuals, each
+signed (see "Signatures").
 
 Use
 ---
@@ -164,9 +167,12 @@ them all):
 
 * **Output**: `-o FILE`, `-d DIR`, `-s` (standalone document),
   `--code-only` (only the drawing commands), `--no-header`,
-  `--no-comments`, `--wrap N`, `--clipboard`, `--check [ENGINE]`, `-q`.
-* **Size and coordinates**: `--unit cm|mm|pt|bp|in`, `--precision N`
-  (decimals), `--scale`, `--width`, `--height`, `--origin
+  `--no-comments`, `--wrap N`, `--clipboard`, `--check [ENGINE]`, `-q`,
+  `-j N` (files converted in parallel; all processors by default),
+  `--picture-options`, `--config FILE`, `--no-config`.
+* **Size and coordinates**: `--unit cm|mm|pt|bp|in`, `--precision N|auto`
+  (decimals; by default as many as the size of the drawing needs),
+  `--scale`, `--width`, `--height`, `--origin
   canvas|drawing|center|svg` (where (0,0) is), `--bbox
   drawing|canvas|clip` (the size of the picture), `--no-scale-lines`,
   `--no-scale-text`, `--id ID` (only that element).
@@ -179,6 +185,33 @@ them all):
   sets the mode of an element and what it holds), `--subsup text|math`,
   `--font-size exact|latex|none`, `--no-font-family`.
 * **Images**: `--images include|ignore`, `--image-dir DIR`.
+
+With `-d`, inputs of the same name (the icons of a theme, in folders of
+each size) get the folders they come from in their names, so none is
+overwritten.
+
+### The configuration file
+
+The options used every time can be kept in
+`~/.config/py-svg2tikz/config.toml` (or a file given with `--config`), with
+the long names of the options as keys:
+
+```toml
+unit = "mm"
+simplify = "low"
+no-comments = true
+```
+
+The command line goes before the file; `--no-config` reads none.
+
+### From Python
+
+```python
+from py_svg2tikz import Options, convert, convert_file
+
+code, warnings = convert_file("drawing.svg", unit="mm", output="drawing.tex")
+code, warnings = convert(svg_bytes, Options(simplify="medium"))
+```
 
 ### Simplifying
 
@@ -197,6 +230,16 @@ the drawing (its diagonal):
 Shape recognition uses the same tolerance, so at the higher levels what
 is nearly a circle becomes a circle.
 
+The manuals
+-----------
+
+The user manuals, in English and Spanish, are `docs/MANUAL_en.pdf` and
+`docs/MANUAL_es.pdf` (made with pdfLaTeX; they come with every release and
+with the RPM). Their examples are real: each SVG of `docs/manual/` is drawn
+by Inkscape beside the TikZ that py-svg2tikz gives for it, drawn by LaTeX
+as the manual is compiled. `uv run python tools/manual_examples.py
+--pictures --build` remakes the examples and both PDFs.
+
 Testing
 -------
 
@@ -204,7 +247,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 183 tests, each test file in a process of its own, all at once.
+runs the 200 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, and the release
 tools; every SVG of `tests/data/` is converted with three levels of

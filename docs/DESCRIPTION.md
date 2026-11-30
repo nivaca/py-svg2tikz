@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in seven stages.
+Here I explain how it was made, in nine stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -163,21 +163,76 @@ or as mathematics, output of the drawing commands only, and the names of
 Inkscape's markers. `docs/THIRD-PARTY.md` says exactly what came from
 there.
 
+8. Precision, flexibility and speed
+-----------------------------------
+
+With the first version working, I went over the program again for three
+things. To measure speed I took the largest SVGs on my machine (the
+biggest, 700 KB with 12,600 paths), two thousand icons of the desktop's
+themes, and a file made to be hard: 15,000 paths with a style sheet of
+400 classes, as some drawing programs export. On that last one, 6.4 of 14
+seconds of the profile went to CSS: every element was compared with every
+rule. The rules are now filed by the last part of their selector (its id,
+its first class or its tag), and each element tries only those that can
+apply to it. The finding of repeated styles also became a single pass,
+the path data without arcs is now read with one regular expression, and
+the size of the canvas is read once. The hard file now takes 1.6 seconds
+instead of 3.6, and the outputs of the other files were compared line by
+line with those of before: they were the same.
+
+Precision came next. The bounding boxes were measured on sampled points,
+which always fall a little short of a curve's extremes; they are now exact
+(where the derivative of a curve is zero, and the extreme angles of an
+arc). That matters for the radii of recognised ellipses, for cropping and
+for gradients. Gradients that the box of their shape can't hold, a radial
+one off the centre or one in user units at an angle on a wide box, were
+drawn approximately, with a warning; now the shape clips a rectangle with
+the gradient's own proportions, which is shaded instead, and the
+comparison with Inkscape showed every case right. The number of decimals
+became automatic by default, from the size of the drawing (the rounding
+within 1/2000 of it), and the angles of arcs get as many decimals as their
+radius needs, so that the end of an arc doesn't move.
+
+The flexibility came from use. Converting the icons with `-d` gave only
+782 files from 2,000: icons of the same name in folders of each size
+overwrote each other. Those names now take the folders they come from.
+Several files are now converted in parallel (`-j`), a configuration file
+keeps the options used every time, `--picture-options` adds options to the
+picture, and, for use from Python, `Options` checks its values and
+`convert_file()` converts a file in one call.
+
+9. The manuals
+--------------
+
+The user manuals, in English and in Spanish, follow the template of my
+other manuals, for pdfLaTeX, with its preamble in `docs/mypreamble.tex`,
+shared by both. Since a manual of this program is itself LaTeX, its
+examples could be real: `tools/manual_examples.py` converts each SVG of
+`docs/manual/` and writes its TikZ, which the manual prints as code and
+draws with `\input`, beside the picture of the same SVG drawn by Inkscape.
+The table of the levels of simplification is made the same way. A test
+checks that the examples are those the program gives now, so the manual
+can't fall behind the program. Writing the examples found two small
+things: a CSS class named `node` can't name a TikZ style (it is one of
+TikZ's own keys), and `draw=black` was written in `\filldraw` where black
+is already TikZ's colour.
+
 Testing
 -------
 
-The program has 183 tests. They run with `uv run python tools/test.py`,
+The program has 200 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about half a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and
 option of the conversion by the TikZ it gives, the command line, the man
-page and the release tools; the signing of a release is tested with a key
+page, the examples of the manuals and the release tools; the signing of a release is tested with a key
 made for the test. Every SVG of `tests/data/` (the svg2tikz drawings and
 a drawing of my own with most features) is converted with three levels of
 simplification, and, when LuaLaTeX is installed, compiled with three sets
 of options. Besides the tests, `tools/compare.py` draws an SVG with
 Inkscape and its TikZ with LuaLaTeX side by side; I went through every
 test drawing with it, and the problems with markers described above were
-found that way. The program has 54 files of its own (besides the test
-drawings), around 9,100 lines with the documentation; of them, the Python
-code is around 6,900 lines, 4,100 of them in the program itself.
+found that way. The program has 63 files of its own (besides the test
+drawings and the examples of the manuals), around 11,100 lines with the
+documentation; of them, the Python code is around 7,600 lines, 4,500 of
+them in the program itself.

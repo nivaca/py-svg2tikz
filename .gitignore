@@ -14,3 +14,15 @@ wheels/
 
 # Not published
 local-only/
+
+# LaTeX (the manuals in docs/)
+docs/*.aux
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.idx
+docs/*.ilg
+docs/*.ind
+docs/*.log
+docs/*.toc
+docs/*.out
+docs/manual/.*.tmp

@@ -45,3 +45,17 @@ def test_manpage_up_to_date():
     import manpage
 
     assert manpage.main(["--check"]) == 0
+
+
+def test_manual_examples_up_to_date():
+    import manual_examples
+
+    assert manual_examples.main(["--check"]) == 0
+
+
+def test_manuals_carry_the_version():
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+    for lang in ("en", "es"):
+        tex = (ROOT / "docs" / f"MANUAL_{lang}.tex").read_text(encoding="utf-8")
+        assert tex.startswith(f"\\newcommand*{{\\version}}{{{version}}}")
+        assert (ROOT / "docs" / f"MANUAL_{lang}.pdf").is_file()

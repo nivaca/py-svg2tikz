@@ -1,0 +1,24 @@
+\pgfdeclareverticalshading{svgshade1}{100bp}{rgb(0bp)=(0,0,0.502); rgb(14.64bp)=(0,0,0.502); rgb(50bp)=(1,1,1); rgb(85.36bp)=(0.5451,0,0); rgb(100bp)=(0.5451,0,0)}
+\pgfdeclareverticalshading{svgshade2}{100bp}{rgb(0bp)=(0,0,0.502); rgb(26.67bp)=(0,0,0.502); rgb(41.03bp)=(1,1,1); rgb(55.38bp)=(0.5451,0,0); rgb(100bp)=(0.5451,0,0)}
+\pgfdeclareradialshading{svgshade3}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,0); rgb(0.01bp)=(1,1,0); rgb(10.08bp)=(0,0.502,0); rgb(50bp)=(0,0.502,0)}
+\pgfdeclareradialshading{svgshade4}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(5.55bp)=(1,0.6471,0); rgb(9.25bp)=(0.502,0,0.502); rgb(50bp)=(0.502,0,0.502)}
+\pgfdeclareradialshading{svgshade5}{\pgfpoint{-10bp}{10bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(25bp)=(0.2745,0.5098,0.7059); rgb(50bp)=(0.2745,0.5098,0.7059)}
+\begin{tikzpicture}[line width=0.75pt, miter limit=4]
+  \useasboundingbox (0,0) rectangle (11.113,7.938);
+  \shadedraw[shading=svgshade1, shading angle=-135] (0.529,5.292) rectangle (5.292,7.408);
+  \begin{scope}
+    \clip (5.821,5.292) rectangle (10.583,7.408);
+    \shade[shading=svgshade2, shading angle=-135] (5.596,3.744) rectangle (10.808,8.956);
+  \end{scope}
+  \draw (5.821,5.292) rectangle (10.583,7.408);
+  \begin{scope}
+    \clip (0.529,1.323) rectangle (5.292,4.498);
+    \shade[shading=svgshade3] (-3.007,0.236) rectangle (6.446,6.538);
+  \end{scope}
+  \begin{scope}
+    \clip (5.821,1.323) rectangle (10.583,4.498);
+    \shade[shading=svgshade4] (5.34,0.049) rectangle (11.064,5.772);
+  \end{scope}
+  \draw[gray, line width=2.26pt] (5.821,1.323) rectangle (10.583,4.498);
+  \shade[shading=svgshade5] (2.91,0.661) circle[radius=0.529];
+\end{tikzpicture}

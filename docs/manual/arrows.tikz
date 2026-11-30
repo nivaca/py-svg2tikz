@@ -1,0 +1,9 @@
+\definecolor{navy}{HTML}{000080}
+\definecolor{darkred}{HTML}{8B0000}
+\begin{tikzpicture}[line width=1.51pt]
+  \useasboundingbox (0,0) rectangle (7.938,2.117);
+  \draw[-{Triangle[length=6.02pt, width=6.02pt]}, shorten >=-6.02pt] (0.265,1.587) -- (3.44,1.587);
+  \draw[navy, {Circle[length=4.52pt, width=4.5pt, color=black, fill=black]}-{Straight Barb[length=9.03pt, width=10.54pt]}, shorten <=-2.26pt] (0.265,0.661) -- (3.44,0.661);
+  \draw[darkred, -{Triangle[length=6.02pt, width=6.02pt, color=black, fill=black]}, shorten >=-6.02pt] (4.233,0.529)
+      .. controls (5.027,2.117) and (6.35,-0.265) .. (7.541,1.587);
+\end{tikzpicture}

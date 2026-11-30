@@ -1,0 +1,115 @@
+% The preamble shared by the two manuals (MANUAL_en.tex, MANUAL_es.tex), after
+% their \documentclass and babel. It is the preamble of the author's manuals
+% (as in py-pdftools), for pdfLaTeX, with TikZ for the examples.
+
+\usepackage{iftex}
+
+\ifluatex
+% LuaLaTeX --------------------
+\defaultfontfeatures{Ligatures=TeX, Scale=MatchLowercase}
+\usepackage[MainFeatures={medium,
+  Ligatures=Common,
+  Numbers=OldStyle,
+  SmallCapsFeatures = {LetterSpace=5.0}}]
+{junicodevf}
+% (sin las ligaduras de TeX: -{}-help no se vuelve una raya)
+\setmonofont[Scale=MatchLowercase, Ligatures=ResetAll]{DejaVu Sans Mono}
+\else
+% PDFLaTeX ---------------------
+\usepackage[T1]{fontenc}
+\usepackage[osf]{libertinus}
+\usepackage[scaled=0.9]{FiraMono}
+\input glyphtounicode
+\pdfgentounicode=1
+\fi
+
+\usepackage[babel=true, verbose=false, tracking=true, expansion=true, protrusion=true, final, draft=false]{microtype}
+\SetTracking{ encoding = *, shape = sc }{ 30 }
+\SetTracking[context = notracking, ]{encoding = *}{0}
+
+\usepackage[autostyle=false, style=british]{csquotes}
+\usepackage{latexcolors}
+
+\newcommand{\Rojo}{\color[HTML]{8B0000}}
+\newcommand*{\rojo}[1]{\textcolor[HTML]{8B0000}{#1}}
+\newcommand*{\rojoit}[1]{\textit{\textcolor[HTML]{8B0000}{#1}}}
+\newcommand{\Verde}{\color{darkgreen}}
+\newcommand*{\verde}[1]{\textcolor{darkgreen}{#1}}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\clubpenalty=9999
+\widowpenalty=9999
+\brokenpenalty=5000
+\frenchspacing
+\raggedbottom
+\midsloppy
+\parindent=14pt
+\fboxsep=2pt
+
+\renewcommand\thesection{\arabic{section}}
+\chapterstyle{reparticle}
+
+\usepackage{enumitem}
+\setlist{noitemsep, nosep}
+\setlist[description]{font=\itshape}
+
+\newcommand*{\elipsis}{\,.\,.\,.\,}
+\newcommand*{\elipsisb}{\textup{[\elipsis]}}
+
+\renewenvironment{quote}%
+ {\begin{list}{}%
+              {\setlength\rightmargin{0pt}%
+              \setlength\leftmargin{\parindent}}%
+  \item[]\small\ignorespaces}
+ {\unskip\end{list}}
+
+\definecolor{Link}{HTML}{408080}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  filecolor=blue,
+  citecolor = black,
+  urlcolor=Link,
+}
+\urlstyle{tt}
+\usepackage{bookmark}
+
+\setlength{\droptitle}{-2cm}
+
+% Los ejemplos: el TikZ que da el programa se dibuja aquí mismo (\input)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,bending}
+\usepackage{fvextra}
+% (las líneas largas del código se parten en los espacios, con una marca al margen)
+\fvset{fontsize=\footnotesize, frame=leftline, framerule=0.6pt, rulecolor=\color{gray}, xleftmargin=6pt,
+  breaklines=true, breakindent=2em}
+\usepackage{longtable}
+
+% Una opción de la línea de órdenes (con -{}- para que no se junten en una raya)
+\newcommand*{\opt}[1]{\texttt{-{}-#1}}
+\newcommand*{\prog}{\texttt{py-svg2tikz}}
+
+% Un ejemplo: el SVG dibujado por Inkscape, su TikZ dibujado por LaTeX y el código
+% #1: el nombre (docs/manual/#1.svg); #2 y #3: los rótulos de las dos mitades; #4: el pie
+\newcommand*{\example}[4]{%
+  \begin{figure}[htbp]
+    \centering
+    \begin{minipage}[b]{0.48\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{manual/#1-svg.png}\\[2pt]
+      \footnotesize #2
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.48\linewidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{manual/#1.tikz}}\\[2pt]
+      \footnotesize #3
+    \end{minipage}
+    \caption{#4}
+    \label{fig:#1}
+  \end{figure}}
+
+% El índice (makeindex, con el estilo manual.ist: véase latexmkrc)
+\makeindex

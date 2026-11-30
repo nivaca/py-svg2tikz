@@ -26,6 +26,14 @@ The first version.
 - `--simplify none|low|medium|high|extreme`.
 - `--check` compiles the result; `--code-only`, `--standalone`,
   `--clipboard`, `--id`, `--width`, `--height`, units and origins.
+- Faster on large files (CSS rules indexed, path data read in one pass,
+  styles factored in one pass), exact bounding boxes of curves and arcs,
+  exact gradients where the box of a shape can't hold them,
+  `--precision auto`, arc angles with the decimals they need.
+- `-j` (files in parallel), `-d` without overwriting inputs of the same
+  name, a configuration file, `--picture-options`; `Options.validate()`
+  and `convert_file()` for use from Python.
+- User manuals in English and Spanish (pdfLaTeX), with real examples.
 - Ideas and test drawings from svg2tikz (xyz2tex), credited in
   `docs/THIRD-PARTY.md`.
 - Releases signed, on GitHub, Codeberg (through its API), Copr, PyPI and

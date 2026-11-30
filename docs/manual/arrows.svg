@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80">
+  <defs>
+    <marker id="tri" orient="auto" markerWidth="4" markerHeight="4" refX="0" refY="2">
+      <path d="M0,0 L4,2 L0,4 Z"/>
+    </marker>
+    <marker id="dot" orient="auto" markerWidth="3" markerHeight="3" refX="1.5" refY="1.5">
+      <circle cx="1.5" cy="1.5" r="1.5"/>
+    </marker>
+    <marker id="barb" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3" overflow="visible">
+      <path d="M0,0 L5,3 L0,6" fill="none" stroke="black" stroke-width="1"/>
+    </marker>
+  </defs>
+  <path d="M10,20 H130" stroke="black" stroke-width="2" marker-end="url(#tri)"/>
+  <path d="M10,55 H130" stroke="navy" stroke-width="2" marker-start="url(#dot)" marker-end="url(#barb)"/>
+  <path d="M160,60 C 190,0 240,90 285,20" fill="none" stroke="darkred" stroke-width="2" marker-end="url(#tri)"/>
+</svg>

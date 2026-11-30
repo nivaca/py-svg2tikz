@@ -61,10 +61,12 @@ export HOME="$PWD/check-home"
 
 %files -f %{pyproject_files}
 %doc README.md README_es.md CHANGELOG.md CHANGELOG_es.md docs/DESCRIPTION.md docs/DESCRIPCIÓN_es.md
+%doc docs/MANUAL_en.pdf docs/MANUAL_es.pdf
 %{_bindir}/py-svg2tikz
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
 * Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-1
 - First version: shapes recognised, styles factored, text as nodes or
-  outlines, gradients, markers, clips and pics; four levels of simplification
+  outlines, gradients, markers, clips and pics; four levels of simplification;
+  user manuals in English and Spanish

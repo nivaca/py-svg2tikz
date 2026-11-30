@@ -9,8 +9,16 @@
    uv run python tools/manpage.py
    ```
 
-   `tests/test_release.py` fails while the versions differ or the man page
-   is out of date.
+   Then the version at the top of `docs/MANUAL_en.tex` and
+   `docs/MANUAL_es.tex`, and remake their examples and the PDFs (pdfLaTeX,
+   with latexmk and makeindex; `--pictures` redraws the SVGs with Inkscape):
+
+   ```bash
+   uv run python tools/manual_examples.py --pictures --build
+   ```
+
+   `tests/test_release.py` fails while the versions differ, or the man page
+   or the manuals' examples are out of date.
 
 2. Commit, then publish:
 
@@ -20,7 +28,8 @@
 
    This runs the tests (each file in a process of its own, all at once);
    makes in `build/release/` the wheel, the source package and the ZIP of
-   the source, and in `build/rpm/` the signed RPM; signs every file
+   the source, and in `build/rpm/` the signed RPM; publishes the two
+   manuals (`docs/MANUAL_en.pdf`, `docs/MANUAL_es.pdf`) with them; signs every file
    (`FILE.asc`), with `SHA256SUMS` and its signature, and checks each
    signature with only the published public key (`tools/sign_release.py`);
    tags `vVERSION`, signed, and checks the tag; pushes `main` and the tag

@@ -29,6 +29,16 @@ La primera versión.
 - `--simplify none|low|medium|high|extreme`.
 - `--check` compila el resultado; `--code-only`, `--standalone`,
   `--clipboard`, `--id`, `--width`, `--height`, unidades y orígenes.
+- Más rápido con archivos grandes (reglas de CSS indexadas, trazados
+  leídos de una pasada, estilos juntados de una pasada), cajas exactas de
+  curvas y arcos, degradados exactos donde la caja de una figura no los
+  contiene, `--precision auto`, ángulos de los arcos con los decimales que
+  hacen falta.
+- `-j` (archivos en paralelo), `-d` sin sobrescribir entradas de igual
+  nombre, un archivo de configuración, `--picture-options`;
+  `Options.validate()` y `convert_file()` para usarlo desde Python.
+- Manuales de usuario en inglés y en español (pdfLaTeX), con ejemplos
+  reales.
 - Ideas y dibujos de prueba de svg2tikz (xyz2tex), con su crédito en
   `docs/THIRD-PARTY_es.md`.
 - Versiones firmadas, en GitHub, Codeberg (por su API), Copr, PyPI y
