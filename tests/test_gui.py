@@ -332,3 +332,21 @@ def test_the_drawings_stay_when_the_window_is_rebuilt(app, window):
     window.set_language("es")
     assert window.svg_view.image.width() == 300 and "Inkscape" in window.svg_title.text()
     window.set_language("en")
+
+
+def test_sections_open_and_close(app, window):
+    from py_svg2tikz import settings
+    from py_svg2tikz.gui import options as opt
+
+    # La primera vez, las transformaciones cerradas y lo demás abierto
+    assert set(window.sections) == {title for title, _ in opt.GROUPS}
+    assert not window.sections["Transformations"].is_open()
+    assert window.sections["Size and coordinates"].is_open()
+    assert window.sections["Transformations"].body.isHidden()
+    # Se abre una, se cierra otra: queda guardado, y la ventana rehecha lo respeta
+    window.sections["Transformations"].set_open(True)
+    window.sections["Colours"].set_open(False)
+    assert settings.gui()["closed"] == ["Colours"]
+    window.set_language("es")
+    assert window.sections["Transformations"].is_open() and not window.sections["Colours"].is_open()
+    window.set_language("en")

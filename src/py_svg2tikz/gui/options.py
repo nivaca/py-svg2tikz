@@ -131,6 +131,7 @@ GROUPS: list[tuple[str, list[Setting]]] = [
 ]
 
 SETTINGS: dict[str, Setting] = {s.key: s for _, group in GROUPS for s in group}
+CLOSED = ("Transformations",)  # las secciones cerradas la primera vez (se usan poco)
 TRANSIENT = {"id"}  # ajustes que no se guardan con los valores propios ni en los conjuntos
 ENGINES = ("lualatex", "pdflatex", "xelatex")
 

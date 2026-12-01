@@ -20,7 +20,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGraphicsScene,
                                QGraphicsView, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
                                QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QScrollArea, QSizePolicy,
-                               QSpinBox, QSplitter, QTabWidget, QToolBar, QVBoxLayout, QWidget)
+                               QSpinBox, QSplitter, QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import __version__, interface, settings
 from ..interface import tr
@@ -183,6 +183,49 @@ class ImageView(QGraphicsView):
             self.fit()
 
 
+class Section(QWidget):
+    """A group of settings that opens and closes with a click on its title."""
+
+    toggled = Signal(bool)
+
+    def __init__(self, title: str, opened: bool = True):
+        super().__init__()
+        # (su alto, el que necesita: cerrada no deja un hueco)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(2)
+        self.head = QToolButton()
+        self.head.setText(title)
+        self.head.setCheckable(True)
+        self.head.setChecked(opened)
+        self.head.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.head.setAutoRaise(True)
+        self.head.setStyleSheet("QToolButton { font-weight: bold; border: none; }")
+        self.head.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.head.toggled.connect(self.set_open)
+        lay.addWidget(self.head)
+        # (el cuerpo, con un marco como el de un QGroupBox)
+        self.body = QGroupBox()
+        lay.addWidget(self.body)
+        self.set_open(opened, emit=False)
+
+    def is_open(self) -> bool:
+        return self.head.isChecked()
+
+    def set_open(self, opened: bool, emit: bool = True):
+        self.head.setArrowType(Qt.ArrowType.DownArrow if opened else Qt.ArrowType.RightArrow)
+        if self.head.isChecked() != opened:
+            self.head.setChecked(opened)
+            return  # (toggled vuelve a llamar aquí)
+        self.body.setVisible(opened)
+        # (el panel vuelve a medirse ya, sin el cuerpo cerrado)
+        self.layout().invalidate()
+        self.updateGeometry()
+        if emit:
+            self.toggled.emit(opened)
+
+
 class Window(QMainWindow):
     def __init__(self, path: str | None = None):
         super().__init__()
@@ -208,6 +251,9 @@ class Window(QMainWindow):
         self.engine = g.get("engine") if g.get("engine") in opt.ENGINES else "lualatex"
         self.auto_preview = bool(g.get("preview", True))
         self.recent = [r for r in g.get("recent", []) if isinstance(r, str)][:RECENT]
+        # Las secciones de ajustes cerradas (por su título en inglés); la primera vez, las transformaciones
+        closed = g.get("closed", list(opt.CLOSED))
+        self.closed = {c for c in closed if isinstance(c, str)} if isinstance(closed, list) else set(opt.CLOSED)
         self.worker = Worker()
         self.worker.signals.converted.connect(self.on_converted)
         self.worker.signals.compiled.connect(self.on_compiled)
@@ -449,8 +495,12 @@ class Window(QMainWindow):
         row.addWidget(delete)
         lay.addLayout(row)
         self.controls: dict[str, QWidget] = {}
+        self.sections: dict[str, Section] = {}
         for title, group in opt.GROUPS:
-            box = QGroupBox(tr(title))
+            section = Section(tr(title), title not in self.closed)
+            section.toggled.connect(lambda on, t=title: self.section_toggled(t, on))
+            self.sections[title] = section
+            box = section.body
             form = QFormLayout(box)
             # Estrecho, el rótulo pasa encima de su campo en lugar de empujarlo fuera
             form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
@@ -465,7 +515,7 @@ class Window(QMainWindow):
                     form.addRow(w)
                 else:
                     form.addRow(tr(s.label), w)
-            lay.addWidget(box)
+            lay.addWidget(section)
         reset = QPushButton(tr("Back to the usual values"))
         reset.clicked.connect(self.reset)
         lay.addWidget(reset)
@@ -503,6 +553,14 @@ class Window(QMainWindow):
             w = QLineEdit(str(value or ""))
             w.editingFinished.connect(lambda s=s, w=w: self.changed(s.key, w.text().strip()))
         return w
+
+    def section_toggled(self, title: str, opened: bool):
+        """A section opened or closed: kept for the next time."""
+        if opened:
+            self.closed.discard(title)
+        else:
+            self.closed.add(title)
+        self.store_gui(closed=sorted(self.closed))
 
     def changed(self, key: str, value):
         if self.values.get(key) == value:

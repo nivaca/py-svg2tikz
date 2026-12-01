@@ -20,6 +20,8 @@ fuente, ZIP y RPM, están en
   lo de antes, y `--markers shapes` dibuja tal cual todos los marcadores.
 - La ventana: cambiar el conjunto de ajustes o la lengua ya no deja vacío el
   dibujo del SVG; los dos dibujos vuelven.
+- Los grupos de ajustes de la ventana se abren y se cierran con un clic en
+  su título, y quedan como se dejaron; Transformaciones empieza cerrado.
 
 ## 0.4.1 (2026-12-01)
 
