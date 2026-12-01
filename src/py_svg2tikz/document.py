@@ -368,8 +368,15 @@ class Reader:
         mask = None
         if style.get("mask", "none") != "none" and self.o.masks == "fade":
             mask = self.mask(url_id(style.get("mask")), m, items)
-        if style.get("filter", "none") != "none":
-            self.warn("filters (blur, shadows...) are not supported: left out")
+        if style.get("filter", "none") != "none" and self.o.filters == "approximate":
+            from . import filters
+
+            fel = self.ids.get(url_id(style.get("filter")) or "")
+            effect = filters.parse(fel) if fel is not None and local(fel.tag) == "filter" else None
+            if effect is None:
+                self.warn("filters other than shadows and blurs are left out")
+            else:
+                items = filters.apply(effect, items, m, self.pt_per_unit)
         opacity = number(style.get("opacity"), 1.0)
         clip_id = url_id(style.get("clip-path"))
         ident = el.get("id") or ""

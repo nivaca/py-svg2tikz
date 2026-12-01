@@ -30,6 +30,12 @@ source packages, ZIPs and RPMs, are on
   and `text-anchor`) follows its path, with TikZ's `decorations.text`,
   instead of being set on a straight line. Each LaTeX command in it goes
   in braces, without which the decoration never ends.
+- Shadows and blurs are drawn (`--filters approximate`, the default):
+  `feDropShadow`, and the chain of offset, blur and flood that Inkscape
+  writes, become a shadow under the shape; a plain `feGaussianBlur`, the
+  shape blurred. TikZ doesn't blur, so a blur is made of layers of growing
+  outline whose opacities follow a Gaussian's tail. Other filters are left
+  out, with a warning (`--filters ignore` leaves out all).
 
 ## 0.3.0 (2026-11-30)
 

@@ -33,6 +33,13 @@ fuente, ZIP y RPM, están en
   `startOffset` y `text-anchor`) sigue su trazado, con `decorations.text`
   de TikZ, en lugar de ponerse en una recta. Cada orden de LaTeX va entre
   llaves, sin las cuales la decoración no acaba nunca.
+- Las sombras y los desenfoques se dibujan (`--filters approximate`, lo
+  predeterminado): `feDropShadow`, y la cadena de desplazamiento,
+  desenfoque y relleno que escribe Inkscape, pasan a una sombra bajo la
+  figura; un `feGaussianBlur` solo, a la figura desenfocada. TikZ no
+  desenfoca, así que un desenfoque se hace con capas de contorno creciente
+  cuyas opacidades siguen la cola de una gaussiana. Los demás filtros se
+  dejan fuera, con un aviso (`--filters ignore` los deja fuera todos).
 
 ## 0.3.0 (2026-11-30)
 

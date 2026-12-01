@@ -1,5 +1,6 @@
 """Pruebas de la conversión entera: cada clase de elemento y cada opción, mirando el TikZ que sale."""
 
+import math
 import re
 
 import pytest
@@ -466,3 +467,26 @@ def test_text_on_a_path():
     assert "text align={center, left indent=0cm, right indent=0cm}" in out
     assert "text={|\\fontsize" in out and "|a{\\&}b {\\{}c{\\}}}" in out
     assert not any("textPath" in w or "straight line" in w for w in warnings)
+
+
+def test_shadows_and_blurs_become_layers():
+    from py_svg2tikz.filters import LAYERS, alphas
+
+    a = alphas()
+    # De fuera adentro, cada capa más opaca; juntas, la cola de una gaussiana junto al borde (encima va la figura)
+    assert len(a) == LAYERS and a == sorted(a) and 0.8 < 1 - math.prod(1 - x for x in a) < 0.95
+    shadow = ('<defs><filter id="f"><feDropShadow dx="4" dy="4" stdDeviation="2" flood-color="red" '
+              'flood-opacity="0.5"/></filter></defs><rect x="10" y="10" width="50" height="30" fill="blue" '
+              'filter="url(#f)"/>')
+    out, warnings = tikz_warn(shadow)
+    assert "transparency group, opacity=0.5" in out and "red" in out
+    assert out.count(" rectangle ") == LAYERS + 2  # las capas, la figura entera de la sombra, la figura
+    assert out.rstrip().splitlines()[-2].lstrip().startswith("\\fill[blue]")  # la figura, encima
+    assert not warnings
+    blur = ('<defs><filter id="b"><feGaussianBlur stdDeviation="3"/></filter></defs>'
+            '<circle cx="30" cy="30" r="20" fill="green" filter="url(#b)"/>')
+    assert tikz(blur).count("circle[radius=") == LAYERS + 1
+    other = ('<defs><filter id="t"><feTurbulence baseFrequency="0.1"/></filter></defs>'
+             '<rect width="10" height="10" filter="url(#t)"/>')
+    assert any("filters other than" in w for w in tikz_warn(other)[1])
+    assert "transparency group" not in tikz(shadow, filters="ignore")
