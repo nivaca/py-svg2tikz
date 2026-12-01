@@ -19,8 +19,8 @@ from pathlib import Path
 from . import pathdata
 from .colors import BLACK, parse_color
 from .css import StyleSheet, parse_declarations
-from .geometry import (IDENTITY, Line, Matrix, SubPath, bbox, sample, scale, subpaths_bbox, transform_subpaths,
-                       translate, union_bbox)
+from .geometry import (IDENTITY, Arc, Cubic, Line, Matrix, SubPath, bbox, rotate, sample, scale, subpaths_bbox,
+                       transform_subpaths, translate, union_bbox)
 from .model import (Drawing, Gradient, ImageItem, Item, Marker, Mask, PathItem, PicUse, Scope, Stop, Style,
                     TextItem)
 from .options import UNIT_PER_PX, Options
@@ -103,6 +103,7 @@ class Reader:
         self.use_count: dict[str, int] = {}
         self.pic_keys: dict[tuple, tuple] = {}
         self.marker_cache: dict[tuple, Marker | None] = {}
+        self.context: Style | None = None  # el estilo del trazado cuyos marcadores se dibujan
         self.depth = 0
         self._viewport = None
         for el in root.iter():
@@ -547,7 +548,66 @@ class Reader:
         if st.fill is None and st.stroke is None:
             return []
         out = transform_subpaths(user, m)
-        return [PathItem(subpaths=out, style=st)]
+        items: list[Item] = [PathItem(subpaths=out, style=st)]
+        if tag in ("path", "line", "polyline", "polygon") and self.o.markers == "arrows":
+            items.extend(self.marker_shapes(user, style, m, st))
+        return items
+
+    def marker_shapes(self, user, style: dict, m: Matrix, st: Style) -> list[Item]:
+        """The markers that are not arrow tips (those in the middle, and those of closed paths or paths of
+        several parts), drawn as shapes at their vertices, turned as the path goes."""
+        refs = {side: url_id(style.get(f"marker-{side}")) for side in ("start", "mid", "end")}
+        if not any(refs.values()):
+            return []
+        arrows = st.stroke is not None and len(user) == 1 and not user[0].closed
+        vertices = path_vertices(user)
+        if not vertices:
+            return []
+        width = length(style.get("stroke-width"), 1.0, percent_of=self.diagonal(), font_size=style["_font_px"])
+        width = 1.0 if width is None else width
+        items: list[Item] = []
+        last = len(vertices) - 1
+        for i, (point, d_in, d_out) in enumerate(vertices):
+            side = "start" if i == 0 else "end" if i == last else "mid"
+            ref = refs[side]
+            # (al principio y al final de un trazado abierto, las puntas de flecha ya están)
+            if not ref or (side != "mid" and arrows):
+                continue
+            items.extend(self.marker_at(ref, point, d_in, d_out, side, width, m, st))
+        return items
+
+    def marker_at(self, ident: str, point, d_in, d_out, side: str, width: float, m: Matrix, st: Style):
+        """The content of marker IDENT placed at POINT (user space), drawn by this same reader."""
+        el = self.ids.get(ident)
+        if el is None or local(el.tag) != "marker":
+            self.warn(f"marker #{ident} not found")
+            return []
+        orient = (el.get("orient") or "0").strip()
+        if orient in ("auto", "auto-start-reverse"):
+            angle = bisector(d_in, d_out)
+            if orient == "auto-start-reverse" and side == "start":
+                angle += 180
+        else:
+            angle = number(orient.removesuffix("deg"), 0.0)
+        mw = length(el.get("markerWidth"), 3.0) or 3.0
+        mh = length(el.get("markerHeight"), 3.0) or 3.0
+        vb = numbers(el.get("viewBox"))
+        vbm = viewbox_matrix(vb, mw, mh, el.get("preserveAspectRatio")) if len(vb) == 4 and vb[2] > 0 \
+            and vb[3] > 0 else IDENTITY
+        ref = vbm.apply((number(el.get("refX"), 0.0), number(el.get("refY"), 0.0)))
+        k = width if el.get("markerUnits", "strokeWidth") == "strokeWidth" else 1.0
+        place = m @ translate(*point) @ rotate(angle) @ scale(k) @ translate(-ref[0], -ref[1]) @ vbm
+        # context-stroke y context-fill: los colores del trazado
+        saved = self.context
+        self.context = st
+        try:
+            mstyle = self.compute_style(el, {}, [])
+            out: list[Item] = []
+            for child in el:
+                out.extend(self.render(child, place, mstyle, []))
+        finally:
+            self.context = saved
+        return out
 
     def make_style(self, style: dict, m: Matrix, user_subpaths, tag: str = "path") -> Style:
         """The paint of a shape: colours, gradients, line, dashes, markers."""
@@ -589,14 +649,9 @@ class Reader:
                 if not ref:
                     continue
                 if not open_path:
-                    self.warn("markers on closed paths or paths with several parts are left out")
+                    # (se dibujan como figuras: marker_shapes)
                     continue
                 setattr(st, side, self.marker(ref, width * m.scale * self.pt_per_unit, m, side))
-            if url_id(style.get("marker-mid")):
-                self.warn("markers in the middle of paths (marker-mid) are left out")
-        elif o.markers == "arrows" and any(url_id(style.get(f"marker-{s}")) for s in ("start", "end")) \
-                and st.stroke is None:
-            self.warn("markers on paths without a stroke are left out")
         return st
 
     def diagonal(self) -> float:
@@ -609,6 +664,11 @@ class Reader:
         value = (value or "none").strip()
         if value == "none":
             return None, 1.0
+        if value in ("context-stroke", "context-fill"):
+            # (dentro de un marcador: el trazo o el relleno del trazado que lo lleva)
+            ctx = self.context
+            paint = None if ctx is None else ctx.stroke if value == "context-stroke" else ctx.fill
+            return paint, 1.0
         if value.startswith("url("):
             ident = url_id(value)
             target = self.ids.get(ident or "")
@@ -1163,6 +1223,76 @@ def flat(sp: SubPath) -> bool:
     if math.dist(far, pts[0]) < 1e-12:
         return True
     return all(point_line_distance(p, pts[0], far) < 1e-9 * (1 + math.dist(far, pts[0])) for p in pts)
+
+
+def path_vertices(subpaths: list[SubPath]) -> list[tuple]:
+    """(point, direction in, direction out) of each vertex of a path, as SVG puts markers on them: a closed
+    part ends again at its start, and its ends take the directions of the closing segment."""
+    out = []
+    for sp in subpaths:
+        segs = list(sp.segments)
+        if sp.closed and segs and math.dist(sp.end, sp.start) > 1e-9:
+            segs.append(Line(sp.start))
+        if not segs:
+            out.append((sp.start, None, None))
+            continue
+        cur = sp.start
+        dirs = []
+        for s in segs:
+            dirs.append(segment_directions(cur, s))
+            cur = s.end
+        first_in = dirs[-1][1] if sp.closed else None
+        out.append((sp.start, first_in, dirs[0][0]))
+        cur = sp.start
+        for i, s in enumerate(segs):
+            nxt = dirs[i + 1][0] if i + 1 < len(segs) else (dirs[0][0] if sp.closed else None)
+            out.append((s.end, dirs[i][1], nxt))
+    return out
+
+
+def segment_directions(start, s) -> tuple:
+    """The directions of segment S where it starts and where it ends."""
+    def vec(a, b):
+        return (b[0] - a[0], b[1] - a[1])
+
+    def nonzero(*vs):
+        for v in vs:
+            if abs(v[0]) + abs(v[1]) > 1e-12:
+                return v
+        return (1.0, 0.0)
+
+    if isinstance(s, Cubic):
+        return (nonzero(vec(start, s.c1), vec(start, s.c2), vec(start, s.end)),
+                nonzero(vec(s.c2, s.end), vec(s.c1, s.end), vec(start, s.end)))
+    if isinstance(s, Arc):
+        n11, n21, n12, n22 = s.n
+        sign = 1 if s.dt >= 0 else -1
+
+        def tangent(t):
+            st, ct = math.sin(t), math.cos(t)
+            return (sign * (-n11 * st + n12 * ct), sign * (-n21 * st + n22 * ct))
+
+        return nonzero(tangent(s.t0)), nonzero(tangent(s.t0 + s.dt))
+    v = nonzero(vec(start, s.end))
+    return v, v
+
+
+def bisector(d_in, d_out) -> float:
+    """The angle in degrees halfway between two directions (or that of the one there is)."""
+    def unit(v):
+        n = math.hypot(*v)
+        return (v[0] / n, v[1] / n)
+
+    if d_in is None and d_out is None:
+        return 0.0
+    if d_in is None or d_out is None:
+        v = d_in or d_out
+        return math.degrees(math.atan2(v[1], v[0]))
+    a, b = unit(d_in), unit(d_out)
+    s = (a[0] + b[0], a[1] + b[1])
+    if math.hypot(*s) < 1e-9:
+        return math.degrees(math.atan2(a[1], a[0]))
+    return math.degrees(math.atan2(s[1], s[0]))
 
 
 def tip_direction(subs: list[SubPath]) -> int:

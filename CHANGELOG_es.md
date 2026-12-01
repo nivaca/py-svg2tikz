@@ -23,6 +23,12 @@ fuente, ZIP y RPM, están en
   incluidos) sobre negro, en la región de la máscara (`maskUnits`,
   `maskContentUnits`), y atenúa el elemento o el grupo enmascarado
   (`--masks ignore` las deja fuera, como antes).
+- Los marcadores en medio de los trazados (`marker-mid`), y los de
+  trazados cerrados, de varias partes o sin trazo, se dibujan: el contenido
+  del marcador se pone en cada vértice, girado como va el trazado
+  (`orient`, `auto-start-reverse`), con `context-stroke` y `context-fill`.
+  Las puntas en los extremos de los trazados abiertos siguen siendo puntas
+  de flecha.
 
 ## 0.3.0 (2026-11-30)
 

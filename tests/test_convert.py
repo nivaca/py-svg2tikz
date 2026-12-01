@@ -428,3 +428,29 @@ def test_mask_colours_become_their_luminance():
                '<rect width="50" height="40" fill="blue" mask="url(#m)"/>')
     # (verde puro: 0.7154 de luminancia, B6B6B6)
     assert "B6B6B6" in out
+
+
+def test_mid_markers_are_drawn_at_each_vertex():
+    body = ('<defs><marker id="d" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4">'
+            '<circle cx="5" cy="5" r="4" fill="red"/></marker></defs>'
+            '<polyline points="0,0 50,0 50,50 100,50" fill="none" stroke="black" marker-mid="url(#d)"/>')
+    out, warnings = tikz_warn(body)
+    # Dos vértices de en medio: dos círculos
+    assert out.count("circle[radius=") == 2
+    assert not any("marker" in w for w in warnings)
+
+
+def test_markers_turn_with_the_path_and_take_its_stroke():
+    from py_svg2tikz.document import bisector, path_vertices
+    from py_svg2tikz.geometry import Line, SubPath
+
+    v = path_vertices([SubPath((0, 0), [Line((10, 0)), Line((10, 10))], False)])
+    assert [p for p, _, _ in v] == [(0, 0), (10, 0), (10, 10)]
+    assert bisector(v[1][1], v[1][2]) == pytest.approx(45)
+    # Cerrado: el inicio toma la dirección del segmento que cierra
+    closed = path_vertices([SubPath((0, 0), [Line((10, 0)), Line((10, 10))], True)])
+    assert len(closed) == 4 and closed[0][1] is not None
+    body = ('<defs><marker id="c" orient="auto" markerWidth="4" markerHeight="4">'
+            '<path d="M0,0 L4,2 L0,4" fill="none" stroke="context-stroke"/></marker></defs>'
+            '<path d="M0,0 L50,0 L50,50" fill="none" stroke="blue" marker-mid="url(#c)"/>')
+    assert tikz(body).count("blue") >= 2

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170" viewBox="0 0 440 170">
+  <title>Markers along paths: dots at every vertex, arrows that follow a curve, a closed polygon with markers, context-stroke</title>
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+      <circle cx="5" cy="5" r="4" fill="#c62828"/>
+    </marker>
+    <marker id="chevron" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M2,1 L8,5 L2,9" fill="none" stroke="context-stroke" stroke-width="2"/>
+    </marker>
+    <marker id="square" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+      <rect x="1" y="1" width="8" height="8" fill="#fff" stroke="#1565c0" stroke-width="2"/>
+    </marker>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <polyline points="20,140 60,40 100,120 140,30 180,110" fill="none" stroke="#555" stroke-width="2"
+            marker-start="url(#dot)" marker-mid="url(#dot)" marker-end="url(#dot)"/>
+  <path d="M200,140 C220,20 300,20 300,90 S360,160 400,40" fill="none" stroke="#2e7d32" stroke-width="2.5"
+        marker-mid="url(#chevron)" marker-end="url(#tip)"/>
+  <path d="M220,150 L260,150 L260,120" fill="none" stroke="#6a1b9a" stroke-width="2" marker-mid="url(#chevron)"/>
+  <polygon points="320,150 360,110 420,130 400,160" fill="#fff3e0" stroke="#1565c0" stroke-width="2"
+           marker-start="url(#square)" marker-mid="url(#square)" marker-end="url(#square)"/>
+</svg>

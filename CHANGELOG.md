@@ -21,6 +21,11 @@ source packages, ZIPs and RPMs, are on
   luminance of each colour, gradients included) on black, over the mask's
   region (`maskUnits`, `maskContentUnits`), and fades the masked element or
   group (`--masks ignore` leaves them out, as before).
+- Markers in the middle of paths (`marker-mid`), and markers on closed
+  paths, on paths of several parts or without a stroke, are drawn: the
+  marker's content is placed at each vertex, turned as the path goes
+  (`orient`, `auto-start-reverse`), with `context-stroke` and `context-fill`.
+  Tips at the ends of open paths stay arrow tips.
 
 ## 0.3.0 (2026-11-30)
 
