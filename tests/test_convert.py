@@ -408,3 +408,23 @@ def test_pattern_fills():
     assert "tikzdeclarepattern" not in flat and "fill=red" in flat
     # Con otra unidad, el código del mosaico va en su escala
     assert "\\begin{scope}[x=1mm, y=1mm]" in tikz(body, unit="mm")
+
+
+def test_masks_become_fadings():
+    body = ('<defs><mask id="m"><rect width="50" height="40" fill="white"/>'
+            '<circle cx="25" cy="20" r="10" fill="black"/></mask></defs>'
+            '<rect width="50" height="40" fill="blue" mask="url(#m)"/>')
+    out = tikz(body)
+    assert "\\begin{tikzfadingfrompicture}[name=svgmask1]" in out
+    # Declarada dentro del dibujo, sin contar para su caja, y fijada por un trazado dentro del scope
+    assert out.index("\\begin{tikzpicture}") < out.index("\\begin{pgfinterruptboundingbox}")
+    assert re.search(r"\\path\[overlay, scope fading=svgmask1, fit fading=false, fading transform=\{shift=", out)
+    assert "\\fill[white]" in out
+    assert "tikzfadingfrompicture" not in tikz(body, masks="ignore")
+
+
+def test_mask_colours_become_their_luminance():
+    out = tikz('<defs><mask id="m"><rect width="50" height="40" fill="#00ff00"/></mask></defs>'
+               '<rect width="50" height="40" fill="blue" mask="url(#m)"/>')
+    # (verde puro: 0.7154 de luminancia, B6B6B6)
+    assert "B6B6B6" in out

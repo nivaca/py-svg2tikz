@@ -21,7 +21,8 @@ from .colors import BLACK, parse_color
 from .css import StyleSheet, parse_declarations
 from .geometry import (IDENTITY, Line, Matrix, SubPath, bbox, sample, scale, subpaths_bbox, transform_subpaths,
                        translate, union_bbox)
-from .model import (Drawing, Gradient, ImageItem, Item, Marker, PathItem, PicUse, Scope, Stop, Style, TextItem)
+from .model import (Drawing, Gradient, ImageItem, Item, Marker, Mask, PathItem, PicUse, Scope, Stop, Style,
+                    TextItem)
 from .options import UNIT_PER_PX, Options
 from .units import PT_PER, length, numbers
 
@@ -363,8 +364,9 @@ class Reader:
         """Group opacity, clipping, comments and layer names around the items of EL."""
         if not items:
             return items
-        if style.get("mask", "none") != "none":
-            self.warn("masks are not supported: the masked content is drawn without its mask")
+        mask = None
+        if style.get("mask", "none") != "none" and self.o.masks == "fade":
+            mask = self.mask(url_id(style.get("mask")), m, items)
         if style.get("filter", "none") != "none":
             self.warn("filters (blur, shadows...) are not supported: left out")
         opacity = number(style.get("opacity"), 1.0)
@@ -387,16 +389,17 @@ class Reader:
                 clip, clip_eo = self.clip_paths(clip_el, m, items)
         classes = tuple((el.get("class") or "").split())
         # Una sola figura con opacidad: va en su estilo, sin scope
-        if opacity < 1 and clip is None and len(items) == 1 and isinstance(items[0], PathItem):
+        if opacity < 1 and clip is None and mask is None and len(items) == 1 and isinstance(items[0], PathItem):
             items[0].style.opacity *= opacity
             opacity = 1.0
-        if opacity < 1 and clip is None and len(items) == 1 and isinstance(items[0], (TextItem, ImageItem)):
+        if (opacity < 1 and clip is None and mask is None and len(items) == 1
+                and isinstance(items[0], (TextItem, ImageItem))):
             items[0].opacity *= opacity
             opacity = 1.0
         group = tag in ("g", "a", "svg", "switch", "use")
-        if opacity < 1 or clip is not None or (group and comment and len(items) > 1):
+        if opacity < 1 or clip is not None or mask is not None or (group and comment and len(items) > 1):
             scope = Scope(comment=comment, classes=classes, children=items, clip=clip, clip_even_odd=clip_eo,
-                          opacity=opacity)
+                          opacity=opacity, mask=mask)
             if el.get(f"{{{INKSCAPE_NS}}}groupmode") == "layer":
                 scope.label = label
             return [scope]
@@ -408,6 +411,45 @@ class Reader:
                 if not it.classes:
                     it.classes = classes
         return items
+
+    def mask(self, mask_id: str | None, m: Matrix, items) -> Mask | None:
+        """The Mask of an element: its content drawn by this same reader, and its region, in output space."""
+        el = self.ids.get(mask_id or "")
+        if el is None or local(el.tag) != "mask":
+            self.warn(f"mask #{mask_id} not found, drawn without it")
+            return None
+        box = union_bbox(i.bbox() for i in items)
+        if not box:
+            return None
+        # La caja del objeto, en el espacio del usuario
+        inv = m.inverse()
+        ub = bbox([inv.apply(p) for p in ((box[0], box[1]), (box[2], box[3]), (box[0], box[3]),
+                                            (box[2], box[1]))])
+        bw, bh = ub[2] - ub[0], ub[3] - ub[1]
+
+        def part(name, default, extent, origin):
+            v = el.get(name, default)
+            if el.get("maskUnits", "objectBoundingBox") == "objectBoundingBox":
+                v = str(v).strip()
+                f = float(v[:-1]) / 100 if v.endswith("%") else number(v, 0.0)
+                return origin + f * extent
+            return length(v, 0.0) or 0.0
+
+        x, y = part("x", "-10%", bw, ub[0]), part("y", "-10%", bh, ub[1])
+        w, h = part("width", "120%", bw, 0.0), part("height", "120%", bh, 0.0)
+        if w <= 0 or h <= 0:
+            return None
+        region = bbox([m.apply(p) for p in ((x, y), (x + w, y), (x, y + h), (x + w, y + h))])
+        cm = m
+        if el.get("maskContentUnits", "userSpaceOnUse") == "objectBoundingBox":
+            cm = m @ translate(ub[0], ub[1]) @ scale(bw, bh)
+        style = self.compute_style(el, {}, [])
+        content = []
+        for child in el:
+            content.extend(self.render(child, cm, style, []))
+        if m.a * m.d - m.b * m.c and abs(m.b) + abs(m.c) > 1e-9 * (abs(m.a) + abs(m.d)):
+            self.warn("a turned or skewed mask is fitted to its box")
+        return Mask(content, region)
 
     def clip_paths(self, clip_el, m: Matrix, items) -> tuple[list[SubPath] | None, bool]:
         """The geometry of a clipPath, in output space."""

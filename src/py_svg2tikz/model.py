@@ -185,18 +185,36 @@ class ImageItem(Item):
 
 
 @dataclass
+class Mask:
+    """An SVG mask: its content (in output space; its luminance gives the opacity) and the region it covers."""
+
+    items: list
+    region: tuple  # (x0, y0, x1, y1)
+
+    def translated(self, dx, dy):
+        for it in self.items:
+            it.translated(dx, dy)
+        x0, y0, x1, y1 = self.region
+        self.region = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+        return self
+
+
+@dataclass
 class Scope(Item):
     children: list[Item] = field(default_factory=list)
     clip: list[SubPath] | None = None
     clip_even_odd: bool = False
     opacity: float = 1.0
     label: str = ""  # nombre de capa de Inkscape
+    mask: Mask | None = None
 
     def translated(self, dx, dy):
         for c in self.children:
             c.translated(dx, dy)
         if self.clip:
             self.clip = transform_subpaths(self.clip, translate(dx, dy))
+        if self.mask:
+            self.mask.translated(dx, dy)
         return self
 
     def bbox(self):
@@ -207,6 +225,12 @@ class Scope(Item):
             clip = subpaths_bbox(self.clip)
             if clip:
                 box = (max(box[0], clip[0]), max(box[1], clip[1]), min(box[2], clip[2]), min(box[3], clip[3]))
+        if self.mask and box:
+            # (fuera de la región de la máscara no se ve nada)
+            r = self.mask.region
+            box = (max(box[0], r[0]), max(box[1], r[1]), min(box[2], r[2]), min(box[3], r[3]))
+            if box[0] > box[2] or box[1] > box[3]:
+                return None
         return box
 
 

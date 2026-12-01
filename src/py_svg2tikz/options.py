@@ -42,6 +42,7 @@ class Options:
     fonts: str = "map"  # map, none
     gradients: str = "shade"  # shade, flat, ignore
     patterns: str = "tile"  # tile (un patrón de TikZ con el contenido del SVG), flat (un color)
+    masks: str = "fade"  # fade (una atenuación de TikZ hecha con el contenido de la máscara), ignore
     markers: str = "arrows"  # arrows, ignore
     images: str = "include"  # include, ignore
     image_dir: str | None = None
@@ -93,7 +94,7 @@ class Options:
             "color_model": ("HTML", "rgb", "RGB", "cmyk", "gray"),
             "color_filter": ("none", "grayscale", "sepia", "invert", "monochrome"),
             "mirror": ("none", "horizontal", "vertical", "both"), "unicode": ("latex", "keep"),
-            "patterns": ("tile", "flat"),
+            "patterns": ("tile", "flat"), "masks": ("fade", "ignore"),
         }
         for name, allowed in choices.items():
             if getattr(self, name) not in allowed:

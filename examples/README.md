@@ -71,7 +71,7 @@ py-svg2tikz 05-transparency.svg -o tikz/05-transparency.tex
 
 ## 06. Clipping
 
-A union of circles clipping stripes, a clip in bounding-box units inside another clip, and a mask, which is not converted (the program says so in a warning).
+A union of circles clipping stripes, a clip in bounding-box units inside another clip, and a mask that punches a hole, which becomes a TikZ fading.
 
 ```bash
 py-svg2tikz 06-clipping.svg -o tikz/06-clipping.tex
@@ -79,11 +79,7 @@ py-svg2tikz 06-clipping.svg -o tikz/06-clipping.tex
 
 ![Clipping](img/06-clipping.png)
 
-73 lines · [tikz/06-clipping.tex](tikz/06-clipping.tex)
-
-What the program says:
-
-- warning: masks are not supported: the masked content is drawn without its mask
+85 lines · [tikz/06-clipping.tex](tikz/06-clipping.tex)
 
 ## 07. Symbols
 

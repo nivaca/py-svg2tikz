@@ -1,5 +1,5 @@
 % Converted from 06-clipping.svg by py-svg2tikz 0.3.0
-% Needs: \usepackage{tikz}
+% Needs: \usepackage{tikz} \usetikzlibrary{fadings}
 % Title: Clipping: a union of circles, a clip in bounding-box units inside another, a mask
 \definecolor{cDD3C3C}{HTML}{DD3C3C}
 \definecolor{cDD713C}{HTML}{DD713C}
@@ -22,6 +22,15 @@
 \definecolor{c26A69A}{HTML}{26A69A}
 \definecolor{cEF6C00}{HTML}{EF6C00}
 \begin{tikzpicture}
+\begin{pgfinterruptboundingbox}
+\begin{tikzfadingfrompicture}[name=svgmask1]
+  \path[use as bounding box] (6.482,-0.185) rectangle (14.42,2.037);
+  \clip (6.482,-0.185) rectangle (14.42,2.037);
+  \fill[black] (6.482,-0.185) rectangle (14.42,2.037);
+    \fill[white] (-0.794,-0.397) rectangle (14.552,7.541);
+    \fill (11.377,0.926) circle[radius=0.794];
+\end{tikzfadingfrompicture}
+\end{pgfinterruptboundingbox}
   \begin{scope}
     \clip (4.233,4.366) arc[start angle=0, end angle=-180, radius=2.117]
         arc[start angle=180, end angle=0, radius=2.117] -- cycle (6.085,4.366)
@@ -69,5 +78,8 @@
       \draw[white, line width=9.03pt] (8.731,6.747) -- (14.023,1.984) (14.023,6.747) -- (8.731,1.984);
     \end{scope}
   \end{scope}
-  \fill[cEF6C00] (7.144,0) rectangle (13.758,1.852);
+  \begin{scope}
+    \path[overlay, scope fading=svgmask1, fit fading=false, fading transform={shift={(10.451cm,0.926cm)}}] (0,0);
+    \fill[cEF6C00] (7.144,0) rectangle (13.758,1.852);
+  \end{scope}
 \end{tikzpicture}

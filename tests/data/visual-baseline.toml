@@ -7,7 +7,7 @@
 "examples/03-flowchart.svg" = 0.0065
 "examples/04-chart.svg" = 0.0159
 "examples/05-transparency.svg" = 0.0111
-"examples/06-clipping.svg" = 0.0723
+"examples/06-clipping.svg" = 0.0180
 "examples/07-symbols.svg" = 0.0053
 "examples/08-typography.svg" = 0.0015
 "examples/09-transforms.svg" = 0.0142
@@ -19,6 +19,7 @@
 "tests/data/corners.svg" = 0.0146
 "tests/data/fading.svg" = 0.0212
 "tests/data/gradients.svg" = 0.0373
+"tests/data/masks.svg" = 0.0094
 "tests/data/patterns.svg" = 0.0989
 "tests/data/showcase.svg" = 0.0267
 "tests/data/svg2tikz/fixtures/arrows_marking.svg" = 0.0394

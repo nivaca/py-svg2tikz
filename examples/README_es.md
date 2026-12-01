@@ -71,7 +71,7 @@ py-svg2tikz 05-transparency.svg -o tikz/05-transparency.tex
 
 ## 06. Recortes
 
-Una unión de círculos que recorta franjas, un recorte en unidades de la caja dentro de otro recorte, y una máscara, que no se convierte (el programa lo avisa).
+Una unión de círculos que recorta franjas, un recorte en unidades de la caja dentro de otro recorte, y una máscara que hace un agujero, que pasa a una atenuación (fading) de TikZ.
 
 ```bash
 py-svg2tikz 06-clipping.svg -o tikz/06-clipping.tex
@@ -79,11 +79,7 @@ py-svg2tikz 06-clipping.svg -o tikz/06-clipping.tex
 
 ![Recortes](img/06-clipping.png)
 
-73 líneas · [tikz/06-clipping.tex](tikz/06-clipping.tex)
-
-Lo que dice el programa:
-
-- warning: masks are not supported: the masked content is drawn without its mask
+85 líneas · [tikz/06-clipping.tex](tikz/06-clipping.tex)
 
 ## 07. Símbolos
 

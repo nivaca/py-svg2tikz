@@ -17,6 +17,10 @@ source packages, ZIPs and RPMs, are on
   SVG's tile is converted like the rest and drawn as the tile, with its
   size, transform and starting point (`--patterns flat` gives one colour,
   as before).
+- Masks become TikZ fadings: the mask's content is drawn in grey (the
+  luminance of each colour, gradients included) on black, over the mask's
+  region (`maskUnits`, `maskContentUnits`), and fades the masked element or
+  group (`--masks ignore` leaves them out, as before).
 
 ## 0.3.0 (2026-11-30)
 

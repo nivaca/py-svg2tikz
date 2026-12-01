@@ -15,6 +15,7 @@ tests/test_visual.py falla cuando uno empeora.
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -73,10 +74,32 @@ def without_text(svg: Path, out: Path) -> Path:
     return out
 
 
+CACHE = ROOT / "build" / "visual-cache"
+
+
 def draw_svg(svg: Path, png: Path) -> bool:
+    """The SVG drawn to PNG, from the cache when the same SVG was drawn before by the same program (only the TikZ
+    side changes with the code: the SVG side is the slow one)."""
+    import hashlib
+
     command = renderer()
     if command is None:
         return False
+    digest = hashlib.sha256(svg.read_bytes() + f"{command[0]}|{WIDTH}".encode()).hexdigest()
+    cached = CACHE / f"{digest}.png"
+    if cached.is_file():
+        shutil.copyfile(cached, png)
+        return True
+    if not _draw_svg(svg, png, command):
+        return False
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = cached.with_suffix(f".{os.getpid()}.tmp")
+    shutil.copyfile(png, tmp)
+    tmp.replace(cached)
+    return True
+
+
+def _draw_svg(svg: Path, png: Path, command: list[str]) -> bool:
     if Path(command[0]).name == "rsvg-convert":
         args = command + ["-w", str(WIDTH), "-b", "white", "-o", str(png), str(svg)]
     else:

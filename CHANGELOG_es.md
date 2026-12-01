@@ -18,6 +18,11 @@ fuente, ZIP y RPM, están en
   contenido del mosaico del SVG se convierte como lo demás y se dibuja como
   mosaico, con su tamaño, su transformación y su comienzo (`--patterns flat`
   da un color, como antes).
+- Las máscaras pasan a atenuaciones (fadings) de TikZ: el contenido de la
+  máscara se dibuja en gris (la luminancia de cada color, degradados
+  incluidos) sobre negro, en la región de la máscara (`maskUnits`,
+  `maskContentUnits`), y atenúa el elemento o el grupo enmascarado
+  (`--masks ignore` las deja fuera, como antes).
 
 ## 0.3.0 (2026-11-30)
 

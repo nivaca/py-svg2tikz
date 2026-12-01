@@ -55,9 +55,9 @@ EXAMPLES = {
                         "centro y una estrella rellena con la regla par-impar."),
     "06-clipping": ([], "Clipping", "Recortes",
                     "A union of circles clipping stripes, a clip in bounding-box units inside another clip, and a "
-                    "mask, which is not converted (the program says so in a warning).",
+                    "mask that punches a hole, which becomes a TikZ fading.",
                     "Una unión de círculos que recorta franjas, un recorte en unidades de la caja dentro de otro "
-                    "recorte, y una máscara, que no se convierte (el programa lo avisa)."),
+                    "recorte, y una máscara que hace un agujero, que pasa a una atenuación (fading) de TikZ."),
     "07-symbols": ([], "Symbols", "Símbolos",
                    "Gears, clouds and houses defined once as symbols and used at several sizes and places; a group "
                    "of uses used again. Repeated uses become `pic`s.",

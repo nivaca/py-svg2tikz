@@ -68,6 +68,8 @@ class Writer:
         self.libraries: set[str] = set()
         self.shadings: dict[str, str] = {}  # especificación -> nombre
         self.declarations: list[str] = []
+        # Lo que se declara dentro del dibujo: las máscaras (fuera, standalone[tikz] haría una página de cada una)
+        self.inner_declarations: list[str] = []
         self.picture_opts: list[str] = []
         self.has_nodes = False
         self.style_defs: list[tuple[str, list[str]]] = []
@@ -135,7 +137,54 @@ class Writer:
             body = self.path_body(s.clip, single_extra=None, oriented=not s.clip_even_odd and len(s.clip) > 1)
             opts = "[even odd rule]" if s.clip_even_odd else ""
             cmd.children.insert(0, Cmd("clip", body=f"\\clip{opts} {body};"))
+        if s.mask:
+            # (la atenuación de un scope la fija un trazado dentro de él)
+            cmd.children.insert(0, Cmd("fading", body=f"\\path[overlay, {', '.join(self.mask(s.mask))}] (0,0);"))
         return cmd
+
+    def code(self, items, indent: str = "    ") -> str:
+        """The commands of ITEMS for a picture of their own (a pattern's tile, a fading): each command with all
+        its options, since the drawing's common ones don't reach there."""
+        cmds = self.commands(items)
+        for c in self.all_cmds(cmds):
+            for k, v in c.state.items():
+                if v != TIKZ_DEFAULTS[k] and not (k == "miter limit" and c.state.get("line join") != "miter"):
+                    c.opts.append(f"{k}={v}")
+            c.state = {}
+        return "\n".join(self.render_cmds(cmds, indent))
+
+    def mask(self, mask) -> list[str]:
+        """Options that fade a scope by MASK: a fading picture of its content in grey (the luminance of each
+        colour), on black where the region has nothing, placed back where the mask is."""
+        x0, y0, x1, y1 = mask.region
+        u = self.o.unit
+        fx = self.fx
+
+        def luminance(c):
+            c = fx(c)
+            v = 0.2125 * c.r + 0.7154 * c.g + 0.0721 * c.b
+            return Color(v, v, v)
+
+        # Los colores del contenido, en gris (también los de sus degradados)
+        self.fx = luminance
+        try:
+            code = self.code(mask.items)
+        finally:
+            self.fx = fx
+        region = f"{self.coord((x0, y0))} rectangle {self.coord((x1, y1))}"
+        key = f"mask|{region}|{code}"
+        if key not in self.shadings:
+            name = f"svgmask{sum(1 for k in self.shadings if k.startswith('mask|')) + 1}"
+            self.shadings[key] = name
+            scale_opts = f", x=1{u}, y=1{u}" if u != "cm" else ""
+            self.inner_declarations.append(
+                f"\\begin{{tikzfadingfrompicture}}[name={name}{scale_opts}]\n"
+                f"  \\path[use as bounding box] {region};\n  \\clip {region};\n"
+                f"  \\fill[black] {region};\n{code}\n\\end{{tikzfadingfrompicture}}")
+        self.libraries.add("fadings")
+        cx, cy = self.n((x0 + x1) / 2), self.n((y0 + y1) / 2)
+        return [f"scope fading={self.shadings[key]}", "fit fading=false",
+                f"fading transform={{shift={{({cx}{u},{cy}{u})}}}}"]
 
     def path_cmd(self, it: PathItem) -> Cmd | None:
         st = it.style
@@ -225,14 +274,7 @@ class Writer:
         name = f"svgpattern{sum(1 for k in self.shadings if k.startswith('pattern|')) + 1}"
         self.shadings[key] = name
         self.libraries.add("patterns.meta")
-        cmds = self.commands(p.items)
-        # (en el código de un patrón no rigen las opciones del dibujo: cada orden lleva todas las suyas)
-        for c in self.all_cmds(cmds):
-            for k, v in c.state.items():
-                if v != TIKZ_DEFAULTS[k] and not (k == "miter limit" and c.state.get("line join") != "miter"):
-                    c.opts.append(f"{k}={v}")
-            c.state = {}
-        code = "\n".join(self.render_cmds(cmds, "    "))
+        code = self.code(p.items)
         u = self.o.unit
         if u != "cm":
             code = f"    \\begin{{scope}}[x=1{u}, y=1{u}]\n{code}\n    \\end{{scope}}"
@@ -838,7 +880,7 @@ class Writer:
             elif c.kind == "group":
                 # (varias órdenes que salen de un solo objeto: el comentario va antes de todas)
                 lines.extend(self.render_cmds(c.children, indent))
-            elif c.kind in ("clip", "pic"):
+            elif c.kind in ("clip", "pic", "fading"):
                 lines.append(indent + c.body.replace("\n", "\n" + indent))
             elif c.kind in ("node", "image"):
                 lines.append(f"{indent}\\node{opt} {c.body}".replace("\n", "\n" + indent))
@@ -916,6 +958,11 @@ class Writer:
                 out.append("  ]")
         else:
             out.append("\\begin{tikzpicture}")
+        if self.inner_declarations:
+            # (sin que cuenten para la caja del dibujo)
+            out.append("\\begin{pgfinterruptboundingbox}")
+            out.extend(self.inner_declarations)
+            out.append("\\end{pgfinterruptboundingbox}")
         out.extend(body)
         out.append("\\end{tikzpicture}")
         text = "\n".join(out) + "\n"
