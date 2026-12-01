@@ -9,8 +9,7 @@ fuente, ZIP y RPM, están en
 
 - El panel de ajustes de la ventana, estrechado arrastrando su borde, ya no
   tapa lo que tiene: sus botones van en una fila propia, las listas largas
-  se encogen, los rótulos pasan encima de sus campos y el panel se detiene
-  en el ancho que necesita.
+  se encogen y el panel se detiene en el ancho que necesita.
 
 - Los marcadores pasan a puntas de arrows.meta solo donde una punta tiene su
   forma (un triángulo recto, un punto, un cuadrado, una barra, una punta

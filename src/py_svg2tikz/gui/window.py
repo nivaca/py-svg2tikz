@@ -502,8 +502,9 @@ class Window(QMainWindow):
             self.sections[title] = section
             box = section.body
             form = QFormLayout(box)
-            # Estrecho, el rótulo pasa encima de su campo en lugar de empujarlo fuera
-            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            # (sin WrapLongRows: la altura que depende del ancho hacía que el área de desplazamiento midiera mal el
+            # panel, y el sobrante quedaba como huecos entre las secciones; el panel ya no baja de su ancho mínimo)
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
             form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
             for s in group:
                 w = self.control(s)

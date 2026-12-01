@@ -355,3 +355,18 @@ def test_sections_open_and_close(app, window):
     other = Window()
     assert [t for t, s in other.sections.items() if s.is_open()] == ["Transformations"]
     other.close()
+
+
+def test_no_gaps_between_sections(app, window):
+    """Opened sections sit right under the previous ones (rows whose height depended on the width made the
+    scroll area measure the panel wrong, and the rest showed as gaps)."""
+    window.resize(1300, 700)
+    window.show()
+    for title in ("Shapes and styles", "Text"):
+        window.sections[title].set_open(True)
+    for _ in range(10):
+        app.processEvents()
+    assert not window.panel.hasHeightForWidth()
+    secs = list(window.sections.values())
+    for a, b in zip(secs, secs[1:]):
+        assert b.y() - (a.y() + a.height()) <= 12

@@ -9,8 +9,7 @@ source packages, ZIPs and RPMs, are on
 
 - The window's settings panel, narrowed by dragging its border, no longer
   cuts off what it holds: its buttons have a row of their own, the long
-  lists shrink, labels go above their fields, and the panel stops at the
-  width it needs.
+  lists shrink, and the panel stops at the width it needs.
 
 - Markers become arrows.meta tips only where a tip has their shape (a
   straight triangle, a dot, a square, a bar, an open barb, without an
