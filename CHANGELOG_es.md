@@ -7,6 +7,19 @@ fuente, ZIP y RPM, están en
 
 ## Sin publicar
 
+- De TikZ a SVG, al revés (`py-tikz2svg`, `py-svg2tikz tikz2svg`, o
+  `py-svg2tikz` con archivos `.tex` o `.tikz`; en la ventana, Archivo > De
+  TikZ a SVG, o un archivo de LaTeX abierto o soltado): el código, un
+  documento entero, un `tikzpicture` o solo órdenes de TikZ, lo compila
+  LaTeX con el controlador dvisvgm de PGF y lo escribe como SVG dvisvgm,
+  así que todo lo que TikZ dibuja sale bien. Cada dibujo da un SVG.
+  Opciones: el motor, las letras como contornos o como letras incrustadas,
+  el margen, la escala, los decimales, el SVG más corto, más bibliotecas y
+  preámbulo, un título; conjuntos de ajustes propios (vienen `web`,
+  `inkscape`, `text`, `large`) y valores propios (una tabla `[tikz2svg]` del
+  archivo de configuración). Su ventana tiene el código, editable, junto al
+  SVG, que sigue lo editado.
+
 - El panel de ajustes de la ventana, estrechado arrastrando su borde, ya no
   tapa lo que tiene: sus botones van en una fila propia, las listas largas
   se encogen y el panel se detiene en el ancho que necesita.

@@ -64,6 +64,14 @@
     <tr>approximate: dibujados en capas de contorno creciente</tr>
   </text>
   <text>
+    <en>as embedded fonts</en>
+    <tr>como letras incrustadas</tr>
+  </text>
+  <text>
+    <en>as outlines</en>
+    <tr>como contornos</tr>
+  </text>
+  <text>
     <en>Ask the shells (fish, zsh, bash) for their PATH again, and look in the usual folders of TeX Live</en>
     <tr>Preguntar otra vez a los intérpretes de órdenes (fish, zsh, bash) por su PATH, y buscar en las carpetas habituales de TeX Live</tr>
   </text>
@@ -78,6 +86,10 @@
   <text>
     <en>auto: TikZ's tips where they have the marker's shape, the exact shape elsewhere; arrows: always tips; shapes: always the exact shape</en>
     <tr>auto: las puntas de TikZ donde tienen la forma del marcador, la forma exacta en lo demás; arrows: siempre puntas; shapes: siempre la forma exacta</tr>
+  </text>
+  <text>
+    <en>automatic</en>
+    <tr>automáticos</tr>
   </text>
   <text>
     <en>Back to the converted code</en>
@@ -152,12 +164,20 @@
     <tr>Contraste</tr>
   </text>
   <text>
+    <en>Convert</en>
+    <tr>Convertir</tr>
+  </text>
+  <text>
     <en>Convert a folder</en>
     <tr>Convertir una carpeta</tr>
   </text>
   <text>
     <en>Convert a folder…</en>
     <tr>Convertir una carpeta…</tr>
+  </text>
+  <text>
+    <en>Convert as I type</en>
+    <tr>Convertir mientras escribo</tr>
   </text>
   <text>
     <en>Convert the whole drawing</en>
@@ -192,6 +212,10 @@
     <tr>Copiar el código</tr>
   </text>
   <text>
+    <en>Copy the SVG</en>
+    <tr>Copiar el SVG</tr>
+  </text>
+  <text>
     <en>Corner angle (degrees)</en>
     <tr>Ángulo de esquina (grados)</tr>
   </text>
@@ -202,6 +226,10 @@
   <text>
     <en>Decimals</en>
     <tr>Decimales</tr>
+  </text>
+  <text>
+    <en>Decimals:</en>
+    <tr>Decimales:</tr>
   </text>
   <text>
     <en>Delete</en>
@@ -368,12 +396,28 @@
     <tr>latex: como órdenes de LaTeX, para cualquier motor; keep: como están</tr>
   </text>
   <text>
+    <en>Letters:</en>
+    <tr>Letras:</tr>
+  </text>
+  <text>
+    <en>Libraries:</en>
+    <tr>Bibliotecas:</tr>
+  </text>
+  <text>
+    <en>Lines for the preamble (\usepackage...), when the code is not a whole document</en>
+    <tr>Líneas para el preámbulo (\usepackage...), cuando el código no es un documento entero</tr>
+  </text>
+  <text>
     <en>Look again</en>
     <tr>Buscar otra vez</tr>
   </text>
   <text>
     <en>Main</en>
     <tr>Principal</tr>
+  </text>
+  <text>
+    <en>Margin:</en>
+    <tr>Margen:</tr>
   </text>
   <text>
     <en>Markers</en>
@@ -386,6 +430,10 @@
   <text>
     <en>math keeps $...$; escape escapes all; raw leaves the text as it is</en>
     <tr>math conserva $...$; escape lo escapa todo; raw deja el texto como está</tr>
+  </text>
+  <text>
+    <en>Messages</en>
+    <tr>Mensajes</tr>
   </text>
   <text>
     <en>Mirror</en>
@@ -406,6 +454,10 @@
   <text>
     <en>no file</en>
     <tr>sin archivo</tr>
+  </text>
+  <text>
+    <en>No messages.</en>
+    <tr>Sin mensajes.</tr>
   </text>
   <text>
     <en>No new folders: the search already had them all.</en>
@@ -432,6 +484,10 @@
     <tr>Solo el elemento con el id</tr>
   </text>
   <text>
+    <en>Open a TikZ file</en>
+    <tr>Abrir un archivo de TikZ</tr>
+  </text>
+  <text>
     <en>Open an SVG file</en>
     <tr>Abrir un archivo SVG</tr>
   </text>
@@ -450,6 +506,10 @@
   <text>
     <en>Origin</en>
     <tr>Origen</tr>
+  </text>
+  <text>
+    <en>Outlines look the same everywhere; embedded fonts keep the text selectable</en>
+    <tr>Los contornos se ven igual en todas partes; las letras incrustadas dejan seleccionar el texto</tr>
   </text>
   <text>
     <en>Output</en>
@@ -474,6 +534,14 @@
   <text>
     <en>Picture size</en>
     <tr>Tamaño del dibujo</tr>
+  </text>
+  <text>
+    <en>Picture:</en>
+    <tr>Dibujo:</tr>
+  </text>
+  <text>
+    <en>Preamble:</en>
+    <tr>Preámbulo:</tr>
   </text>
   <text>
     <en>Preset:</en>
@@ -534,6 +602,10 @@
   <text>
     <en>Save as preset…</en>
     <tr>Guardar como conjunto…</tr>
+  </text>
+  <text>
+    <en>Save SVG</en>
+    <tr>Guardar el SVG</tr>
   </text>
   <text>
     <en>Save these settings as a preset</en>
@@ -628,12 +700,24 @@
     <tr>SVG</tr>
   </text>
   <text>
+    <en>SVG code</en>
+    <tr>Código SVG</tr>
+  </text>
+  <text>
     <en>SVG files (*.svg *.svgz);;All files (*)</en>
     <tr>Archivos SVG (*.svg *.svgz);;Todos los archivos (*)</tr>
   </text>
   <text>
+    <en>SVG files (*.svg);;All files (*)</en>
+    <tr>Archivos SVG (*.svg);;Todos los archivos (*)</tr>
+  </text>
+  <text>
     <en>SVG transform</en>
     <tr>Transformación de SVG</tr>
+  </text>
+  <text>
+    <en>SVG, made by LaTeX and dvisvgm</en>
+    <tr>SVG, hecho por LaTeX y dvisvgm</tr>
   </text>
   <text>
     <en>Swells the middle (negative: pinches it)</en>
@@ -652,6 +736,10 @@
     <tr>El código está en el portapapeles.</tr>
   </text>
   <text>
+    <en>The LaTeX engine that runs the TikZ code</en>
+    <tr>El motor de LaTeX que corre el código de TikZ</tr>
+  </text>
+  <text>
     <en>The outside programs py-svg2tikz uses. Leave a field empty to use the one found (shown in grey), or choose another.</en>
     <tr>Los programas de fuera que usa py-svg2tikz. Deje un campo vacío para usar el que se halló (en gris), o elija otro.</tr>
   </text>
@@ -668,8 +756,20 @@
     <tr>Los programas quedaron guardados.</tr>
   </text>
   <text>
+    <en>The shortest SVG</en>
+    <tr>El SVG más corto</tr>
+  </text>
+  <text>
     <en>The SVG could not be converted: {error}</en>
     <tr>El SVG no se pudo convertir: {error}</tr>
+  </text>
+  <text>
+    <en>The SVG is on the clipboard.</en>
+    <tr>El SVG está en el portapapeles.</tr>
+  </text>
+  <text>
+    <en>The TikZ could not be converted.</en>
+    <tr>No se pudo convertir el TikZ.</tr>
   </text>
   <text>
     <en>The wheel zooms, a drag moves, a double click fits</en>
@@ -692,8 +792,28 @@
     <tr>No había valores guardados.</tr>
   </text>
   <text>
+    <en>TikZ</en>
+    <tr>TikZ</tr>
+  </text>
+  <text>
+    <en>TikZ and LaTeX files (*.tex *.tikz);;All files (*)</en>
+    <tr>Archivos de TikZ y LaTeX (*.tex *.tikz);;Todos los archivos (*)</tr>
+  </text>
+  <text>
     <en>TikZ code</en>
     <tr>Código TikZ</tr>
+  </text>
+  <text>
+    <en>TikZ libraries to load besides the usual ones (those the code names are loaded anyway)</en>
+    <tr>Bibliotecas de TikZ que cargar además de las de siempre (las que nombra el código se cargan igual)</tr>
+  </text>
+  <text>
+    <en>TikZ to SVG</en>
+    <tr>De TikZ a SVG</tr>
+  </text>
+  <text>
+    <en>TikZ to SVG…</en>
+    <tr>De TikZ a SVG…</tr>
   </text>
   <text>
     <en>TikZ, drawn by LaTeX</en>
@@ -702,6 +822,10 @@
   <text>
     <en>tile: a TikZ pattern made of the SVG's tile; flat: one colour</en>
     <tr>tile: un patrón de TikZ hecho con el mosaico del SVG; flat: un solo color</tr>
+  </text>
+  <text>
+    <en>Title:</en>
+    <tr>Título:</tr>
   </text>
   <text>
     <en>Tolerance of recognition</en>
@@ -780,8 +904,16 @@
     <tr>Sus valores guardados quedaron olvidados.</tr>
   </text>
   <text>
+    <en>Zoom:</en>
+    <tr>Escala:</tr>
+  </text>
+  <text>
     <en>{count} of the {total} files already have a .tex beside them. Replace them?</en>
     <tr>{count} de los {total} archivos ya tienen un .tex al lado. ¿Reemplazarlos?</tr>
+  </text>
+  <text>
+    <en>{count} pictures.</en>
+    <tr>{count} dibujos.</tr>
   </text>
   <text>
     <en>{lines} lines, {chars} characters</en>

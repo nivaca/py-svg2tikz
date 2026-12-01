@@ -30,6 +30,13 @@ def main(argv=None) -> int:
     from .. import searchpath
 
     searchpath.widen()
-    window = Window(args[0] if args else None)
+    # Un archivo de LaTeX abre la ventana de la conversión al revés, de TikZ a SVG
+    if args and args[0].lower().endswith((".tex", ".tikz")) or args[:1] == ["--to-svg"]:
+        from .reverse import ReverseWindow
+
+        rest = [a for a in args if a != "--to-svg"]
+        window = ReverseWindow(rest[0] if rest else None)
+    else:
+        window = Window(args[0] if args else None)
     window.show()
     return app.exec()

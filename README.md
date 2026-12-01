@@ -164,6 +164,34 @@ configuration adds (TeX Live in `/opt/texlive`, for instance).
 It needs PySide6 (`pipx install "py-svg2tikz[gui]"`, or Fedora's
 `python3-pyside6`), and LaTeX for the preview.
 
+From TikZ to SVG
+----------------
+
+The program goes the other way too. TikZ is a programming language, and
+only TeX understands it whole, so the code is compiled by LaTeX with PGF's
+dvisvgm driver, and [dvisvgm](https://dvisvgm.de/) (part of TeX Live)
+writes the SVG: shadings, transparency, patterns and mathematics come out
+as TikZ draws them.
+
+```bash
+py-tikz2svg figure.tex -o figure.svg       # or: py-svg2tikz figure.tex -o figure.svg
+py-tikz2svg figure.tex --text fonts        # letters as embedded fonts (selectable text)
+py-tikz2svg figure.tex --preset web        # also: inkscape, text, large
+echo '\draw (0,0) circle (1);' | py-tikz2svg - > circle.svg
+```
+
+The input may be a whole document, a `tikzpicture`, or just TikZ commands;
+what isn't a document goes into one of the class `standalone`, with the
+libraries and packages the code names (also in the `% Needs:` comment that
+py-svg2tikz writes). Each picture gives an SVG (`NAME-1.svg`,
+`NAME-2.svg`...). The options: `--engine lualatex|pdflatex|xelatex`,
+`--text paths|fonts`, `--border PT`, `--zoom`, `--precision N`,
+`--no-optimize`, `--libraries LIST`, `--preamble FILE`, `--title`;
+`--preset`, `--save-preset`, `--list-presets`, `--delete-preset`, and
+`--save-defaults` (a `[tikz2svg]` table of the configuration file). In the
+window, **File > TikZ to SVG** (or a `.tex` file opened or dropped) shows
+the code, editable, beside the SVG, which follows the edits.
+
 Installation
 ------------
 
@@ -383,7 +411,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 346 tests, each test file in a process of its own, all at once.
+runs the 358 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, the window, and
 the release tools; every SVG of `tests/data/` is converted with three

@@ -149,6 +149,35 @@ también en las carpetas que añade la configuración del intérprete de
 Necesita PySide6 (`pipx install "py-svg2tikz[gui]"`, o el
 `python3-pyside6` de Fedora), y LaTeX para la vista previa.
 
+De TikZ a SVG
+-------------
+
+El programa va también al revés. TikZ es un lenguaje de programación, y
+solo TeX lo entiende entero, así que el código lo compila LaTeX con el
+controlador dvisvgm de PGF, y [dvisvgm](https://dvisvgm.de/) (de TeX Live)
+escribe el SVG: los sombreados, las transparencias, los patrones y las
+matemáticas salen como los dibuja TikZ.
+
+```bash
+py-tikz2svg figura.tex -o figura.svg       # o: py-svg2tikz figura.tex -o figura.svg
+py-tikz2svg figura.tex --text fonts        # letras incrustadas (texto seleccionable)
+py-tikz2svg figura.tex --preset web        # también: inkscape, text, large
+echo '\draw (0,0) circle (1);' | py-tikz2svg - > circulo.svg
+```
+
+La entrada puede ser un documento entero, un `tikzpicture` o solo órdenes
+de TikZ; lo que no es un documento va en uno de la clase `standalone`, con
+las bibliotecas y los paquetes que nombra el código (también en el
+comentario `% Needs:` que escribe py-svg2tikz). Cada dibujo da un SVG
+(`NOMBRE-1.svg`, `NOMBRE-2.svg`...). Las opciones: `--engine
+lualatex|pdflatex|xelatex`, `--text paths|fonts`, `--border PT`, `--zoom`,
+`--precision N`, `--no-optimize`, `--libraries LISTA`, `--preamble
+ARCHIVO`, `--title`; `--preset`, `--save-preset`, `--list-presets`,
+`--delete-preset` y `--save-defaults` (una tabla `[tikz2svg]` del archivo
+de configuración). En la ventana, **Archivo > De TikZ a SVG** (o un
+archivo `.tex` abierto o soltado) muestra el código, editable, junto al
+SVG, que sigue lo editado.
+
 Instalación
 -----------
 
@@ -370,7 +399,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 346 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 358 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes, la ventana y las
 herramientas de publicación; cada SVG de `tests/data/` se convierte con

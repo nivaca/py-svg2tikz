@@ -28,6 +28,7 @@ Repository = "https://codeberg.org/nivaca/py-svg2tikz"
 
 [project.scripts]
 py-svg2tikz = "py_svg2tikz.cli:main"
+py-tikz2svg = "py_svg2tikz.tikz2svg:main"
 
 [project.gui-scripts]
 py-svg2tikz-gui = "py_svg2tikz.gui:main"

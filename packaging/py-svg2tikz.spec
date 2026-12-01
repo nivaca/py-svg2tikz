@@ -31,6 +31,8 @@ Recommends:     python3-fonttools
 Recommends:     fontconfig
 # The window (py-svg2tikz-gui): Fedora's PySide6, with QtPdf for the preview
 Recommends:     python3-pyside6
+# TikZ to SVG (py-tikz2svg): LaTeX and dvisvgm
+Suggests:       texlive-dvisvgm
 Requires:       hicolor-icon-theme
 
 %description
@@ -44,6 +46,9 @@ compile its result with LaTeX to check it.
 
 py-svg2tikz-gui is its window, in English or Spanish: the settings, the SVG
 and its TikZ drawn side by side, and the code to copy or save.
+
+py-tikz2svg goes the other way: TikZ code made into SVG, compiled by LaTeX
+with PGF's dvisvgm driver and written by dvisvgm.
 
 %prep
 %autosetup -n %{name}-%{version}
@@ -76,6 +81,7 @@ export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %doc docs/MANUAL_en.pdf docs/MANUAL_es.pdf
 %{_bindir}/py-svg2tikz
 %{_bindir}/py-svg2tikz-gui
+%{_bindir}/py-tikz2svg
 %{_datadir}/applications/py-svg2tikz.desktop
 %{_datadir}/icons/hicolor/scalable/apps/py-svg2tikz.svg
 %{_mandir}/man1/py-svg2tikz.1*

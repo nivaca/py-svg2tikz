@@ -26,6 +26,7 @@ PROGRAMS: dict[str, tuple[str, tuple[str, ...], str]] = {
     "rsvg-convert": ("rsvg-convert (librsvg)", ("rsvg-convert",), N_("drawing the SVG")),
     "inkscape": ("Inkscape", ("inkscape",), N_("drawing the SVG, when rsvg-convert isn't there")),
     "fc-match": ("fc-match (fontconfig)", ("fc-match",), N_("finding fonts, for --text path")),
+    "dvisvgm": ("dvisvgm", ("dvisvgm",), N_("TikZ to SVG")),
 }
 # (las AppImages de Inkscape que se buscan además, si no está en el PATH)
 APPIMAGES = {"inkscape": ("~/AppImages/inkscape.appimage", "~/AppImages/Inkscape*.AppImage",

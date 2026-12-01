@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in twenty stages.
+Here I explain how it was made, in twenty-one stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -532,10 +532,35 @@ command line reads too. The first test of that page failed one time in
 five, with every test passed: the dialog was destroyed after the
 application, when Python ended, and Qt fell; it is now deleted in the test.
 
+21. The other way
+-----------------
+
+Trying the window, I found several things to mend. The arrow of the
+showcase, an Inkscape dart, came out as a `Latex` tip, which it only
+resembles; now a tip is used only where it has the marker's very shape,
+and every other marker is drawn exactly. The gray colour model left blue
+and purple behind, because xcolor's base colours were written by name and
+never passed through the model. Narrowing the settings panel hid its
+buttons, a new preset left the SVG's drawing empty, and the groups of
+settings now open and close. Opening them left gaps, but only sometimes,
+and never in the tests: they ran with PySide6 from PyPI, while the program
+I use runs with Fedora's, on a real screen. With that, the gaps came at
+once. The rows that moved their labels above their fields when the panel
+was narrow made each group's height depend on its width, and the scroll
+area measured the panel at another width than the one it had.
+
+Then the converse: TikZ to SVG. A parser of TikZ would have understood a
+part of it, since TikZ is a language, with macros and loops and computed
+coordinates. So TeX itself runs the code, with PGF's driver for dvisvgm,
+and dvisvgm writes the SVG; my part is the document around the code (the
+libraries and packages it names, also in the comment py-svg2tikz writes),
+the options, their presets, and a window where the code is edited beside
+its SVG. A drawing converted to TikZ and back comes out as it was.
+
 Testing
 -------
 
-The program has 346 tests. They run with `uv run python tools/test.py`,
+The program has 358 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and

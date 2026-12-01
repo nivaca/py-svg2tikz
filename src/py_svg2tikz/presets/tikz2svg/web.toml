@@ -1,0 +1,4 @@
+# For web pages: letters as outlines, two decimals, the shortest SVG.
+text = "paths"
+precision = 2
+optimize = true

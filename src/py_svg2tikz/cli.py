@@ -548,13 +548,36 @@ def _worker(job):
     return convert_one(*job)
 
 
+def wants_svg(argv: list[str]) -> bool:
+    """Whether ARGV asks for TikZ to SVG: --to-svg, or LaTeX files as inputs and no SVG among them (an .svg after
+    -o is the output)."""
+    if "--to-svg" in argv:
+        return True
+    inputs = []
+    for prev, a in zip([""] + argv, argv):
+        if a.startswith("-") or prev in ("-o", "--output", "-d", "--output-dir"):
+            continue
+        inputs.append(a.lower())
+    return bool(inputs) and any(a.endswith((".tex", ".tikz")) for a in inputs) and not any(
+        a.endswith((".svg", ".svgz")) for a in inputs)
+
+
 def main(argv=None) -> int:
     import os
 
     from . import settings
 
-    p = parser()
     argv = list(sys.argv[1:] if argv is None else argv)
+    # Al revés, de TikZ a SVG: con «tikz2svg» delante, o si todas las entradas son de LaTeX
+    if argv[:1] == ["tikz2svg"]:
+        from . import tikz2svg
+
+        return tikz2svg.main(argv[1:])
+    if wants_svg(argv):
+        from . import tikz2svg
+
+        return tikz2svg.main([a for a in argv if a != "--to-svg"])
+    p = parser()
     # Primero los valores por omisión: los de los conjuntos pedidos, uno tras otro, o si no los guardados
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--config")

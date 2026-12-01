@@ -396,6 +396,7 @@ class Window(QMainWindow):
         self.a_save = act(tr("Save TikZ"), self.save, QKeySequence.StandardKey.Save, "document-save")
         self.a_save_as = act(tr("Save TikZ as…"), self.save_as, QKeySequence.StandardKey.SaveAs, "document-save-as")
         self.a_folder = act(tr("Convert a folder…"), self.convert_folder, None, "folder")
+        self.a_reverse = act(tr("TikZ to SVG…"), self.open_reverse, "Ctrl+T", "document-import")
         self.a_whole = act(tr("Convert the whole drawing"), self.whole_drawing, "Esc")
         self.a_fit = act(tr("Fit the drawings"), self.fit_views, "Ctrl+0", "zoom-fit-best")
         self.a_copy = act(tr("Copy the code"), self.copy, "Ctrl+Shift+C", "edit-copy")
@@ -421,6 +422,7 @@ class Window(QMainWindow):
         m.addAction(self.a_save_as)
         m.addSeparator()
         m.addAction(self.a_folder)
+        m.addAction(self.a_reverse)
         m.addSeparator()
         m.addAction(self.a_quit)
         m = self.menuBar().addMenu(tr("&Edit"))
@@ -735,14 +737,26 @@ class Window(QMainWindow):
         self.reload_timer.start()
 
     def dragEnterEvent(self, event):
-        if any(u.toLocalFile().lower().endswith((".svg", ".svgz")) for u in event.mimeData().urls()):
+        if any(u.toLocalFile().lower().endswith((".svg", ".svgz", ".tex", ".tikz")) for u in event.mimeData().urls()):
             event.acceptProposedAction()
 
     def dropEvent(self, event):
         for u in event.mimeData().urls():
-            if u.toLocalFile().lower().endswith((".svg", ".svgz")):
-                self.load(Path(u.toLocalFile()))
+            name = u.toLocalFile()
+            if name.lower().endswith((".svg", ".svgz")):
+                self.load(Path(name))
                 return
+            if name.lower().endswith((".tex", ".tikz")):
+                self.open_reverse(name)
+                return
+
+    def open_reverse(self, path: str | None = None):
+        """The window of the other direction, TikZ to SVG (kept, so that it isn't destroyed at once)."""
+        from .reverse import ReverseWindow
+
+        w = ReverseWindow(path if isinstance(path, str) else None)
+        self.reverse_windows = [x for x in getattr(self, "reverse_windows", []) if x.isVisible()] + [w]
+        w.show()
 
     # ----------------------------------------------------------------- convertir y dibujar
 

@@ -1,0 +1,4 @@
+# To edit in Inkscape: letters as outlines, every decimal kept, the SVG as dvisvgm writes it, more room around.
+text = "paths"
+optimize = false
+border = 4.0

@@ -1,0 +1,3 @@
+# Text that can be selected and searched: the letters as embedded fonts (WOFF2).
+text = "fonts"
+optimize = true

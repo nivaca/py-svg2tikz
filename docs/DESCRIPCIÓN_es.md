@@ -28,6 +28,9 @@ diapositivas de Beamer, deformaciones que no son afines (perspectiva, onda, abom
 acerca el dibujo, se elige con un clic el elemento que se convierte y se edita el código, y comprobaciones visuales
 hechas por las pruebas mismas. Se distribuye también como AppImage y con instaladores para Windows y macOS.
 
+La versión 0.5.0 va también al revés, de TikZ a SVG (`py-tikz2svg`), con sus propios conjuntos de ajustes y una
+ventana donde el código se edita junto a su SVG.
+
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
 letras como contornos), leer SVG y SVGZ, convertir muchos archivos de una vez, y poder comprobar el resultado
 compilándolo. Ya existía svg2tikz, de xyz2tex, pero funciona como extensión de Inkscape y depende de su biblioteca;
@@ -48,7 +51,10 @@ de grupo.
 Los módulos menores: `geometry.py` (matrices, segmentos, arcos), `pathdata.py` (los atributos d y transform),
 `css.py` (hojas de estilo), `colors.py` (colores y sus nombres para xcolor), `text.py` (texto y escapes de LaTeX),
 `fonts.py` (contornos de letras con fontTools), `filters.py` (sombras y desenfoques), `distort.py` (deformaciones),
-`pick.py` (qué elemento hay en un punto), `options.py` y `cli.py` (la línea de órdenes).
+`pick.py` (qué elemento hay en un punto), `programs.py` y `searchpath.py` (dónde están los programas de fuera),
+`options.py` y `cli.py` (la línea de órdenes). `tikz2svg.py` hace la conversión al revés: TikZ es un lenguaje de
+programación, así que no se analiza, sino que lo compila LaTeX con el controlador dvisvgm de PGF y dvisvgm escribe
+el SVG.
 
 ### La ventana
 
@@ -121,7 +127,7 @@ originales que toca.
 
 ## Validación
 
-Hay 338 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 358 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en un minuto y medio. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
@@ -146,8 +152,8 @@ Funciona donde funcione Python 3.14 o posterior: Linux, Windows y macOS. No nece
 `--text path` hacen falta fontTools y `fc-match` (de fontconfig); para `--check`, una instalación de LaTeX con TikZ
 (LuaLaTeX por omisión). La ventana necesita PySide6 (el `python3-pyside6` de Fedora, o el extra `gui`) y, para
 dibujar bien el SVG, rsvg-convert o Inkscape. El código que produce necesita TikZ y, según lo que haya, las
-bibliotecas `arrows.meta`, `bending`, `fadings`, `patterns.meta` y `decorations.text`; las diapositivas, Beamer. No
-usa internet.
+bibliotecas `arrows.meta`, `bending`, `fadings`, `patterns.meta` y `decorations.text`; las diapositivas, Beamer. De
+TikZ a SVG necesita LaTeX y dvisvgm (de TeX Live). No usa internet.
 
 ## Ambiente
 

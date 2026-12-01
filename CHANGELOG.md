@@ -7,6 +7,18 @@ source packages, ZIPs and RPMs, are on
 
 ## Unreleased
 
+- TikZ to SVG, the other way (`py-tikz2svg`, `py-svg2tikz tikz2svg`, or
+  `py-svg2tikz` given `.tex` or `.tikz` files; in the window, File > TikZ
+  to SVG, or a LaTeX file opened or dropped): the code, a whole document, a
+  `tikzpicture` or just TikZ commands, is compiled by LaTeX with PGF's
+  dvisvgm driver and written as SVG by dvisvgm, so anything TikZ draws
+  comes out right. Each picture gives an SVG. Options: the engine, letters
+  as outlines or as embedded fonts, the margin, the zoom, the decimals, the
+  shortest SVG, more libraries and preamble, a title; presets of their own
+  (`web`, `inkscape`, `text`, `large` come with it) and saved defaults (a
+  `[tikz2svg]` table of the configuration). Its window has the code,
+  editable, beside the SVG, which follows the edits.
+
 - The window's settings panel, narrowed by dragging its border, no longer
   cuts off what it holds: its buttons have a row of their own, the long
   lists shrink, and the panel stops at the width it needs.

@@ -20,6 +20,7 @@ Con qué funciona el programa
 | [librsvg](https://gitlab.gnome.org/GNOME/librsvg) (`rsvg-convert`) o [Inkscape](https://inkscape.org/), opcionales | Dibujan el SVG en la ventana | LGPL-2.1-or-later; GPL-2.0-or-later |
 | [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig/) (`fc-match`), opcional | Encuentra el archivo de una familia de letra, para `--text path` | Estilo MIT (HPND) |
 | [TeX Live](https://tug.org/texlive/) con TikZ/PGF, opcional | Compila el resultado, con `--check` | LPPL y otras; PGF/TikZ: GPL-2.0 o LPPL-1.3c |
+| [dvisvgm](https://dvisvgm.de/), de Martin Gieseking, opcional | Escribe el SVG de la conversión de TikZ a SVG (`py-tikz2svg`) | GPL-3.0-or-later |
 
 Qué se tomó de otros proyectos
 ------------------------------

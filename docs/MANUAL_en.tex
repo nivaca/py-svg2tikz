@@ -720,6 +720,57 @@ same whatever the fonts of the document; the text can't be edited any
 more. It needs fontTools and \texttt{fc-match}; without them, the text
 stays as nodes, with a warning. \opt{text ignore} leaves text out.
 
+\section{From TikZ to SVG}
+\label{sec:tikz2svg}
+
+\index{TikZ to SVG}\index{py-tikz2svg@\texttt{py-tikz2svg}}\index{dvisvgm}%
+The program goes the other way too: \texttt{py-tikz2svg} (or
+\texttt{py-svg2tikz tikz2svg}, or \texttt{py-svg2tikz} given \texttt{.tex}
+or \texttt{.tikz} files) makes TikZ code into SVG. TikZ is a programming
+language, with macros, loops, styles and computed coordinates, and only
+\TeX{} understands it whole; so the code is compiled by \LaTeX{} with PGF's
+\texttt{dvisvgm} driver, and dvisvgm, part of \TeX{} Live, writes the SVG.
+Shadings, transparency, patterns and mathematics come out as TikZ draws
+them.
+
+\begin{Verbatim}
+py-tikz2svg figure.tex -o figure.svg
+py-tikz2svg figure.tex --text fonts --preset web
+echo '\draw (0,0) circle (1);' | py-tikz2svg - > circle.svg
+\end{Verbatim}
+
+The input may be a whole document, a \verb|tikzpicture| or just TikZ
+commands. What isn't a document goes into one of the class
+\texttt{standalone}, with the libraries and packages the code names (in
+comments too, as the \verb|% Needs:| line py-svg2tikz writes), the usual
+libraries, and those of \opt{libraries} and \opt{preamble}. Each picture
+gives an SVG; with \opt{o} \texttt{fig.svg} and two pictures,
+\texttt{fig-1.svg} and \texttt{fig-2.svg}. The options:
+
+\begin{description}
+\item[\opt{engine}] \texttt{lualatex} (the default), \texttt{pdflatex} or
+  \texttt{xelatex}; each is run in its form that writes DVI.
+\item[\opt{text}] \texttt{paths} draws the letters as outlines, the same in
+  every program that shows the SVG; \texttt{fonts} embeds the fonts (as
+  WOFF2), so the text can be selected and searched.
+\item[\opt{border}, \opt{zoom}, \opt{precision}, \opt{no-optimize}] the
+  room around the drawing in points, the scale, the decimals of the
+  coordinates (0: dvisvgm's choice), and whether the SVG is made as short
+  as dvisvgm can.
+\item[\opt{title}] the SVG's title.
+\end{description}
+
+They have presets of their own (\opt{preset}, \opt{save-preset},
+\opt{list-presets}, \opt{delete-preset}), in
+\texttt{\textasciitilde/.config/py-svg2tikz/}\allowbreak\texttt{presets/tikz2svg/}: four come
+with the program, \texttt{web}, \texttt{inkscape}, \texttt{text} and
+\texttt{large}. \opt{save-defaults} keeps the options in a
+\texttt{[tikz2svg]} table of the configuration file. In the window,
+\menu{File\then TikZ to SVG} (or a \texttt{.tex} file opened or dropped)
+opens a window of this direction: the settings, with their presets; the
+code, which can be edited, beside the SVG, which follows the edits; and the
+SVG's code below.
+
 \section{Many files}
 \label{sec:batch}
 
