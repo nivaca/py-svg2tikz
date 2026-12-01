@@ -10,9 +10,10 @@ al final, el depósito en Zenodo.
                                    [--no-zenodo | --zenodo-draft] [--dry-run] [--yes]
     uv run python tools/release.py --installers [--dry-run] [--yes]
 
-Los instaladores de Windows y macOS los hace GitHub, en sus propias máquinas, cuando llega la etiqueta
-(.github/workflows/installers.yml, con tools/bundle-installer.py), y los añade a la versión una vez que este script
-la ha publicado; entonces --installers los descarga a build/installers/, los firma aquí (ARCHIVO.asc,
+Los instaladores de Windows y macOS ya no se hacen solos con cada versión: solo cuando se piden. Los hace
+GitHub, en sus propias máquinas (.github/workflows/installers.yml, con tools/bundle-installer.py, que ya no arranca con la etiqueta), y los
+añade a la versión; --installers arranca ese workflow sobre la etiqueta si la versión aún no los tiene, espera
+a que termine, los descarga a build/installers/, los firma aquí (ARCHIVO.asc,
 SHA256SUMS-installers y su firma), comprueba cada firma solo con la clave publicada, adjunta las firmas a la
 versión de GitHub y los instaladores con sus firmas a la de Codeberg (por su API), y borra build/installers/.
 
@@ -80,6 +81,16 @@ CI_INSTALLERS = [f"{CI_OUT}/{name}" for name in (
     f"{NAME}-{VERSION}-macos-x86_64.dmg",
 )]
 CI_SUMS = f"{CI_OUT}/SHA256SUMS-installers"
+# Wait for the run of installers.yml started by hand on the tag ($1) of the repository $2, and say how each job
+# ended (a job of tests may fail while the installers are made: the download that follows is what counts)
+WAIT_INSTALLERS = r"""
+sleep 20
+id=$(gh run list --repo "$2" --workflow installers.yml --branch "$1" --event workflow_dispatch --limit 1 \
+     --json databaseId --jq '.[0].databaseId')
+[ -n "$id" ] || { echo "no run of installers.yml for $1"; exit 1; }
+gh run watch "$id" --repo "$2" --interval 60 > /dev/null
+gh run view "$id" --repo "$2" --json jobs --jq '.jobs[] | "  \(.name): \(.conclusion)"'
+"""
 SPEC = f"packaging/{NAME}.spec"
 PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
@@ -371,9 +382,13 @@ class Release:
         on_github = self.read("gh", "release", "view", TAG, "--repo", repos["github"], "--json", "assets",
                               "--jq", ".assets[].name", check=False).split("\n")
         missing = [n for n in names if n not in on_github]
-        if missing and not self.args.dry_run:
-            sys.exit(f"release.py: the release {TAG} on GitHub does not have {', '.join(missing)} "
-                     "(has installers.yml finished?)")
+        if missing:
+            # (installers.yml ya no arranca con la etiqueta: se arranca aquí, sobre ella, y se espera; si algo
+            # faltara después, la descarga de abajo falla y lo dice)
+            self.plan(f"Start installers.yml on GitHub for {TAG} (the release lacks {', '.join(missing)})",
+                      "gh", "workflow", "run", "installers.yml", "--ref", TAG, "--repo", repos["github"])
+            self.plan("Wait for it to finish (half an hour or so; it attaches the installers to the release)",
+                      "bash", "-c", WAIT_INSTALLERS, "wait", TAG, repos["github"])
         patterns = [a for n in names for a in ("--pattern", n)]
         self.plan("Download the installers from GitHub", "gh", "release", "download", TAG, *patterns, "--dir",
                   CI_OUT, "--clobber", "--repo", repos["github"])
@@ -455,7 +470,8 @@ def main(argv=None):
     parser.add_argument("--no-build", action="store_true", help="use the files already in build/")
     parser.add_argument("--no-appimage", action="store_true", help="without the AppImage")
     parser.add_argument("--installers", action="store_true",
-                        help="only sign the installers for Windows and macOS (made on GitHub by installers.yml), "
+                        help="only the installers for Windows and macOS: made on GitHub by installers.yml (started here "
+                             "on the tag if the release lacks them), signed here, "
                              "attach their signatures there and copy all to the release on Codeberg")
     parser.add_argument("--no-tests", action="store_true", help="don't run the tests first")
     parser.add_argument("--redo", action="store_true", help=f"move {TAG} to HEAD and replace the files")

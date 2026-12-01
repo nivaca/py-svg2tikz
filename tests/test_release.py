@@ -196,7 +196,9 @@ def test_windows_installer_script():
 def test_workflow_and_release_agree():
     """The workflow makes, tests and uploads the installers release.py --installers looks for."""
     workflow = (ROOT / ".github" / "workflows" / "installers.yml").read_text()
-    assert 'tags: ["v*"]' in workflow and "workflow_dispatch:" in workflow
+    # (solo a mano, no con cada etiqueta: release.py --installers lo arranca sobre ella)
+    assert "workflow_dispatch:" in workflow and "push:" not in workflow and "tags:" not in workflow
+    assert '"gh", "workflow", "run", "installers.yml", "--ref", TAG' in (ROOT / "tools" / "release.py").read_text()
     assert {p.rsplit(f"{release.VERSION}-", 1)[1] for p in release.CI_INSTALLERS} == {
         "windows-x64-setup.exe", "macos-arm64.dmg", "macos-x86_64.dmg"}
     assert "*-windows-x64-setup.exe" in workflow and "*-macos-${{ matrix.arch }}.dmg" in workflow

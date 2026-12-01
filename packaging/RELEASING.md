@@ -56,13 +56,15 @@
    window when it gets no arguments or a single `.svg`/`.svgz`; with
    anything else it is the command line.
 
-3. The installers for Windows and macOS are made by GitHub, after the tag
-   is pushed (`.github/workflows/installers.yml`, with
-   `tools/bundle-installer.py`): an Inno Setup installer for Windows x64
-   and a `.dmg` for macOS on Apple Silicon and on Intel (macOS 14 or
+3. The installers for Windows and macOS are no longer made for each
+   release, only when wanted. They are made by GitHub
+   (`.github/workflows/installers.yml`, with `tools/bundle-installer.py`,
+   which the tag no longer starts): an Inno Setup installer for Windows
+   x64 and a `.dmg` for macOS on Apple Silicon and on Intel (macOS 14 or
    later). Each is installed, tried and removed there, and then added to
-   the release once `tools/release.py` has published it. When the
-   workflow has finished, sign them and copy them to Codeberg:
+   the release. The command below starts the workflow on the tag when the
+   release lacks them, waits for it, then signs them and copies them to
+   Codeberg:
 
    ```bash
    uv run python tools/release.py --installers
