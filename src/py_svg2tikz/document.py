@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from . import pathdata
-from .colors import BLACK, Color, parse_color
+from .colors import BLACK, parse_color
 from .css import StyleSheet, parse_declarations
 from .geometry import (IDENTITY, Line, Matrix, SubPath, bbox, sample, scale, subpaths_bbox, transform_subpaths,
                        translate, union_bbox)
@@ -580,13 +580,14 @@ class Reader:
             if tag in ("linearGradient", "radialGradient"):
                 return self.gradient(target, style, m, user_subpaths, which)
             if tag == "pattern":
-                self.warn("pattern fills are not supported: a plain colour is used instead")
-                for child in target.iter():
-                    c = parse_color(child.get("fill") or parse_declarations(child.get("style")).get(
-                        "fill", ("", False))[0])
-                    if c:
-                        return c[0], 1.0
-                return Color(0.5, 0.5, 0.5), 1.0
+                pattern = self.pattern(target, style, m, user_subpaths)
+                if pattern is None:
+                    return None, 1.0
+                if which == "stroke" or self.o.patterns == "flat":
+                    if which == "stroke":
+                        self.warn("pattern strokes are drawn with a single colour")
+                    return pattern.average(), 1.0
+                return pattern, 1.0
             self.warn(f"paint server <{tag}> not supported")
             return None, 1.0
         if value == "currentColor":
@@ -596,6 +597,75 @@ class Reader:
             self.warn(f"colour not understood: {value!r} (black used)")
             return BLACK, 1.0
         return c
+
+    # ----------------------------------------------------------------- patrones
+
+    def pattern_chain(self, el) -> list:
+        """EL and the patterns it refers to (href), the first one first."""
+        chain = [el]
+        seen = {id(el)}
+        while True:
+            ref = self.ids.get(url_id(href(chain[-1])) or "")
+            if ref is None or id(ref) in seen or local(ref.tag) != "pattern":
+                return chain
+            seen.add(id(ref))
+            chain.append(ref)
+
+    def pattern(self, el, style: dict, m: Matrix, user_subpaths):
+        """A Pattern for a fill: its tile drawn by this same reader, in output units, and placed by a transform."""
+        from .model import Pattern
+
+        chain = self.pattern_chain(el)
+
+        def attr(name, default=None):
+            for p in chain:
+                if p.get(name) is not None:
+                    return p.get(name)
+            return default
+
+        content = next((p for p in chain if any(isinstance(c.tag, str) for c in p)), None)
+        if content is None:
+            return None
+        ub = subpaths_bbox(user_subpaths) or (0, 0, 1, 1)
+        bw, bh = max(ub[2] - ub[0], 1e-9), max(ub[3] - ub[1], 1e-9)
+
+        def size(name, default, extent, origin=0.0):
+            v = attr(name, default)
+            if attr("patternUnits", "objectBoundingBox") == "objectBoundingBox":
+                v = str(v).strip()
+                f = float(v[:-1]) / 100 if v.endswith("%") else number(v, 0.0)
+                return origin + f * extent
+            return length(v, 0.0) or 0.0
+
+        x, y = size("x", "0", bw, ub[0]), size("y", "0", bh, ub[1])
+        w, h = size("width", "0", bw), size("height", "0", bh)
+        if w <= 0 or h <= 0:
+            return None
+        pt = pathdata.parse_transform(attr("patternTransform"))
+        # El contenido: en las unidades del patrón, o de la caja, o de su viewBox
+        inner = IDENTITY
+        vb = numbers(attr("viewBox"))
+        if len(vb) == 4 and vb[2] > 0 and vb[3] > 0:
+            inner = viewbox_matrix(vb, w, h, attr("preserveAspectRatio"))
+        elif attr("patternContentUnits", "userSpaceOnUse") == "objectBoundingBox":
+            inner = scale(bw, bh)
+        full = m @ pt  # del espacio del patrón al de salida
+        k = full.scale
+        if k <= 0:
+            return None
+        # El contenido se dibuja a la escala de salida, con y hacia arriba y la esquina del mosaico en el origen;
+        # lo demás (giro, inclinación, dónde empieza) lo hace la transformación del mosaico
+        tile = Matrix(k, 0, 0, -k, 0, 0)
+        rest = full.linear() @ tile.inverse()
+        origin = full.apply((x, y))
+        items = []
+        pattern_style = self.compute_style(content, {}, [])
+        for child in content:
+            items.extend(self.render(child, tile @ inner, pattern_style, [], force=False))
+        if not items:
+            return None
+        key = f"{el.get('id')}|{round(k, 6)}|{rest}|{round(w, 6)}|{round(h, 6)}"
+        return Pattern(key, items, w * k, h * k, (rest.a, rest.b, rest.c, rest.d, origin[0], origin[1]))
 
     # ----------------------------------------------------------------- degradados
 

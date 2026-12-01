@@ -41,6 +41,7 @@ class Options:
     font_size: str = "exact"  # exact, latex, none
     fonts: str = "map"  # map, none
     gradients: str = "shade"  # shade, flat, ignore
+    patterns: str = "tile"  # tile (un patrón de TikZ con el contenido del SVG), flat (un color)
     markers: str = "arrows"  # arrows, ignore
     images: str = "include"  # include, ignore
     image_dir: str | None = None
@@ -92,6 +93,7 @@ class Options:
             "color_model": ("HTML", "rgb", "RGB", "cmyk", "gray"),
             "color_filter": ("none", "grayscale", "sepia", "invert", "monochrome"),
             "mirror": ("none", "horizontal", "vertical", "both"), "unicode": ("latex", "keep"),
+            "patterns": ("tile", "flat"),
         }
         for name, allowed in choices.items():
             if getattr(self, name) not in allowed:

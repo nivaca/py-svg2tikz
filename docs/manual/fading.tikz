@@ -1,3 +1,4 @@
+\definecolor{cCCCCCC}{HTML}{CCCCCC}
 \pgfdeclareverticalshading{svgshade1}{100bp}{rgb(0bp)=(0,0,0.502); rgb(25bp)=(0,0,0.502); rgb(75bp)=(0,0,0.502); rgb(100bp)=(0,0,0.502)}
 \pgfdeclareverticalshading{svgshade2}{100bp}{rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)}
 \pgfdeclarefading{svgfade1}{\pgfuseshading{svgshade2}}
@@ -10,7 +11,6 @@
 \pgfdeclareradialshading{svgshade10}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,0.8431,0); rgb(0.01bp)=(1,0.8431,0); rgb(13.56bp)=(1,0.8431,0); rgb(50bp)=(1,0.8431,0)}
 \pgfdeclareradialshading{svgshade11}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(13.56bp)=(0,0,0); rgb(50bp)=(0,0,0)}
 \pgfdeclarefading{svgfade4}{\pgfuseshading{svgshade11}}
-\definecolor{cCCCCCC}{HTML}{CCCCCC}
 \begin{tikzpicture}[line width=2.26pt]
   \useasboundingbox (0,0) rectangle (11.113,5.292);
   \fill[cCCCCCC, even odd rule] (0,0) rectangle (11.113,5.292)

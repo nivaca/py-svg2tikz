@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from . import __version__
 from .colors import BLACK, Color, ColorNames, ColorTransform, parse_replacements, spec
 from .geometry import Arc, Cubic, Line, SubPath, dist, subpaths_bbox
-from .model import Drawing, Gradient, ImageItem, Item, Marker, PathItem, PicUse, Scope, TextItem, TextRun
+from .model import Drawing, Gradient, ImageItem, Item, Marker, PathItem, Pattern, PicUse, Scope, TextItem, TextRun
 from .options import Options
 from .shapes import Ellipse, Rect, arc_angles, clean, recognise
 from .simplify import LEVELS, Params, is_speck, simplify
@@ -139,15 +139,19 @@ class Writer:
 
     def path_cmd(self, it: PathItem) -> Cmd | None:
         st = it.style
-        stroke = st.stroke.average() if isinstance(st.stroke, Gradient) else st.stroke
+        stroke = st.stroke.average() if isinstance(st.stroke, (Gradient, Pattern)) else st.stroke
         stroke = self.fx(stroke) if stroke is not None else None
-        fill = st.fill if isinstance(st.fill, Gradient) or st.fill is None else self.fx(st.fill)
+        fill = st.fill if isinstance(st.fill, (Gradient, Pattern)) or st.fill is None else self.fx(st.fill)
+        pattern = None
+        if isinstance(fill, Pattern):
+            pattern = self.pattern(fill)
+            fill = None
         shading = None
         if isinstance(fill, Gradient):
             shading = self.shading(fill, it.subpaths)
             if shading is None:
                 fill = self.fx(fill.average())
-        if stroke is None and fill is None:
+        if stroke is None and fill is None and pattern is None:
             return None
         extra: list[str] = []
         # Con la regla nonzero y varias partes, el sentido de cada parte hace agujeros o no: se conserva
@@ -173,6 +177,12 @@ class Writer:
                 group.append(Cmd("draw", opts=self.bare(stroke_opts, stroke) + whole, extra=extra, state=state,
                                  body=body))
             return Cmd("group", children=group)
+        if pattern:
+            # (un relleno con patrón: \path, o \draw si además tiene trazo)
+            stroke_opts = self.bare(stroke_opts, stroke) if stroke is not None else []
+            kind = "draw" if stroke is not None else "path"
+            opts = stroke_opts + [f"pattern={pattern}"] + fill_opts + eo + whole
+            return Cmd(kind, opts=opts, extra=extra, state=state, body=body)
         if shading:
             kind = "shadedraw" if stroke is not None else "shade"
         elif stroke is not None and fill is not None:
@@ -206,6 +216,34 @@ class Writer:
             pad = (st.line_width / self.pt_per_unit() / 2) if stroke is not None else 0.0
             cmd.box = (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)
         return cmd
+
+    def pattern(self, p: Pattern) -> str:
+        """The name of a TikZ pattern for P (declared once, with patterns.meta): its tile drawn by this writer."""
+        key = f"pattern|{p.key}"
+        if key in self.shadings:
+            return self.shadings[key]
+        name = f"svgpattern{sum(1 for k in self.shadings if k.startswith('pattern|')) + 1}"
+        self.shadings[key] = name
+        self.libraries.add("patterns.meta")
+        cmds = self.commands(p.items)
+        # (en el código de un patrón no rigen las opciones del dibujo: cada orden lleva todas las suyas)
+        for c in self.all_cmds(cmds):
+            for k, v in c.state.items():
+                if v != TIKZ_DEFAULTS[k] and not (k == "miter limit" and c.state.get("line join") != "miter"):
+                    c.opts.append(f"{k}={v}")
+            c.state = {}
+        code = "\n".join(self.render_cmds(cmds, "    "))
+        u = self.o.unit
+        if u != "cm":
+            code = f"    \\begin{{scope}}[x=1{u}, y=1{u}]\n{code}\n    \\end{{scope}}"
+        a, b, c, d, e, f = p.cm
+        w, h = self.n(p.width), self.n(p.height)
+        tfm = (f"cm={{{fmt(a, 6)},{fmt(b, 6)},{fmt(c, 6)},{fmt(d, 6)},({self.n(e)}{u},{self.n(f)}{u})}}")
+        self.declarations.append(
+            f"\\tikzdeclarepattern{{name={name}, type=colored,\n"
+            f"  bounding box={{(0{u},-{h}{u}) and ({w}{u},0{u})}}, tile size={{({w}{u},{h}{u})}},\n"
+            f"  tile transformation={{{tfm}}},\n  code={{\n{code}\n  }}}}")
+        return name
 
     def stroke_opts(self, st, stroke: Color, subpaths) -> tuple[list[str], dict[str, str]]:
         """The options of a stroke (its colour first) and its line settings, kept apart for hoisting."""
@@ -866,8 +904,9 @@ class Writer:
                 out.append("% Needs: " + " ".join(needs))
             if d.title:
                 out.append(f"% Title: {d.title}")
-        out.extend(self.declarations)
+        # (los colores antes: el código de un patrón puede usarlos)
         out.extend(colors)
+        out.extend(self.declarations)
         if popts:
             if sum(len(p) for p in popts) < 60 and not self.pics:
                 out.append(f"\\begin{{tikzpicture}}[{', '.join(popts)}]")

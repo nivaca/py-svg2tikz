@@ -13,6 +13,10 @@ source packages, ZIPs and RPMs, are on
   difference between the two pictures must not grow beyond its recorded
   value (`tests/data/visual-baseline.toml`, remade by `--baseline`). The
   bugs fixed in 0.3.0 would each have failed it.
+- Pattern fills become TikZ patterns (`patterns.meta`): the content of the
+  SVG's tile is converted like the rest and drawn as the tile, with its
+  size, transform and starting point (`--patterns flat` gives one colour,
+  as before).
 
 ## 0.3.0 (2026-11-30)
 

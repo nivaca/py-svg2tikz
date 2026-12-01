@@ -394,3 +394,17 @@ def test_greek_and_symbols():
     out = tikz('<text x="5" y="50">α × 3° ≤ ∞</text>')
     assert "\\ensuremath{\\alpha} \\ensuremath{\\times} 3\\textdegree{} \\ensuremath{\\leq} \\ensuremath{\\infty}" in out
     assert "α × 3°" in tikz('<text x="5" y="50">α × 3°</text>', unicode="keep")
+
+
+def test_pattern_fills():
+    body = ('<defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse">'
+            '<circle cx="5" cy="5" r="3" fill="red"/></pattern></defs>'
+            '<rect width="50" height="40" fill="url(#p)" stroke="black"/>')
+    out = tikz(body)
+    assert "\\tikzdeclarepattern{name=svgpattern1, type=colored," in out
+    assert "\\fill[red] (0.132,-0.132) circle[radius=0.079];" in out
+    assert re.search(r"\\draw\[pattern=svgpattern1(, [^\]]*)?\] \(0,1\.588\) rectangle", out)
+    flat = tikz(body, patterns="flat")
+    assert "tikzdeclarepattern" not in flat and "fill=red" in flat
+    # Con otra unidad, el código del mosaico va en su escala
+    assert "\\begin{scope}[x=1mm, y=1mm]" in tikz(body, unit="mm")

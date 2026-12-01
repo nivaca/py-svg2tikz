@@ -1,12 +1,6 @@
 % Converted from 05-transparency.svg by py-svg2tikz 0.3.0
 % Needs: \usepackage{tikz} \usetikzlibrary{fadings}
 % Title: Transparency: translucent circles, group opacity, fading gradients, an even-odd star
-\pgfdeclareradialshading{svgshade1}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,0.9608,0.6157); rgb(0.01bp)=(1,0.9608,0.6157); rgb(9.79bp)=(1,0.702,0); rgb(16.32bp)=(1,0.4353,0); rgb(50bp)=(1,0.4353,0)}
-\pgfdeclareradialshading{svgshade2}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(9.79bp)=(0.8,0.8,0.8); rgb(16.32bp)=(0,0,0); rgb(50bp)=(0,0,0)}
-\pgfdeclarefading{svgfade1}{\pgfuseshading{svgshade2}}
-\pgfdeclareverticalshading{svgshade4}{100bp}{rgb(0bp)=(0.0824,0.3961,0.7529); rgb(25bp)=(0.0824,0.3961,0.7529); rgb(75bp)=(0.0824,0.3961,0.7529); rgb(100bp)=(0.0824,0.3961,0.7529)}
-\pgfdeclareverticalshading{svgshade5}{100bp}{rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)}
-\pgfdeclarefading{svgfade2}{\pgfuseshading{svgshade5}}
 \definecolor{c90A4AE}{HTML}{90A4AE}
 \definecolor{cB71C1C}{HTML}{B71C1C}
 \definecolor{cE53935}{HTML}{E53935}
@@ -17,6 +11,12 @@
 \definecolor{c8E24AA}{HTML}{8E24AA}
 \definecolor{cFB8C00}{HTML}{FB8C00}
 \definecolor{c5E35B1}{HTML}{5E35B1}
+\pgfdeclareradialshading{svgshade1}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,0.9608,0.6157); rgb(0.01bp)=(1,0.9608,0.6157); rgb(9.79bp)=(1,0.702,0); rgb(16.32bp)=(1,0.4353,0); rgb(50bp)=(1,0.4353,0)}
+\pgfdeclareradialshading{svgshade2}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(9.79bp)=(0.8,0.8,0.8); rgb(16.32bp)=(0,0,0); rgb(50bp)=(0,0,0)}
+\pgfdeclarefading{svgfade1}{\pgfuseshading{svgshade2}}
+\pgfdeclareverticalshading{svgshade4}{100bp}{rgb(0bp)=(0.0824,0.3961,0.7529); rgb(25bp)=(0.0824,0.3961,0.7529); rgb(75bp)=(0.0824,0.3961,0.7529); rgb(100bp)=(0.0824,0.3961,0.7529)}
+\pgfdeclareverticalshading{svgshade5}{100bp}{rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)}
+\pgfdeclarefading{svgfade2}{\pgfuseshading{svgshade5}}
 \begin{tikzpicture}[line width=1.51pt, miter limit=4]
   \draw[c90A4AE, line width=4.52pt] (0,3.704) -- (14.287,3.704);
   \draw[c90A4AE, line width=4.52pt] (7.408,7.408) -- (7.408,0);

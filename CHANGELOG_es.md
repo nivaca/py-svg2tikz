@@ -14,6 +14,10 @@ fuente, ZIP y RPM, están en
   crecer más allá de su valor guardado (`tests/data/visual-baseline.toml`,
   que rehace `--baseline`). Los errores corregidos en 0.3.0 la habrían
   hecho fallar, cada uno.
+- Los rellenos con patrón pasan a patrones de TikZ (`patterns.meta`): el
+  contenido del mosaico del SVG se convierte como lo demás y se dibuja como
+  mosaico, con su tamaño, su transformación y su comienzo (`--patterns flat`
+  da un color, como antes).
 
 ## 0.3.0 (2026-11-30)
 

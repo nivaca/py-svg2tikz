@@ -198,6 +198,8 @@ def parser() -> argparse.ArgumentParser:
                     help="smart: xcolor names and \\definecolor (default); inline: rgb values in the options")
     sh.add_argument("--gradients", choices=("shade", "flat", "ignore"), default="shade",
                     help="gradients as PGF shadings (default), as one colour, or left out")
+    sh.add_argument("--patterns", choices=("tile", "flat"), default="tile",
+                    help="pattern fills as TikZ patterns made of the SVG's tile (default), or as one colour")
     sh.add_argument("--markers", choices=("arrows", "ignore"), default="arrows",
                     help="markers as arrows.meta tips (default) or left out")
     sh.add_argument("--no-pics", action="store_true", help="repeat what <use> repeats instead of making pics")
@@ -270,7 +272,7 @@ def options_from(args) -> Options:
         merge_paths=not args.no_merge_paths, shapes=not args.no_shapes, styles=not args.no_styles,
         style_threshold=max(2, args.style_threshold), hoist=not args.no_hoist, text=args.text,
         text_mode=args.texmode, text_mode_attribute=args.texmode_attribute, subsup=args.subsup, unicode=args.unicode,
-        font_size=args.font_size, fonts="none" if args.no_font_family else "map", gradients=args.gradients,
+        font_size=args.font_size, fonts="none" if args.no_font_family else "map", gradients=args.gradients, patterns=args.patterns,
         markers=args.markers, images=args.images, image_dir=args.image_dir, pics=not args.no_pics,
         comments=not args.no_comments, colors=args.colors, scale_lines=not args.no_scale_lines,
         scale_text=not args.no_scale_text, only_id=args.id, tolerance=args.tolerance,

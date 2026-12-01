@@ -42,6 +42,27 @@ class Gradient:
 
 
 @dataclass
+class Pattern:
+    """A pattern fill: the content of one tile (already in output units, y up, its corner at the origin), the
+    tile's size, and the transform that places the tiles (rotation, skew, and where the first tile starts)."""
+
+    key: str  # el id del patrón, más lo que lo hace distinto (para declararlo una vez)
+    items: list
+    width: float
+    height: float
+    cm: tuple  # (a, b, c, d, e, f)
+
+    def average(self):
+        """A single colour for when the pattern can't be drawn: the first fill or stroke of its content."""
+        for it in self.items:
+            st = getattr(it, "style", None)
+            for paint in (getattr(st, "fill", None), getattr(st, "stroke", None)):
+                if isinstance(paint, Color):
+                    return paint
+        return Color(0.5, 0.5, 0.5)
+
+
+@dataclass
 class Marker:
     """An arrow tip for TikZ, guessed from an SVG marker."""
 
@@ -100,6 +121,11 @@ class PathItem(Item):
                 setattr(g, attr, Gradient(paint.kind, paint.stops, m.apply(paint.p1), m.apply(paint.p2),
                                           m.apply(paint.focus) if paint.focus else None, paint.spread,
                                           m.apply(paint.p3) if paint.p3 else None, paint.obb))
+            elif isinstance(paint, Pattern):
+                # (el mosaico empieza donde empezaba, movido con el trazado)
+                a, b, c, d, e, f = paint.cm
+                setattr(g, attr, Pattern(paint.key + f"|{dx},{dy}", paint.items, paint.width, paint.height,
+                                         (a, b, c, d, e + dx, f + dy)))
         self.subpaths = transform_subpaths(self.subpaths, m)
         return self
 
