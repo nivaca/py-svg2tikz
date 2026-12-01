@@ -161,7 +161,7 @@ Fue desarrollado en Fedora 45, con Python 3.14, uv, pytest, ruff, TeX Live 2026,
 
 El código está en Codeberg (https://codeberg.org/nivaca/py-svg2tikz) y en GitHub
 (https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP, RPM,
-AppImage e instaladores para Windows y macOS (que hace GitHub tras cada etiqueta), todos firmados. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz) y cada versión en Zenodo.
+AppImage e instaladores para Windows y macOS, todos firmados. Los instaladores ya no salen con cada versión: desde diciembre de 2026 solo se hacen cuando el autor los pide (`tools/release.py --installers` arranca en GitHub el flujo que los construye sobre la etiqueta y luego los firma); quien no los halle en una versión toma los de una anterior o instala desde el código. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz) y cada versión en Zenodo.
 
 La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con el RPM). Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
 `pipx install py-svg2tikz` (con `[text]` para fontTools). Desde el código: `uv run py-svg2tikz dibujo.svg`.
