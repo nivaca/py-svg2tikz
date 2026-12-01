@@ -255,7 +255,11 @@ class Window(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidget(self.panel)
         scroll.setWidgetResizable(True)
-        scroll.setMinimumWidth(330)
+        # Sin barra horizontal: el panel se acomoda al ancho, nunca queda tapado a la derecha; y no puede ser más
+        # estrecho que lo que necesita (más la barra vertical)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        bar = scroll.verticalScrollBar().sizeHint().width()
+        scroll.setMinimumWidth(self.panel.minimumSizeHint().width() + bar + 2 * scroll.frameWidth())
         self.svg_view = ImageView()
         self.svg_view.setToolTip(tr("Click an element to convert only it; the wheel zooms, a drag moves, a "
                                     "double click fits"))
@@ -296,7 +300,9 @@ class Window(QMainWindow):
         main = QSplitter(Qt.Orientation.Horizontal)
         main.addWidget(scroll)
         main.addWidget(right)
-        main.setSizes([360, 920])
+        main.setSizes([max(360, scroll.minimumWidth()), 920])
+        main.setCollapsible(0, False)
+        main.setCollapsible(1, False)
         self.setCentralWidget(main)
         self.size_label = QLabel()
         self.statusBar().addPermanentWidget(self.size_label)
@@ -405,6 +411,8 @@ class Window(QMainWindow):
         row = QHBoxLayout()
         row.addWidget(QLabel(tr("Preset:")))
         self.preset_box = QComboBox()
+        self.preset_box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.preset_box.setMinimumContentsLength(12)
         self.preset_box.addItem(tr("(my saved defaults)"), None)
         self.preset_box.addItem(tr("(the usual values)"), "")
         for name, (path, builtin) in settings.presets().items():
@@ -414,6 +422,10 @@ class Window(QMainWindow):
         self.preset_box.setCurrentIndex(max(0, self.preset_box.findData(self.preset)))
         self.preset_box.activated.connect(lambda i: self.use_preset(self.preset_box.itemData(i)))
         row.addWidget(self.preset_box, 1)
+        lay.addLayout(row)
+        # (los botones, en una fila aparte: junto a la lista no cabían en un panel estrecho)
+        row = QHBoxLayout()
+        row.addStretch(1)
         save = QPushButton(tr("Save…"))
         save.setToolTip(tr("Save these settings as a preset"))
         save.clicked.connect(self.save_preset)
@@ -428,6 +440,9 @@ class Window(QMainWindow):
         for title, group in opt.GROUPS:
             box = QGroupBox(tr(title))
             form = QFormLayout(box)
+            # Estrecho, el rótulo pasa encima de su campo en lugar de empujarlo fuera
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
             for s in group:
                 w = self.control(s)
                 if s.tip:
@@ -453,6 +468,9 @@ class Window(QMainWindow):
             w.toggled.connect(lambda on, s=s: self.changed(s.key, (not on) if s.invert else on))
         elif s.kind == "choice":
             w = QComboBox()
+            # (una lista larga no ensancha el panel)
+            w.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            w.setMinimumContentsLength(8)
             for c in s.choices:
                 w.addItem(c if c else tr("(as the canvas setting says)"), c)
             w.setCurrentIndex(max(0, w.findData(value)))

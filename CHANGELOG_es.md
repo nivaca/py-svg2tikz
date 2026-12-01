@@ -5,6 +5,13 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Sin publicar
+
+- El panel de ajustes de la ventana, estrechado arrastrando su borde, ya no
+  tapa lo que tiene: sus botones van en una fila propia, las listas largas
+  se encogen, los rótulos pasan encima de sus campos y el panel se detiene
+  en el ancho que necesita.
+
 ## 0.4.1 (2026-12-01)
 
 - Los programas de fuera se hallan donde los hallaría una terminal.

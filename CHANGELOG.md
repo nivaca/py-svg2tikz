@@ -5,6 +5,13 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Unreleased
+
+- The window's settings panel, narrowed by dragging its border, no longer
+  cuts off what it holds: its buttons have a row of their own, the long
+  lists shrink, labels go above their fields, and the panel stops at the
+  width it needs.
+
 ## 0.4.1 (2026-12-01)
 
 - Outside programs are found where a terminal would find them. Opened from

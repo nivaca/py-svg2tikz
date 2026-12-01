@@ -298,3 +298,20 @@ def test_preview_is_drawn_again_sharper(app, window):
     first = window.tikz_view.image.width()
     window.sharper_tikz(first * 3)
     assert wait(app, lambda: window.tikz_view.image.width() == first * 3, 60)
+
+
+def test_the_settings_panel_is_never_cut(app, window):
+    from PySide6.QtCore import Qt
+
+    window.resize(1300, 800)
+    window.show()
+    app.processEvents()
+    main = window.centralWidget()
+    scroll = main.widget(0)
+    assert scroll.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    # Arrastrado hasta el borde: el panel se queda en lo que necesita, con todo a la vista
+    main.setSizes([10, 1290])
+    app.processEvents()
+    assert scroll.width() >= scroll.minimumWidth() > 0
+    assert window.panel.width() >= window.panel.minimumSizeHint().width()
+    assert not main.isCollapsible(0)
