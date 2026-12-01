@@ -58,7 +58,7 @@
 
 3. The installers for Windows and macOS are not published: since
    December 2026 no release has them, on GitHub or on Codeberg, and
-   `tools/release.py --installers` is not run. Whoever needs one builds
+   `tools/release.py` has no step for them. Whoever needs one builds
    it from the source on that system, with `tools/bundle-installer.py`
    (see "Installation" in the README): an Inno Setup installer for Windows
    x64, or a `.dmg` for macOS on Apple Silicon or on Intel (macOS 14 or

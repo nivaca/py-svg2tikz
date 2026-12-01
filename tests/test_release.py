@@ -1,6 +1,6 @@
 """La versión es la misma en pyproject.toml, __init__.py y el spec; release.py guarda en dist/ solo lo que debe, hace
-la AppImage y firma los instaladores de Windows y macOS, cuyos nombres son los que hacen tools/bundle-installer.py y
-.github/workflows/installers.yml; los lanzadores eligen entre la ventana y la línea de órdenes."""
+la AppImage y no publica los instaladores de Windows y macOS, que hacen tools/bundle-installer.py y, para
+comprobarlos, .github/workflows/installers.yml; los lanzadores eligen entre la ventana y la línea de órdenes."""
 
 import argparse
 import importlib.util
@@ -106,7 +106,7 @@ def test_the_release_builds_and_signs_the_appimage(tmp_path, monkeypatch):
         if not no_appimage:
             assert f"{release.APPIMAGE}.asc" in r.files
     text = (ROOT / "tools" / "release.py").read_text()
-    assert '"--no-appimage"' in text and '"--installers"' in text
+    assert '"--no-appimage"' in text and '"--installers"' not in text  # (los instaladores no se publican)
 
 
 @pytest.mark.skipif(not shutil.which("uv"), reason="uv not installed")
@@ -155,8 +155,9 @@ def test_installer_tool():
     assert set(bundle.TRIPLES.values()) == set(bundle.PBS_SHA256)
     assert all(re.fullmatch(r"[0-9a-f]{64}", h) for h in bundle.PBS_SHA256.values())
     assert bundle.PYTHON_MINOR == "3.14"
-    assert bundle.OUTPUT == ROOT / release.CI_OUT  # (en build/, nunca en dist/)
-    assert sorted(f"{release.CI_OUT}/{bundle.name(*key)}" for key in bundle.TRIPLES) == sorted(release.CI_INSTALLERS)
+    assert bundle.OUTPUT == ROOT / "build" / "installers"  # (en build/, nunca en dist/)
+    assert sorted(bundle.name(*key).rsplit(f"{release.VERSION}-", 1)[1] for key in bundle.TRIPLES) == [
+        "macos-arm64.dmg", "macos-x86_64.dmg", "windows-x64-setup.exe"]
     plist = bundle.info_plist()
     assert plist["LSMinimumSystemVersion"] == "14.0" and plist["CFBundleExecutable"] == "py-svg2tikz"
     assert plist["CFBundleShortVersionString"] == release.VERSION
@@ -193,23 +194,21 @@ def test_windows_installer_script():
         assert f"/D{define}=" in tool_text, define
 
 
-def test_workflow_and_release_agree():
-    """The workflow makes, tests and uploads the installers release.py --installers looks for."""
+def test_workflow_only_checks_the_installers():
+    """The workflow makes, installs and tries the installers, and keeps them as artifacts, never in a release."""
     workflow = (ROOT / ".github" / "workflows" / "installers.yml").read_text()
-    # (solo a mano, no con cada etiqueta: release.py --installers lo arranca sobre ella)
+    # (solo a mano: ni las etiquetas ni release.py lo arrancan)
     assert "workflow_dispatch:" in workflow and "push:" not in workflow and "tags:" not in workflow
-    assert '"gh", "workflow", "run", "installers.yml", "--ref", TAG' in (ROOT / "tools" / "release.py").read_text()
-    assert {p.rsplit(f"{release.VERSION}-", 1)[1] for p in release.CI_INSTALLERS} == {
-        "windows-x64-setup.exe", "macos-arm64.dmg", "macos-x86_64.dmg"}
+    assert "installers.yml" not in (ROOT / "tools" / "release.py").read_text()
     assert "*-windows-x64-setup.exe" in workflow and "*-macos-${{ matrix.arch }}.dmg" in workflow
     assert "--system windows --output build/installers" in workflow
     assert "--system macos --arch ${{ matrix.arch }} --output build/installers" in workflow
     assert "arch: arm64" in workflow and "arch: x86_64" in workflow and "macos-15-intel" in workflow
     # Cada instalador se instala, se prueba y se quita
-    assert "-s packaging\\installer\\check.py" in workflow and "-s packaging/installer/check.py" in workflow
+    assert "-s packaging\installer\check.py" in workflow and "-s packaging/installer/check.py" in workflow
     assert "--version" in workflow and "tests/data/showcase.svg" in workflow and "unins000.exe" in workflow
-    # La versión se espera (la hace release.py), nunca se hace aquí
-    assert "isDraft" in workflow and "gh release upload" in workflow and "gh release create" not in workflow
+    # Nada se sube a una versión
+    assert "upload-artifact" in workflow and "gh release" not in workflow and "contents: read" in workflow
     assert "signpath" not in workflow.lower()
 
 

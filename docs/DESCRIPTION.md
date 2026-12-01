@@ -573,9 +573,10 @@ have the wheel, the source, the ZIP, the RPM, the AppImage and the
 manuals, and no installer for Windows or macOS. Whoever wants one builds
 it on that system from the source, with `tools/bundle-installer.py`, as
 the README explains; it needs Python 3.14, uv and, on Windows, Inno Setup,
-and the installer made so carries no signature of mine. The workflow that
-builds them stays, run by hand on a branch, only to check that they still
-build.
+and the installer made so carries no signature of mine. The option
+`--installers` of the release script went away, and with it the job of the
+workflow that added them to a release; the workflow stays, run by hand on
+a branch, only to check that they still build.
 
 Testing
 -------

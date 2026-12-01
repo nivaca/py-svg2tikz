@@ -8,14 +8,9 @@ al final, el depósito en Zenodo.
     uv run python tools/release.py [--notes TEXT | --notes-file FILE] [--no-rpm | --no-copr] [--pypi]
                                    [--no-build] [--no-appimage] [--no-tests] [--redo] [--only github|codeberg]
                                    [--no-zenodo | --zenodo-draft] [--dry-run] [--yes]
-    uv run python tools/release.py --installers [--dry-run] [--yes]
 
-Los instaladores de Windows y macOS ya no se hacen solos con cada versión: solo cuando se piden. Los hace
-GitHub, en sus propias máquinas (.github/workflows/installers.yml, con tools/bundle-installer.py, que ya no arranca con la etiqueta), y los
-añade a la versión; --installers arranca ese workflow sobre la etiqueta si la versión aún no los tiene, espera
-a que termine, los descarga a build/installers/, los firma aquí (ARCHIVO.asc,
-SHA256SUMS-installers y su firma), comprueba cada firma solo con la clave publicada, adjunta las firmas a la
-versión de GitHub y los instaladores con sus firmas a la de Codeberg (por su API), y borra build/installers/.
+Los instaladores para Windows y macOS no se publican: quien quiera uno lo hace en su sistema con
+tools/bundle-installer.py.
 
 Los pasos, en orden:
 
@@ -73,24 +68,6 @@ SDIST = f"{OUT}/py_svg2tikz-{VERSION}.tar.gz"
 ZIP = f"{OUT}/{NAME}-{VERSION}.zip"
 KEPT = ((SDIST, "py_svg2tikz-*.tar.gz"), (ZIP, f"{NAME}-*.zip"))
 APPIMAGE = f"{OUT}/{NAME}-{VERSION}-x86_64.AppImage"  # (tools/bundle-appimage.py; nunca en dist/)
-# Windows and macOS: made by GitHub (.github/workflows/installers.yml), fetched and signed here by --installers
-CI_OUT = "build/installers"
-CI_INSTALLERS = [f"{CI_OUT}/{name}" for name in (
-    f"{NAME}-{VERSION}-windows-x64-setup.exe",
-    f"{NAME}-{VERSION}-macos-arm64.dmg",
-    f"{NAME}-{VERSION}-macos-x86_64.dmg",
-)]
-CI_SUMS = f"{CI_OUT}/SHA256SUMS-installers"
-# Wait for the run of installers.yml started by hand on the tag ($1) of the repository $2, and say how each job
-# ended (a job of tests may fail while the installers are made: the download that follows is what counts)
-WAIT_INSTALLERS = r"""
-sleep 20
-id=$(gh run list --repo "$2" --workflow installers.yml --branch "$1" --event workflow_dispatch --limit 1 \
-     --json databaseId --jq '.[0].databaseId')
-[ -n "$id" ] || { echo "no run of installers.yml for $1"; exit 1; }
-gh run watch "$id" --repo "$2" --interval 60 > /dev/null
-gh run view "$id" --repo "$2" --json jobs --jq '.jobs[] | "  \(.name): \(.conclusion)"'
-"""
 SPEC = f"packaging/{NAME}.spec"
 PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
@@ -360,54 +337,8 @@ class Release:
         self.plan("Codeberg: make the release (or complete it) and attach the files, by its API", sys.executable,
                   "tools/release.py", "--codeberg-publish", repo, "--notes", self.notes(), *self.files)
 
-    def installers(self):
-        """--installers: those of Windows and macOS, from the release on GitHub (made by installers.yml) to the
-        one on Codeberg, each signed here, with the signatures attached to both."""
-        self.forges = ["github", "codeberg"]
-        for tool in ("gh", "gpg"):
-            if not shutil.which(tool):
-                sys.exit(f"release.py: {tool} is not installed")
-        if not codeberg_token():
-            sys.exit("release.py: no Codeberg token ($CODEBERG_TOKEN, or the login codeberg of "
-                     "~/.config/tea/config.yml)")
-        key = signing_key()
-        if not key or subprocess.run(["gpg", "--batch", "--list-secret-keys", key],
-                                     capture_output=True).returncode != 0:
-            sys.exit(f"release.py: the signing key {key or '(none pinned)'} is not in this machine's gpg keyring")
-        if not (ROOT / PUBLIC_KEY).is_file():
-            sys.exit(f"release.py: there is no {PUBLIC_KEY}, the public key published with the release")
-        repos = self.repos()
-        # Deben estar ya en la versión de GitHub: installers.yml los sube al terminar
-        names = [Path(f).name for f in CI_INSTALLERS]
-        on_github = self.read("gh", "release", "view", TAG, "--repo", repos["github"], "--json", "assets",
-                              "--jq", ".assets[].name", check=False).split("\n")
-        missing = [n for n in names if n not in on_github]
-        if missing:
-            # (installers.yml ya no arranca con la etiqueta: se arranca aquí, sobre ella, y se espera; si algo
-            # faltara después, la descarga de abajo falla y lo dice)
-            self.plan(f"Start installers.yml on GitHub for {TAG} (the release lacks {', '.join(missing)})",
-                      "gh", "workflow", "run", "installers.yml", "--ref", TAG, "--repo", repos["github"])
-            self.plan("Wait for it to finish (half an hour or so; it attaches the installers to the release)",
-                      "bash", "-c", WAIT_INSTALLERS, "wait", TAG, repos["github"])
-        patterns = [a for n in names for a in ("--pattern", n)]
-        self.plan("Download the installers from GitHub", "gh", "release", "download", TAG, *patterns, "--dir",
-                  CI_OUT, "--clobber", "--repo", repos["github"])
-        # Se firman aquí, como los demás archivos de la versión, con sus propias sumas
-        self.plan("Sign the installers, and check each signature with the published key", sys.executable,
-                  "tools/sign_release.py", "--key", key, "--public", PUBLIC_KEY, "--sums", CI_SUMS, *CI_INSTALLERS)
-        signatures = [f"{f}.asc" for f in CI_INSTALLERS] + [CI_SUMS, f"{CI_SUMS}.asc"]
-        self.plan("GitHub: attach their signatures to the release", "gh", "release", "upload", TAG, *signatures,
-                  "--clobber", "--repo", repos["github"])
-        self.files = CI_INSTALLERS + signatures
-        self.codeberg(repos["codeberg"])
-        # (both forges have them now, signed: no copy is kept here)
-        self.plan("Delete the installers from build/ (the forges have them)", "rm", "-rf", CI_OUT)
-        self.run_plan()
-
     def __call__(self):
         a = self.args
-        if a.installers:
-            return self.installers()
         self.forges = [a.only] if a.only else ["github", "codeberg"]
         a.rpm = not a.no_rpm
         self.files = ([WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE]) + ([rpm()] if a.rpm else [])
@@ -469,10 +400,6 @@ def main(argv=None):
     parser.add_argument("--pypi", action="store_true", help="also upload to PyPI ($UV_PUBLISH_TOKEN)")
     parser.add_argument("--no-build", action="store_true", help="use the files already in build/")
     parser.add_argument("--no-appimage", action="store_true", help="without the AppImage")
-    parser.add_argument("--installers", action="store_true",
-                        help="only the installers for Windows and macOS: made on GitHub by installers.yml (started here "
-                             "on the tag if the release lacks them), signed here, "
-                             "attach their signatures there and copy all to the release on Codeberg")
     parser.add_argument("--no-tests", action="store_true", help="don't run the tests first")
     parser.add_argument("--redo", action="store_true", help=f"move {TAG} to HEAD and replace the files")
     parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")

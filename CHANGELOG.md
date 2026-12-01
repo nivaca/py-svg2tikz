@@ -10,7 +10,9 @@ source packages, ZIPs and RPMs, are on
 - The installers for Windows and macOS are no longer published with the
   releases. Whoever needs one builds it on that system from the source,
   with `tools/bundle-installer.py` (see "Installation" in the README); it
-  carries no signature of mine.
+  carries no signature of mine. `tools/release.py --installers` is gone,
+  and the workflow that builds them, run only by hand, keeps them as
+  artifacts and no longer adds them to a release.
 
 ## 0.5.1 (2026-12-01)
 

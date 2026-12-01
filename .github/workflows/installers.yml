@@ -5,10 +5,10 @@
 #   Windows   py-svg2tikz-VERSION-windows-x64-setup.exe   (Inno Setup)
 #   macOS     py-svg2tikz-VERSION-macos-arm64.dmg, -macos-x86_64.dmg
 #
-# The installers are not published any more: whoever wants one builds it on
-# that system with tools/bundle-installer.py. This workflow is run only by hand
-# ("Run workflow"), on a branch, to check that they still build; they are only
-# kept as artifacts of the run. (The AppImage, for Linux, is made and signed by
+# The installers are not published: whoever wants one builds it on that
+# system with tools/bundle-installer.py. This workflow is run only by hand
+# ("Run workflow"), on a branch, to check that they still build; they are kept
+# only as artifacts of the run, never added to a release. (The AppImage, for Linux, is made and signed by
 # tools/release.py.)
 
 name: installers
@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write             # (to add them to the release)
+  contents: read              # (nothing is published from here)
 
 jobs:
   windows:
@@ -128,33 +128,3 @@ jobs:
         with:
           name: installer-macos-${{ matrix.arch }}
           path: build/installers/*.dmg
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: [windows, macos]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: installer-*
-          path: installers
-          merge-multiple: true
-      - name: Add them to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          # tools/release.py hace la versión (con los archivos firmados) después de subir la etiqueta:
-          # aquí se la espera, publicada, y nunca se hace, o las dos se harían a la vez
-          draft=""
-          for i in $(seq 1 120); do
-            draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
-            [ "$draft" = false ] && break
-            sleep 30
-          done
-          if [ "$draft" != false ]; then
-            echo "There is no release of $TAG after an hour: make it with tools/release.py, then run this again."
-            exit 1
-          fi
-          gh release upload "$TAG" installers/* --clobber
