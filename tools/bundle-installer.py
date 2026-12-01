@@ -20,6 +20,10 @@ uv.lock:
   /Applications/py-svg2tikz.app/Contents/MacOS/py-svg2tikz dibujo.svg -o dibujo.tex. Necesita macOS (hdiutil
   y codesign, para una firma ad hoc).
 
+Los instaladores no se publican con las versiones: quien quiera uno lo hace con este guion en Windows o en
+macOS, desde el código, con Python 3.14, uv e internet (y en Windows, Inno Setup). No llevan firma GPG ni
+Authenticode. .github/workflows/installers.yml, corrido a mano, comprueba que todavía se hacen.
+
 Los paquetes de Python se instalan con el Python del instalador cuando este corre en el sistema para el que es
 (así se hace en GitHub, en .github/workflows/installers.yml); en otro sistema, con --stage-only, uv los instala
 para esa plataforma, y queda solo la carpeta del instalador, para revisarla. El Python se descarga la primera

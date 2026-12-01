@@ -207,13 +207,26 @@ fontconfig, y `--check` una instalación de LaTeX.
   abre la ventana; con otros es la línea de órdenes
   (`./py-svg2tikz-0.4.0-x86_64.AppImage dibujo.svg -o dibujo.tex`).
 
-* **Instaladores para Windows y macOS**, también con su propio Python:
+* **Instaladores para Windows y macOS**, también con su propio Python. No
+  están en las versiones publicadas: quien necesite uno lo hace desde el
+  código, en ese mismo sistema, con Python 3.14,
+  [uv](https://docs.astral.sh/uv/) y conexión a internet (el guion descarga
+  el Python que lleva dentro), y en Windows también
+  [Inno Setup](https://jrsoftware.org/isinfo.php):
+
+  ```bash
+  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  cd py-svg2tikz
+  uv run python tools/bundle-installer.py --system windows   # o: --system macos
+  ```
+
+  Deja en `build/installers/` o bien
   `py-svg2tikz-VERSIÓN-windows-x64-setup.exe` (no pide permisos de
   administrador; pone la ventana en el menú Inicio y `py-svg2tikz` en el
-  PATH), y `py-svg2tikz-VERSIÓN-macos-arm64.dmg` o `-macos-x86_64.dmg`
-  (macOS 14 o posterior; la aplicación se arrastra a Aplicaciones). No los
-  firma Microsoft ni Apple, así que el sistema pregunta antes de la
-  primera vez.
+  PATH), o bien `py-svg2tikz-VERSIÓN-macos-arm64.dmg` (`-macos-x86_64.dmg`
+  en un Mac con Intel; macOS 14 o posterior; la aplicación se arrastra a
+  Aplicaciones). Un instalador así no lleva firma mía, ni de Microsoft ni
+  de Apple, de modo que el sistema pregunta antes de la primera vez.
 
 * **Desde el código fuente**, con [uv](https://docs.astral.sh/uv/):
 
@@ -226,8 +239,8 @@ fontconfig, y `--check` una instalación de LaTeX.
 Cada versión está en las publicaciones de
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): la rueda, el
-paquete fuente, un ZIP del código, el RPM, la AppImage, los instaladores
-y los dos manuales, todos firmados (véase «Firmas»).
+paquete fuente, un ZIP del código, el RPM, la AppImage y los dos
+manuales, todos firmados (véase «Firmas»).
 
 Uso
 ---

@@ -508,12 +508,12 @@ installed would.
 
 The installers for Windows (made with Inno Setup) and macOS (a disk image
 with the application) can only be built on those systems, so GitHub
-builds them after each tag. Each is installed there, asked for its
+built them after each tag. Each was installed there, asked for its
 version, made to convert a drawing, and removed; then `tools/release.py
---installers` downloads them, signs them with my key, checks the
-signatures with only the published key, and adds them to both releases.
+--installers` downloaded them, signed them with my key, checked the
+signatures with only the published key, and added them to both releases.
 They are not signed by Microsoft or Apple, which needs certificates I
-don't have.
+don't have. This changed twice afterwards (stage 22).
 
 20. Finding LaTeX
 -----------------
@@ -565,8 +565,17 @@ windows for one program were one too many: now the direction is chosen at
 the left end of the toolbar, and the same window changes its layout. The
 TikZ side became a panel, kept in a stack with the other; when the window
 is rebuilt (another language), the panel is made again with the code it
-had. The installers for Windows and macOS, too, are no longer made with
-every release, only when I want them.
+had. The installers for Windows and macOS, too, were no longer made with
+every release, only when I wanted them.
+
+The same day I went further: they are not published at all. The releases
+have the wheel, the source, the ZIP, the RPM, the AppImage and the
+manuals, and no installer for Windows or macOS. Whoever wants one builds
+it on that system from the source, with `tools/bundle-installer.py`, as
+the README explains; it needs Python 3.14, uv and, on Windows, Inno Setup,
+and the installer made so carries no signature of mine. The workflow that
+builds them stays, run by hand on a branch, only to check that they still
+build.
 
 Testing
 -------

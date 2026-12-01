@@ -5,6 +5,13 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Unreleased
+
+- The installers for Windows and macOS are no longer published with the
+  releases. Whoever needs one builds it on that system from the source,
+  with `tools/bundle-installer.py` (see "Installation" in the README); it
+  carries no signature of mine.
+
 ## 0.5.1 (2026-12-01)
 
 - The window converts both ways in itself: the direction is chosen at the

@@ -56,26 +56,18 @@
    window when it gets no arguments or a single `.svg`/`.svgz`; with
    anything else it is the command line.
 
-3. The installers for Windows and macOS are no longer made for each
-   release, only when wanted. They are made by GitHub
-   (`.github/workflows/installers.yml`, with `tools/bundle-installer.py`,
-   which the tag no longer starts): an Inno Setup installer for Windows
-   x64 and a `.dmg` for macOS on Apple Silicon and on Intel (macOS 14 or
-   later). Each is installed, tried and removed there, and then added to
-   the release. The command below starts the workflow on the tag when the
-   release lacks them, waits for it, then signs them and copies them to
-   Codeberg:
+3. The installers for Windows and macOS are not published: since
+   December 2026 no release has them, on GitHub or on Codeberg, and
+   `tools/release.py --installers` is not run. Whoever needs one builds
+   it from the source on that system, with `tools/bundle-installer.py`
+   (see "Installation" in the README): an Inno Setup installer for Windows
+   x64, or a `.dmg` for macOS on Apple Silicon or on Intel (macOS 14 or
+   later), in `build/installers/`, with no signature of mine.
 
-   ```bash
-   uv run python tools/release.py --installers
-   ```
-
-   This downloads them into `build/installers/`, signs each one and
-   `SHA256SUMS-installers`, checks every signature with only the
-   published key, attaches the signatures to the GitHub release, attaches
-   the installers and their signatures to the Codeberg release (by its
-   API) and deletes `build/installers/`. The release is not finished until
-   this is done.
+   To check that they still build, `.github/workflows/installers.yml` can
+   be run by hand on a branch ("Run workflow" on GitHub, never on a tag):
+   it builds each one on its system, installs it, tries it and removes
+   it, and keeps them only as artifacts of the run.
 
 ## The remote
 

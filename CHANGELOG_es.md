@@ -5,6 +5,13 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Sin publicar
+
+- Los instaladores para Windows y macOS ya no se publican con las
+  versiones. Quien necesite uno lo hace en ese sistema desde el código,
+  con `tools/bundle-installer.py` (véase «Instalación» en el README); no
+  lleva firma mía.
+
 ## 0.5.1 (2026-12-01)
 
 - La ventana convierte en las dos direcciones ella misma: la dirección se

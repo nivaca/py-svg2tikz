@@ -5,16 +5,16 @@
 #   Windows   py-svg2tikz-VERSION-windows-x64-setup.exe   (Inno Setup)
 #   macOS     py-svg2tikz-VERSION-macos-arm64.dmg, -macos-x86_64.dmg
 #
-# With each tag that is pushed, they are added to the release of the tag once
-# tools/release.py has published it (it is waited for, never made here); then
-# tools/release.py --installers signs them and copies them to Codeberg. Run by
-# hand ("Run workflow"), they are only kept as artifacts of the run. (The
-# AppImage, for Linux, is made and signed by tools/release.py.)
+# The installers are not published any more: whoever wants one builds it on
+# that system with tools/bundle-installer.py. This workflow is run only by hand
+# ("Run workflow"), on a branch, to check that they still build; they are only
+# kept as artifacts of the run. (The AppImage, for Linux, is made and signed by
+# tools/release.py.)
 
 name: installers
 
 on:
-  # (only by hand, no longer with each tag: tools/release.py --installers starts it on the tag)
+  # (only by hand, on a branch: the installers are not published)
   workflow_dispatch:
 
 permissions:

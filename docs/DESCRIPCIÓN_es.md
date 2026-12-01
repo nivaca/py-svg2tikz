@@ -26,7 +26,7 @@ La versión 0.4.0 convierte lo que antes solo se avisaba: patrones, máscaras, m
 texto sobre un trazado, texto fluido de Inkscape, sombras y desenfoques. Añade las capas de Inkscape como
 diapositivas de Beamer, deformaciones que no son afines (perspectiva, onda, abombado), una ventana en la que se
 acerca el dibujo, se elige con un clic el elemento que se convierte y se edita el código, y comprobaciones visuales
-hechas por las pruebas mismas. Se distribuye también como AppImage y con instaladores para Windows y macOS.
+hechas por las pruebas mismas. Se distribuye también como AppImage, y trae un guion que hace instaladores para Windows y macOS.
 
 La versión 0.5.0 va también al revés, de TikZ a SVG (`py-tikz2svg`), con sus propios conjuntos de ajustes y una
 ventana donde el código se edita junto a su SVG.
@@ -161,7 +161,7 @@ Fue desarrollado en Fedora 45, con Python 3.14, uv, pytest, ruff, TeX Live 2026,
 
 El código está en Codeberg (https://codeberg.org/nivaca/py-svg2tikz) y en GitHub
 (https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP, RPM,
-AppImage e instaladores para Windows y macOS, todos firmados. Los instaladores ya no salen con cada versión: desde diciembre de 2026 solo se hacen cuando el autor los pide (`tools/release.py --installers` arranca en GitHub el flujo que los construye sobre la etiqueta y luego los firma); quien no los halle en una versión toma los de una anterior o instala desde el código. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz) y cada versión en Zenodo.
+AppImage y manuales, todos firmados. Los instaladores para Windows y macOS no se publican desde diciembre de 2026: quien necesite uno lo hace en ese sistema, desde el código, con `uv run python tools/bundle-installer.py --system windows` (o `--system macos`), que pide Python 3.14, uv, internet y, en Windows, Inno Setup, y lo deja en `build/installers/`, sin firma del autor. El flujo de GitHub que los construye se corre solo a mano, sobre una rama, para comprobar que todavía se hacen. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz) y cada versión en Zenodo.
 
 La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con el RPM). Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
 `pipx install py-svg2tikz` (con `[text]` para fontTools). Desde el código: `uv run py-svg2tikz dibujo.svg`.

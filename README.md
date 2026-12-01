@@ -221,13 +221,25 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
   it opens the window; with others it is the command line
   (`./py-svg2tikz-0.4.0-x86_64.AppImage drawing.svg -o drawing.tex`).
 
-* **Installers for Windows and macOS**, also with their own Python:
+* **Installers for Windows and macOS**, also with their own Python. They
+  are not in the releases: whoever needs one builds it from the source, on
+  that same system, with Python 3.14, [uv](https://docs.astral.sh/uv/) and
+  an internet connection (the script downloads the Python it puts inside),
+  and on Windows also [Inno Setup](https://jrsoftware.org/isinfo.php):
+
+  ```bash
+  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  cd py-svg2tikz
+  uv run python tools/bundle-installer.py --system windows   # or: --system macos
+  ```
+
+  It leaves in `build/installers/` either
   `py-svg2tikz-VERSION-windows-x64-setup.exe` (no administrator rights
   needed; it puts the window in the Start menu and `py-svg2tikz` in the
-  PATH), and `py-svg2tikz-VERSION-macos-arm64.dmg` or `-macos-x86_64.dmg`
-  (macOS 14 or later; the application is dragged to Applications). They
-  are not signed by Microsoft or Apple, so the system asks before the
-  first run.
+  PATH) or `py-svg2tikz-VERSION-macos-arm64.dmg` (`-macos-x86_64.dmg` on
+  an Intel Mac; macOS 14 or later; the application is dragged to
+  Applications). Such an installer carries no signature of mine, nor one
+  of Microsoft or Apple, so the system asks before the first run.
 
 * **From the source**, with [uv](https://docs.astral.sh/uv/):
 
@@ -240,8 +252,8 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
 Every version is in the releases on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): the wheel, the
-source package, a ZIP of the source, the RPM, the AppImage, the
-installers and the two manuals, each signed (see "Signatures").
+source package, a ZIP of the source, the RPM, the AppImage and the two
+manuals, each signed (see "Signatures").
 
 Use
 ---
