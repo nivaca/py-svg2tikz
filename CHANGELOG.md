@@ -52,7 +52,10 @@ source packages, ZIPs and RPMs, are on
   take them too, and a button goes back to the converted code); File >
   Convert a folder converts every SVG of a folder with the settings in use,
   each to a `.tex` beside it. The preview knows the libraries of patterns
-  and text on paths, and shows every layer of `--overlays`.
+  and text on paths, and shows every layer of `--overlays`. The previews
+  are drawn for the screen's real pixels, scaled smoothly, and drawn again
+  sharper (the SVG by Inkscape or rsvg-convert, the PDF of the TikZ
+  again) when they are zoomed in or the window grows.
 - Distortions that are not affine, after the other transformations:
   `--perspective F` narrows the top edge (or the bottom one), `--wave A[,L]`
   bends the drawing in a wave, `--bulge F` swells or pinches its middle.

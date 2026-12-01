@@ -52,6 +52,7 @@ class Worker:
         self.process: subprocess.Popen | None = None
         self.folder = Path(tempfile.mkdtemp(prefix="py-svg2tikz-gui-"))
         self.batch_stopped = False
+        self.last_pdf: tuple[int, Path] | None = None  # (pedido, PDF) de la última compilación
 
     def draw_svg(self, number: int, path: Path, width: int):
         """The SVG drawn by a full renderer (rsvg-convert or Inkscape), if there is one; by signals.svg_drawn."""
@@ -122,6 +123,20 @@ class Worker:
         if p is not None and p.poll() is None:
             p.kill()
 
+    def redraw(self, number: int, width: int):
+        """The last PDF of request NUMBER drawn again, WIDTH pixels wide (by signals.compiled), if it is kept."""
+        last = self.last_pdf
+        if last is None or last[0] != number:
+            return
+
+        def job():
+            if last[1].is_file():
+                image, error = render(last[1], width)
+                if not image.isNull():
+                    self.signals.compiled.emit(number, image, error)
+
+        self.slow.start(_Job(job))
+
     def compile(self, number: int, code: str, engine: str, width: int):
         """Compiles CODE (a standalone document) with ENGINE and draws its first page WIDTH pixels wide."""
         self.stop_compiling()
@@ -159,6 +174,13 @@ class Worker:
                 shutil.rmtree(work, ignore_errors=True)
                 return
             image, error = render(pdf, width)
+            # El PDF se guarda (solo el último), para dibujarlo más grande si se acerca la vista
+            kept = self.folder / f"last-{number}.pdf"
+            shutil.copyfile(pdf, kept)
+            for old in self.folder.glob("last-*.pdf"):
+                if old != kept:
+                    old.unlink(missing_ok=True)
+            self.last_pdf = (number, kept)
             shutil.rmtree(work, ignore_errors=True)
             self.signals.compiled.emit(number, image, error)
 

@@ -58,7 +58,10 @@ fuente, ZIP y RPM, están en
   convertido); Archivo > Convertir una carpeta convierte cada SVG de una
   carpeta con los ajustes en uso, cada uno en un `.tex` a su lado. La vista
   previa conoce las bibliotecas de los patrones y del texto sobre
-  trazados, y muestra todas las capas de `--overlays`.
+  trazados, y muestra todas las capas de `--overlays`. Las vistas previas
+  se dibujan para los píxeles reales de la pantalla, se escalan suavizadas
+  y vuelven a dibujarse más nítidas (el SVG con Inkscape o rsvg-convert,
+  el PDF del TikZ otra vez) cuando se acercan o la ventana crece.
 - Deformaciones que no son afines, después de las demás transformaciones:
   `--perspective F` estrecha el borde de arriba (o el de abajo), `--wave
   A[,L]` curva el dibujo en una onda, `--bulge F` agranda o encoge su

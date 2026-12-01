@@ -265,3 +265,36 @@ def test_views_zoom_and_fit(app, window):
     assert window.tikz_view.fitted
     window.tikz_view.show_message("hello")
     assert window.tikz_view.text() == "hello" and window.tikz_view.image.isNull()
+
+
+def test_views_stay_sharp(app, window):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QImage
+
+    view = window.tikz_view
+    assert view.pixmap.transformationMode() == Qt.TransformationMode.SmoothTransformation
+    view.resize(400, 300)
+    view.show_image(QImage(200, 100, QImage.Format.Format_RGB32))
+    asked = []
+    view.wants.connect(asked.append)
+    view.zoom(4)
+    assert wait(app, lambda: asked, 3) and asked[-1] > 200
+    # Una imagen más nítida del mismo dibujo: la escena no cambia de tamaño, ni la marca de lugar
+    view.set_mark((0.5, 0.5, 1, 1))
+    view.show_image(QImage(800, 400, QImage.Format.Format_RGB32), same=True)
+    assert view.scene().sceneRect().width() == 200 and view.pixmap.scale() == 0.25
+    assert view.mark.rect().x() == 100
+    # Otro dibujo: otra escena
+    view.show_image(QImage(300, 300, QImage.Format.Format_RGB32))
+    assert view.scene().sceneRect().width() == 300
+
+
+@pytest.mark.skipif(not shutil.which("lualatex"), reason="needs lualatex")
+def test_preview_is_drawn_again_sharper(app, window):
+    window.auto_preview = True
+    window.load(SHOWCASE)
+    converted(app, window)
+    assert wait(app, lambda: not window.tikz_view.image.isNull(), 120)
+    first = window.tikz_view.image.width()
+    window.sharper_tikz(first * 3)
+    assert wait(app, lambda: window.tikz_view.image.width() == first * 3, 60)

@@ -56,6 +56,7 @@ class ImageView(QGraphicsView):
     as parts of the width and the height, by clicked."""
 
     clicked = Signal(float, float)
+    wants = Signal(int)  # el ancho, en píxeles de la pantalla, con el que el dibujo se vería nítido
 
     def __init__(self):
         super().__init__()
@@ -69,6 +70,11 @@ class ImageView(QGraphicsView):
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.pixmap = self.scene().addPixmap(QPixmap())
+        # (sin esto, la imagen se agranda o se achica sin suavizar: se ve pixelada)
+        self.pixmap.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
+        self.base = QSize()  # el tamaño del dibujo en la escena (el de su primera imagen)
+        # Tras acercar o agrandar, una pausa y se pide el dibujo más grande
+        self.sharpen = QTimer(self, singleShot=True, interval=300, timeout=self.ask_sharper)
         pen = QPen(QColor("#e53935"), 2)
         pen.setCosmetic(True)
         self.mark = self.scene().addRect(QRectF(), pen)
@@ -83,13 +89,31 @@ class ImageView(QGraphicsView):
     def text(self) -> str:
         return self.note.text() if self.note.isVisible() or self.image.isNull() else ""
 
-    def show_image(self, image: QImage):
+    def show_image(self, image: QImage, same: bool = False):
+        """IMAGE in place of the drawing; SAME: it is the same drawing, only sharper (the zoom stays)."""
+        if not same or self.base.isEmpty() or self.image.isNull():
+            self.base = image.size()
         self.image = image
         self.note.hide()
         self.pixmap.setPixmap(QPixmap.fromImage(image))
-        self.scene().setSceneRect(self.pixmap.boundingRect())
+        # (en la escena, el dibujo mide siempre lo mismo, sea cual sea la resolución de la imagen)
+        self.pixmap.setScale(self.base.width() / max(1, image.width()))
+        self.scene().setSceneRect(QRectF(0, 0, self.base.width(), self.base.height()))
         if self.fitted:
             self.fit()
+        self.sharpen.start()
+
+    def needed_width(self) -> int:
+        """How many pixels wide the drawing is on the screen, as it is shown now."""
+        return round(self.base.width() * self.transform().m11() * self.devicePixelRatioF())
+
+    def ask_sharper(self):
+        if self.image.isNull():
+            return
+        need = self.needed_width()
+        # (solo si la imagen se queda corta, y sin pasar de un tamaño razonable)
+        if need > self.image.width() * 1.1 and self.image.width() < 8000:
+            self.wants.emit(min(8000, need))
 
     def show_message(self, text: str):
         self.image = QImage()
@@ -104,18 +128,20 @@ class ImageView(QGraphicsView):
         if box is None or self.image.isNull():
             self.mark.setVisible(False)
             return
-        w, h = self.image.width(), self.image.height()
+        w, h = self.base.width(), self.base.height()
         self.mark.setRect(QRectF(box[0] * w, box[1] * h, (box[2] - box[0]) * w, (box[3] - box[1]) * h))
         self.mark.setVisible(True)
 
     def fit(self):
         self.fitted = True
         if not self.image.isNull():
-            self.fitInView(self.pixmap.boundingRect().adjusted(-8, -8, 8, 8), Qt.AspectRatioMode.KeepAspectRatio)
+            self.fitInView(self.scene().sceneRect().adjusted(-8, -8, 8, 8), Qt.AspectRatioMode.KeepAspectRatio)
+            self.sharpen.start()
 
     def zoom(self, factor: float):
         self.fitted = False
         self.scale(factor, factor)
+        self.sharpen.start()
 
     def wheelEvent(self, event):
         if self.image.isNull():
@@ -137,7 +163,7 @@ class ImageView(QGraphicsView):
         self.press = None
         if moved < 4 and event.button() == Qt.MouseButton.LeftButton:
             p = self.mapToScene(event.position().toPoint())
-            self.clicked.emit(p.x() / self.image.width(), p.y() / self.image.height())
+            self.clicked.emit(p.x() / self.base.width(), p.y() / self.base.height())
 
     def keyPressEvent(self, event):
         key = event.key()
@@ -169,6 +195,7 @@ class Window(QMainWindow):
         self.filling = False  # (mientras la ventana pone el código: no es una edición)
         self.warnings: list[str] = []
         self.number = 0  # el último pedido de conversión
+        self.shown_number = -1  # el pedido cuyo dibujo de LaTeX se ve
         config = settings.read()
         self.values = opt.from_config(config)
         # Lo que dio los valores puestos: None (los propios guardados), "" (los habituales) o un conjunto
@@ -233,8 +260,10 @@ class Window(QMainWindow):
         self.svg_view.setToolTip(tr("Click an element to convert only it; the wheel zooms, a drag moves, a "
                                     "double click fits"))
         self.svg_view.clicked.connect(self.pick)
+        self.svg_view.wants.connect(self.sharper_svg)
         self.tikz_view = ImageView()
         self.tikz_view.setToolTip(tr("The wheel zooms, a drag moves, a double click fits"))
+        self.tikz_view.wants.connect(self.sharper_tikz)
         views = QSplitter(Qt.Orientation.Horizontal)
         self.svg_title = QLabel()
         views.addWidget(self.boxed(self.svg_title, self.svg_view))
@@ -574,8 +603,9 @@ class Window(QMainWindow):
         self.path = path
         self.saved_to = None
         self.watcher.addPath(str(path))
-        # Primero el dibujo rápido de Qt; después, si lo hay, el de un programa que dibuja SVG entero
-        width = max(400, int(self.svg_view.width() * self.devicePixelRatioF() * 1.5))
+        # Primero el dibujo rápido de Qt; después, si lo hay, el de un programa que dibuja SVG entero (al doble
+        # de los píxeles de la pantalla: nítido aunque se agrande la vista o se acerque un poco)
+        width = self.view_pixels(self.svg_view)
         self.svg_view.show_image(qt_svg(data, width))
         self.svg_title.setText(f"<b>{tr('SVG')}</b> <small>({tr('drawn by Qt, simplified')})</small>")
         self.svg_number += 1
@@ -670,14 +700,26 @@ class Window(QMainWindow):
                     "\\usetikzlibrary{arrows.meta,bending,fadings,patterns.meta,decorations.text}\n"
                     "\\providecommand\\only{}\\def\\only<#1>#2{#2}\n"
                     "\\begin{document}\n" + code + "\\end{document}\n")
-        width = max(400, int(self.tikz_view.width() * self.devicePixelRatioF() * 1.5))
+        width = self.view_pixels(self.tikz_view)
         self.tikz_view.show_message(tr("Compiling with {engine}…", engine=self.engine))
         self.worker.compile(self.number, code, self.engine, width)
+
+    def view_pixels(self, view: ImageView) -> int:
+        """The width to draw a preview at: twice the view's width in pixels of the screen."""
+        return max(800, min(8000, int(view.width() * view.devicePixelRatioF() * 2)))
+
+    def sharper_svg(self, width: int):
+        if self.path:
+            self.worker.draw_svg(self.svg_number, self.path, width)
+
+    def sharper_tikz(self, width: int):
+        self.worker.redraw(self.number, width)
 
     def on_svg_drawn(self, number: int, image: QImage, who: str):
         if number != self.svg_number:
             return
-        self.svg_view.show_image(image)
+        # (el mismo SVG: el de Qt primero y luego el de Inkscape, o uno más nítido; la vista no se mueve)
+        self.svg_view.show_image(image, same=True)
         self.svg_title.setText(f"<b>{tr('SVG')}</b> <small>({tr('drawn by {name}', name=who)})</small>")
 
     def on_compiled(self, number: int, image: QImage, error: str):
@@ -686,7 +728,9 @@ class Window(QMainWindow):
         if error:
             self.tikz_view.show_message(tr("LaTeX could not draw it:") + "\n\n" + error)
         else:
-            self.tikz_view.show_image(image)
+            # (el mismo pedido otra vez: solo más nítido, sin mover la vista)
+            self.tikz_view.show_image(image, same=number == self.shown_number)
+            self.shown_number = number
 
     # ----------------------------------------------------------------- guardar y copiar
 
