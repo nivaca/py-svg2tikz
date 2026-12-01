@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in nineteen stages.
+Here I explain how it was made, in twenty stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -515,10 +515,27 @@ signatures with only the published key, and adds them to both releases.
 They are not signed by Microsoft or Apple, which needs certificates I
 don't have.
 
+20. Finding LaTeX
+-----------------
+
+Opened from the desktop's menu, the window said that LuaLaTeX was not
+installed, though it was. A program started that way gets the PATH of the
+session, not the one a terminal has, which the shell's configuration
+makes; and TeX Live, installed in `/opt/texlive`, is added to it there. I
+had met the same problem in py-pdftools, and took its solution: at the
+start the usual folders of TeX Live are added at once, with those found
+the last time, and each shell installed (fish, zsh, bash) is asked for its
+PATH in another thread, which is kept for the next start. A page of
+settings shows where each outside program was found and lets another be
+chosen; the paths go to a table of the configuration file, which the
+command line reads too. The first test of that page failed one time in
+five, with every test passed: the dialog was destroyed after the
+application, when Python ended, and Qt fell; it is now deleted in the test.
+
 Testing
 -------
 
-The program has 338 tests. They run with `uv run python tools/test.py`,
+The program has 346 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and

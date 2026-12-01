@@ -45,6 +45,11 @@ Qué se tomó de otros proyectos
   de la interfaz (`interface.py`, con los archivos `locale/es.xml`) se
   copió y se adaptó, y también su constructor de AppImages
   (`tools/bundle-appimage.py`).
+- **py-pdftools**, del mismo autor (GPL-3.0-or-later): su búsqueda de los
+  programas de fuera (`core/searchpath.py`, que pregunta a los intérpretes
+  de órdenes por su PATH, y `core/programs.py`, con su página de ajustes)
+  se copió y se adaptó como `searchpath.py`, `programs.py` y
+  `gui/programs_dialog.py`.
 - **py-slowdown**, del mismo autor (GPL-3.0-or-later): su constructor de
   los instaladores para Windows y macOS (`tools/bundle-installer.py`, el
   guion de Inno Setup, el flujo de GitHub) y el paso de `tools/release.py`

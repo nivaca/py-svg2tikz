@@ -448,6 +448,17 @@ línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
   cada SVG de una carpeta con los ajustes en uso, cada uno en un
   \texttt{.tex} a su lado, y dice después cuántos se convirtieron y cuáles
   no pudieron.
+\item[\menu{Ajustes\then Programas}] \index{programas}\index{PATH}muestra dónde se
+  halló cada programa de fuera (LuaLaTeX, pdfLaTeX, XeLaTeX, pdftoppm,
+  rsvg-convert, Inkscape, fc-match), en gris, y deja elegir otro;
+  \menu{Buscar otra vez} busca de nuevo. Una ventana abierta desde el menú
+  del escritorio no recibe el PATH de una terminal, que hace la
+  configuración del intérprete de órdenes (TeX Live en
+  \texttt{/opt/texlive} suele añadirse allí), así que la ventana añade
+  enseguida las carpetas habituales de TeX Live y pregunta a cada
+  intérprete instalado por su PATH. Las rutas elegidas van a una tabla
+  \texttt{[programs]} del archivo de configuración, que usa también
+  \opt{check}.
 \item[\menu{Ajustes\then Guardar como mis valores}] \index{archivo de configuracion@archivo de configuración}guarda
   los ajustes en el archivo de configuración (sección~\ref{sec:config}),
   que lee también la línea de órdenes; \menu{Volver a los valores

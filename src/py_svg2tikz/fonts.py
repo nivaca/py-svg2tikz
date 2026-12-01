@@ -6,7 +6,6 @@ fc-match, o la fuente no se encuentra, el texto vuelve a ser un nodo de TikZ y s
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 from functools import lru_cache
 
@@ -26,7 +25,9 @@ _GENERIC = {"serif": "serif", "sans-serif": "sans-serif", "sans": "sans-serif", 
 
 
 def available() -> bool:
-    return TTFont is not None and shutil.which("fc-match") is not None
+    from .programs import find
+
+    return TTFont is not None and find("fc-match") is not None
 
 
 @lru_cache(maxsize=64)
@@ -36,7 +37,9 @@ def font_file(family: str, bold: bool, italic: bool) -> str | None:
     name = _GENERIC.get(names[0].lower(), names[0]) if names else "sans-serif"
     pattern = f"{name}:weight={'bold' if bold else 'regular'}:slant={'italic' if italic else 'roman'}"
     try:
-        out = subprocess.run(["fc-match", "-f", "%{file}", pattern], capture_output=True, text=True, timeout=10)
+        from .programs import find
+
+        out = subprocess.run([find("fc-match") or "fc-match", "-f", "%{file}", pattern], capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
     path = out.stdout.strip()

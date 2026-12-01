@@ -340,6 +340,7 @@ class Window(QMainWindow):
         self.a_defaults = act(tr("Save as my defaults"), self.save_defaults)
         self.a_forget = act(tr("Forget my saved defaults"), self.forget_defaults)
         self.a_reset = act(tr("Back to the usual values"), self.reset)
+        self.a_programs = act(tr("Programs…"), self.edit_programs, None, "preferences-system")
         self.a_save_preset = act(tr("Save as preset…"), self.save_preset)
         self.a_delete_preset = act(tr("Delete this preset"), self.delete_preset)
         self.a_manual = act(tr("User manual"), self.manual, QKeySequence.StandardKey.HelpContents, "help-contents")
@@ -377,6 +378,7 @@ class Window(QMainWindow):
         m.addAction(self.a_delete_preset)
         self.a_delete_preset.setEnabled(self.user_preset())
         m.addSeparator()
+        m.addAction(self.a_programs)
         lang = m.addMenu(tr("Language"))
         for code, name in interface.names().items():
             a = lang.addAction(name)
@@ -516,6 +518,17 @@ class Window(QMainWindow):
             self.statusBar().showMessage(tr("There were no saved defaults."), 5000)
         if self.preset is None:
             self.use_preset(None)
+
+    def edit_programs(self):
+        """Settings > Programs: where each outside program is."""
+        from .programs_dialog import ProgramsDialog
+
+        dialog = ProgramsDialog(self)
+        if dialog.exec():
+            self.statusBar().showMessage(tr("The programs are saved."), 4000)
+            # (con LaTeX o Inkscape ahora a mano: los dos dibujos otra vez)
+            self.reload()
+            self.preview_now()
 
     # ----------------------------------------------------------------- conjuntos de ajustes
 

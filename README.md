@@ -154,7 +154,10 @@ element there (it is framed in red; **Esc** goes back to the whole
 drawing). The code can be edited by hand, and the preview follows the
 edits; saving and copying take them too. **File > Convert a folder**
 converts every SVG of a folder with the settings in use, each to a `.tex`
-beside it.
+beside it. **Settings > Programs** shows where LuaLaTeX, Inkscape and the
+other outside programs were found, and lets you choose others: opened from
+the desktop's menu, the window looks also in the folders that the shell's
+configuration adds (TeX Live in `/opt/texlive`, for instance).
 
 ![The window](docs/img/window_en.png)
 
@@ -380,7 +383,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 338 tests, each test file in a process of its own, all at once.
+runs the 346 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, the window, and
 the release tools; every SVG of `tests/data/` is converted with three

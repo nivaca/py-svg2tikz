@@ -5,6 +5,22 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Sin publicar
+
+- Los programas de fuera se hallan donde los hallaría una terminal.
+  Abierta desde el menú del escritorio, la ventana recibía el PATH de la
+  sesión, sin lo que añade la configuración del intérprete de órdenes
+  (como `/opt/texlive/.../bin`), y decía que LuaLaTeX no estaba instalado.
+  Ahora se añaden enseguida las carpetas habituales de TeX Live, y a cada
+  intérprete instalado (fish, zsh, bash) se le pregunta por su PATH en
+  segundo plano, que se guarda para la vez siguiente; `--check` añade
+  también las carpetas, y se halla la AppImage de Inkscape en
+  `~/AppImages`.
+- Ajustes > Programas dice dónde se halló cada programa de fuera (LuaLaTeX,
+  pdfLaTeX, XeLaTeX, pdftoppm, rsvg-convert, Inkscape, fc-match), deja
+  elegir otro y busca otra vez; las rutas van a una tabla `[programs]` del
+  archivo de configuración, que usan también `--check` y `--text path`.
+
 ## 0.4.0 (2026-11-30)
 
 - Comprobaciones visuales en las pruebas (`tools/visual.py`,

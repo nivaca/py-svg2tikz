@@ -64,6 +64,10 @@
     <tr>approximate: dibujados en capas de contorno creciente</tr>
   </text>
   <text>
+    <en>Ask the shells (fish, zsh, bash) for their PATH again, and look in the usual folders of TeX Live</en>
+    <tr>Preguntar otra vez a los intérpretes de órdenes (fish, zsh, bash) por su PATH, y buscar en las carpetas habituales de TeX Live</tr>
+  </text>
+  <text>
     <en>Attribute with the text mode</en>
     <tr>Atributo con el modo del texto</tr>
   </text>
@@ -102,6 +106,10 @@
   <text>
     <en>By default the picture is cropped to what is drawn</en>
     <tr>Por omisión, el dibujo se recorta a lo dibujado</tr>
+  </text>
+  <text>
+    <en>Choose…</en>
+    <tr>Elegir…</tr>
   </text>
   <text>
     <en>Click an element to convert only it; the wheel zooms, a drag moves, a double click fits</en>
@@ -216,6 +224,18 @@
     <tr>Dibujar la vista previa</tr>
   </text>
   <text>
+    <en>drawing the PDF of the preview, when Qt can't</en>
+    <tr>dibujar el PDF de la vista previa, cuando Qt no puede</tr>
+  </text>
+  <text>
+    <en>drawing the SVG</en>
+    <tr>dibujar el SVG</tr>
+  </text>
+  <text>
+    <en>drawing the SVG, when rsvg-convert isn't there</en>
+    <tr>dibujar el SVG, cuando no está rsvg-convert</tr>
+  </text>
+  <text>
     <en>drawn by Qt, simplified</en>
     <tr>dibujado por Qt, simplificado</tr>
   </text>
@@ -244,12 +264,20 @@
     <tr>Filtro</tr>
   </text>
   <text>
+    <en>finding fonts, for --text path</en>
+    <tr>hallar las letras, para --text path</tr>
+  </text>
+  <text>
     <en>Fit curves when simplifying</en>
     <tr>Ajustar curvas al simplificar</tr>
   </text>
   <text>
     <en>Fit the drawings</en>
     <tr>Ajustar los dibujos</tr>
+  </text>
+  <text>
+    <en>Folders added to the search: {folders}</en>
+    <tr>Carpetas añadidas a la búsqueda: {folders}</tr>
   </text>
   <text>
     <en>Font families</en>
@@ -336,6 +364,10 @@
     <tr>latex: como órdenes de LaTeX, para cualquier motor; keep: como están</tr>
   </text>
   <text>
+    <en>Look again</en>
+    <tr>Buscar otra vez</tr>
+  </text>
+  <text>
     <en>Main</en>
     <tr>Principal</tr>
   </text>
@@ -372,12 +404,20 @@
     <tr>sin archivo</tr>
   </text>
   <text>
+    <en>No new folders: the search already had them all.</en>
+    <tr>No hay carpetas nuevas: la búsqueda ya las tenía todas.</tr>
+  </text>
+  <text>
     <en>No warnings.</en>
     <tr>Sin avisos.</tr>
   </text>
   <text>
     <en>Not converted:</en>
     <tr>Sin convertir:</tr>
+  </text>
+  <text>
+    <en>not found</en>
+    <tr>no se halló</tr>
   </text>
   <text>
     <en>Nothing with an id there: the whole drawing is converted.</en>
@@ -442,6 +482,14 @@
   <text>
     <en>Preview as I change</en>
     <tr>Vista previa con cada cambio</tr>
+  </text>
+  <text>
+    <en>Programs</en>
+    <tr>Programas</tr>
+  </text>
+  <text>
+    <en>Programs…</en>
+    <tr>Programas…</tr>
   </text>
   <text>
     <en>Quit</en>
@@ -600,6 +648,22 @@
     <tr>El código está en el portapapeles.</tr>
   </text>
   <text>
+    <en>The outside programs py-svg2tikz uses. Leave a field empty to use the one found (shown in grey), or choose another.</en>
+    <tr>Los programas de fuera que usa py-svg2tikz. Deje un campo vacío para usar el que se halló (en gris), o elija otro.</tr>
+  </text>
+  <text>
+    <en>the preview of the TikZ, and --check</en>
+    <tr>la vista previa del TikZ, y --check</tr>
+  </text>
+  <text>
+    <en>the preview, with that engine</en>
+    <tr>la vista previa, con ese motor</tr>
+  </text>
+  <text>
+    <en>The programs are saved.</en>
+    <tr>Los programas quedaron guardados.</tr>
+  </text>
+  <text>
     <en>The SVG could not be converted: {error}</en>
     <tr>El SVG no se pudo convertir: {error}</tr>
   </text>
@@ -614,6 +678,10 @@
   <text>
     <en>There is already a preset called {name}. Replace it?</en>
     <tr>Ya hay un conjunto llamado {name}. ¿Reemplazarlo?</tr>
+  </text>
+  <text>
+    <en>There is no program at the path given for {names}. Save it anyway?</en>
+    <tr>No hay ningún programa en la ruta dada para {names}. ¿Guardarla de todos modos?</tr>
   </text>
   <text>
     <en>There were no saved defaults.</en>
@@ -696,6 +764,10 @@
     <tr>Donde el trazado gira más que esto, la simplificación conserva una esquina</tr>
   </text>
   <text>
+    <en>Where {name} is</en>
+    <tr>Dónde está {name}</tr>
+  </text>
+  <text>
     <en>Width</en>
     <tr>Ancho</tr>
   </text>
@@ -710,6 +782,14 @@
   <text>
     <en>{lines} lines, {chars} characters</en>
     <tr>{lines} líneas, {chars} caracteres</tr>
+  </text>
+  <text>
+    <en>{name} is not at {path} (set in Settings &gt; Programs)</en>
+    <tr>{name} no está en {path} (fijado en Ajustes &gt; Programas)</tr>
+  </text>
+  <text>
+    <en>{name} was not found: install it, or say where it is in Settings &gt; Programs</en>
+    <tr>No se halló {name}: instálelo, o diga dónde está en Ajustes &gt; Programas</tr>
   </text>
   <text>
     <en>{path} could not be read: {error}</en>

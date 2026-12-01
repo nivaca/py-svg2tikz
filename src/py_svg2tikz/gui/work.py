@@ -142,8 +142,11 @@ class Worker:
         self.stop_compiling()
 
         def job():
-            if not shutil.which(engine):
-                self.signals.compiled.emit(number, QImage(), f"{engine} is not installed")
+            from .. import programs
+
+            program = programs.find(engine)
+            if not program:
+                self.signals.compiled.emit(number, QImage(), programs.missing(engine))
                 return
             work = self.folder / f"compile-{number}"
             work.mkdir(parents=True, exist_ok=True)
@@ -155,7 +158,7 @@ class Worker:
             # Las imágenes incrustadas están en la carpeta de trabajo
             env["TEXINPUTS"] = f"{self.folder}{os.pathsep}{env.get('TEXINPUTS', '')}"
             try:
-                self.process = subprocess.Popen([engine, "-interaction=nonstopmode", "-halt-on-error", "doc.tex"],
+                self.process = subprocess.Popen([program, "-interaction=nonstopmode", "-halt-on-error", "doc.tex"],
                                                 cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                                 text=True, errors="replace", env=env)
                 out, _ = self.process.communicate(timeout=300)
@@ -189,11 +192,13 @@ class Worker:
 
 def svg_renderers() -> list[tuple[str, list[str]]]:
     """The programs that draw SVG fully, best first: (name, command before the file)."""
+    from .. import programs
+
     out = []
-    if shutil.which("rsvg-convert"):
-        out.append(("rsvg-convert", ["rsvg-convert"]))
-    appimage = Path.home() / "AppImages" / "inkscape.appimage"
-    inkscape = shutil.which("inkscape") or (str(appimage) if appimage.is_file() else None)
+    rsvg = programs.find("rsvg-convert")
+    if rsvg:
+        out.append(("rsvg-convert", [rsvg]))
+    inkscape = programs.find("inkscape")
     if inkscape:
         out.append(("Inkscape", [inkscape]))
     return out
@@ -234,10 +239,13 @@ def render(pdf: Path, width: int) -> tuple[QImage, str]:
             doc.close()
             if not image.isNull():
                 return image, ""
-    if not shutil.which("pdftoppm"):
-        return QImage(), "pdftoppm is not installed (needed to show the PDF)"
+    from .. import programs
+
+    pdftoppm = programs.find("pdftoppm")
+    if not pdftoppm:
+        return QImage(), programs.missing("pdftoppm")
     out = pdf.with_suffix("")
-    done = subprocess.run(["pdftoppm", "-png", "-singlefile", "-scale-to-x", str(width), "-scale-to-y", "-1",
+    done = subprocess.run([pdftoppm, "-png", "-singlefile", "-scale-to-x", str(width), "-scale-to-y", "-1",
                            str(pdf), str(out)], capture_output=True)
     image = QImage(str(out) + ".png")
     if done.returncode != 0 or image.isNull():

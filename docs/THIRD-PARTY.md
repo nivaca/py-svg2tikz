@@ -45,6 +45,10 @@ What was taken from other projects
   language of the interface (`interface.py`, with the `locale/es.xml`
   files) was copied and adapted, and so was its maker of AppImages
   (`tools/bundle-appimage.py`).
+- **py-pdftools**, by the same author (GPL-3.0-or-later): its search for
+  outside programs (`core/searchpath.py`, which asks the shells for their
+  PATH, and `core/programs.py`, with its page of settings) was copied and
+  adapted as `searchpath.py`, `programs.py` and `gui/programs_dialog.py`.
 - **py-slowdown**, by the same author (GPL-3.0-or-later): its maker of the
   installers for Windows and macOS (`tools/bundle-installer.py`, the Inno
   Setup script, the GitHub workflow) and the step of `tools/release.py`

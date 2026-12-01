@@ -77,8 +77,8 @@ def load_config(p: argparse.ArgumentParser, path: Path) -> dict:
     actions = {a.dest: a for a in p._actions}
     out = {}
     for key, value in data.items():
-        if key == "gui":
-            # (la tabla de la ventana: la línea de órdenes no la usa)
+        if key in ("gui", "programs"):
+            # (la tabla de la ventana, y la de los programas de fuera, que programs.py lee aparte)
             continue
         dest = key.lstrip("-").replace("-", "_")
         action = actions.get(dest)
@@ -374,8 +374,13 @@ def code_only(text: str) -> str:
 
 def check(code: str, engine: str, standalone: bool, folder: Path | None = None) -> tuple[bool, str]:
     """Compiles CODE (made into a standalone document if it isn't one). (ok, the first error)."""
-    if not shutil.which(engine):
-        return False, f"{engine} is not installed"
+    from . import programs, searchpath
+
+    # (también las carpetas de TeX Live que el PATH no tenga, y la ruta fijada en la configuración)
+    searchpath.add(searchpath.known() + searchpath.saved())
+    program = programs.find(engine) if engine in programs.PROGRAMS else shutil.which(engine)
+    if not program:
+        return False, programs.missing(engine) if engine in programs.PROGRAMS else f"{engine} is not installed"
     if not standalone:
         # (las bibliotecas que el código pueda usar)
         libs = "\\usetikzlibrary{arrows.meta,bending}\n"
@@ -389,7 +394,7 @@ def check(code: str, engine: str, standalone: bool, folder: Path | None = None) 
             env = dict(os.environ)
             if folder is not None:
                 env["TEXINPUTS"] = f"{Path(folder).resolve()}{os.pathsep}{env.get('TEXINPUTS', '')}"
-            done = subprocess.run([engine, "-interaction=nonstopmode", "-halt-on-error", "check.tex"], cwd=tmp,
+            done = subprocess.run([program, "-interaction=nonstopmode", "-halt-on-error", "check.tex"], cwd=tmp,
                                   capture_output=True, text=True, errors="replace", timeout=300, env=env)
         except subprocess.TimeoutExpired:
             return False, f"{engine} took too long"

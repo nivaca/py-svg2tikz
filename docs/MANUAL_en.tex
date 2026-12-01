@@ -428,6 +428,15 @@ command line (\texttt{py-svg2tikz-gui drawing.svg}).
 \item[\menu{File\then Convert a folder}] \index{folders}converts every SVG
   of a folder with the settings in use, each to a \texttt{.tex} beside it,
   and then says how many were converted and which could not be.
+\item[\menu{Settings\then Programs}] \index{programs}\index{PATH}shows where each
+  outside program was found (LuaLaTeX, pdfLaTeX, XeLaTeX, pdftoppm,
+  rsvg-convert, Inkscape, fc-match), in grey, and lets another be chosen;
+  \menu{Look again} searches once more. A window opened from the desktop's
+  menu doesn't get the PATH of a terminal, which the shell's configuration
+  makes (TeX Live in \texttt{/opt/texlive} is often added there), so the
+  window adds the usual folders of TeX Live at once and asks each shell
+  installed for its PATH. The paths chosen go to a \texttt{[programs]}
+  table of the configuration file, which \opt{check} uses too.
 \item[\menu{Settings\then Save as my defaults}] \index{configuration file}keeps the
   settings in the configuration file (section~\ref{sec:config}), which the
   command line reads too; \menu{Back to the usual values} forgets them in

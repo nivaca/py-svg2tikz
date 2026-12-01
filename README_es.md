@@ -138,7 +138,11 @@ convierte solo el elemento que hay ahí (queda enmarcado en rojo; **Esc**
 vuelve al dibujo entero). El código se puede editar a mano, y la vista
 previa sigue lo editado; guardar y copiar también lo toman. **Archivo >
 Convertir una carpeta** convierte cada SVG de una carpeta con los ajustes
-en uso, cada uno en un `.tex` a su lado.
+en uso, cada uno en un `.tex` a su lado. **Ajustes > Programas** muestra
+dónde se hallaron LuaLaTeX, Inkscape y los demás programas de fuera, y deja
+elegir otros: abierta desde el menú del escritorio, la ventana busca
+también en las carpetas que añade la configuración del intérprete de
+órdenes (TeX Live en `/opt/texlive`, por ejemplo).
 
 ![La ventana](docs/img/window_es.png)
 
@@ -366,7 +370,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 338 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 346 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes, la ventana y las
 herramientas de publicación; cada SVG de `tests/data/` se convierte con

@@ -26,6 +26,28 @@ def read(where: Path | None = None) -> dict:
         return {}
 
 
+TABLES = ("gui", "programs")  # tablas que no son opciones: la de la ventana y la de los programas de fuera
+
+
+def table(name: str, where: Path | None = None) -> dict:
+    """The table NAME ({} if there is none)."""
+    value = read(where).get(name, {})
+    return value if isinstance(value, dict) else {}
+
+
+def write_table(name: str, values: dict, where: Path | None = None) -> Path:
+    """Sets the table NAME (empty: removed), leaving the rest of the file as it is."""
+    data = read(where)
+    g = data.pop("gui", {}) if isinstance(data.get("gui"), dict) else {}
+    if name == "gui":
+        g = values
+    else:
+        data.pop(name, None)
+        if values:
+            data[name] = values
+    return write(data, g, where)
+
+
 def gui(where: Path | None = None) -> dict:
     """The [gui] table."""
     table = read(where).get("gui", {})
@@ -50,9 +72,13 @@ def write(options: dict, gui_table: dict, where: Path | None = None) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     lines = ["# The settings of py-svg2tikz: the long names of the command line's options as keys,",
              "# and [gui] for the window. Delete this file to use the usual values.", ""]
-    lines += [f"{k} = {_value(v)}" for k, v in options.items() if v is not None]
+    lines += [f"{k} = {_value(v)}" for k, v in options.items() if v is not None and not isinstance(v, dict)]
     if gui_table:
         lines += ["", "[gui]"] + [f"{k} = {_value(v)}" for k, v in gui_table.items() if v is not None]
+    # (las demás tablas, como [programs], tal como están)
+    for name, values in options.items():
+        if isinstance(values, dict) and values:
+            lines += ["", f"[{name}]"] + [f'"{k}" = {_value(v)}' for k, v in values.items() if v is not None]
     tmp = target.with_suffix(".tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(target)
@@ -66,10 +92,12 @@ def reset_defaults(where: Path | None = None) -> bool:
     were any."""
     data = read(where)
     g = data.pop("gui", {}) if isinstance(data.get("gui"), dict) else {}
-    if not data:
+    # (las otras tablas, como [programs], tampoco son valores propios: se conservan)
+    tables = {k: v for k, v in data.items() if isinstance(v, dict)}
+    if not any(k not in tables for k in data):
         return False
-    if g:
-        write({}, g, where)
+    if g or tables:
+        write(tables, g, where)
     else:
         (where or path()).unlink(missing_ok=True)
     return True

@@ -26,6 +26,10 @@ def main(argv=None) -> int:
     # (así el escritorio la junta con su archivo .desktop y su ícono)
     app.setDesktopFileName("py-svg2tikz")
     interface.use_configured()
+    # Abierta desde el menú del escritorio, la ventana no tiene el PATH de la terminal: se completa (TeX Live...)
+    from .. import searchpath
+
+    searchpath.widen()
     window = Window(args[0] if args else None)
     window.show()
     return app.exec()
