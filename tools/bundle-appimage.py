@@ -423,7 +423,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not sys.platform.startswith("linux"):
         sys.exit("bundle-appimage.py: AppImages are made on Linux")
-    output = args.output or DIST
+    # (absoluta: la prueba de humo corre la AppImage desde otra carpeta)
+    output = (args.output or DIST).resolve()
     output.mkdir(parents=True, exist_ok=True)
     try:
         path = bundle(output, args.python, args.appimagetool, args.python_version)

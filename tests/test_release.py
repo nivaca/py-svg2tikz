@@ -209,3 +209,20 @@ def test_workflow_and_release_agree():
     # La versión se espera (la hace release.py), nunca se hace aquí
     assert "isDraft" in workflow and "gh release upload" in workflow and "gh release create" not in workflow
     assert "signpath" not in workflow.lower()
+
+
+def test_appimage_output_is_absolute(monkeypatch, tmp_path):
+    """The smoke test runs the AppImage from another folder, so a relative --output must become absolute."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("bundle_appimage", ROOT / "tools" / "bundle-appimage.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    seen = []
+    monkeypatch.setattr(mod, "bundle", lambda output, *a, **k: seen.append(output) or (output / "x.AppImage"))
+    monkeypatch.setattr(mod.sys, "platform", "linux")
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "x.AppImage").write_bytes(b"x")
+    mod.main(["--output", "out"])
+    assert seen and seen[0].is_absolute() and seen[0] == tmp_path / "out"
