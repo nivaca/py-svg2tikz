@@ -76,6 +76,10 @@
     <tr>Volver a los valores habituales</tr>
   </text>
   <text>
+    <en>Beamer overlays</en>
+    <tr>Superposiciones de Beamer</tr>
+  </text>
+  <text>
     <en>Break paths at (characters)</en>
     <tr>Partir los trazados a los (caracteres)</tr>
   </text>
@@ -178,6 +182,10 @@
   <text>
     <en>drawn by {name}</en>
     <tr>dibujado por {name}</tr>
+  </text>
+  <text>
+    <en>Each Inkscape layer on its own slides: from slide k on, or on slide k only</en>
+    <tr>Cada capa de Inkscape en sus propias diapositivas: desde la k en adelante, o solo en la k</tr>
   </text>
   <text>
     <en>fade: a TikZ fading made of the mask</en>

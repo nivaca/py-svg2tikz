@@ -216,6 +216,8 @@ class Scope(Item):
     opacity: float = 1.0
     label: str = ""  # nombre de capa de Inkscape
     mask: Mask | None = None
+    layer: bool = False  # una capa de Inkscape
+    overlay: str = ""  # las diapositivas de Beamer en que se ve (--overlays), como "2-"
 
     def translated(self, dx, dy):
         for c in self.children:

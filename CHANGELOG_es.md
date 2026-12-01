@@ -44,6 +44,11 @@ fuente, ZIP y RPM, están en
   región (`text width`), colgado de su esquina de arriba a la izquierda,
   con sus párrafos, sus tramos y su alineación (`text-align`); LaTeX corta
   las líneas.
+- Superposiciones de Beamer (`--overlays accumulate` o `single`): cada capa
+  de Inkscape, desde la de abajo, se ve desde la diapositiva k en adelante,
+  o solo en la k (`\only<k->`); una capa con un nombre como `Flechas <3->`
+  conserva sus diapositivas. El dibujo tiene el tamaño de todas sus capas,
+  así que no se mueve de una diapositiva a otra.
 
 ## 0.3.0 (2026-11-30)
 

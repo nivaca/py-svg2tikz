@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="300" height="160" viewBox="0 0 300 160">
+  <title>Three Inkscape layers, for Beamer overlays: a frame, a box, an arrow whose name sets its own slides</title>
+  <g inkscape:groupmode="layer" inkscape:label="Frame">
+    <rect x="10" y="10" width="280" height="140" fill="none" stroke="#90a4ae" stroke-width="2"/>
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Box">
+    <rect x="40" y="50" width="90" height="60" fill="#bbdefb" stroke="#1565c0" stroke-width="2"/>
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Arrow &lt;3&gt;">
+    <path d="M140,80 L250,80" stroke="#c62828" stroke-width="4"/>
+    <circle cx="255" cy="80" r="10" fill="#c62828"/>
+  </g>
+</svg>

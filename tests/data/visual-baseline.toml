@@ -21,6 +21,7 @@
 "tests/data/filters.svg" = 0.1128
 "tests/data/flowed.svg" = 0.0029
 "tests/data/gradients.svg" = 0.0373
+"tests/data/layers.svg" = 0.0116
 "tests/data/markers.svg" = 0.0107
 "tests/data/masks.svg" = 0.0094
 "tests/data/patterns.svg" = 0.0989

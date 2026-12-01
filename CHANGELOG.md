@@ -39,6 +39,11 @@ source packages, ZIPs and RPMs, are on
 - Inkscape's flowed text (`flowRoot`) becomes a node as wide as its region
   (`text width`), hung from its top left corner, with its paragraphs, its
   spans and its alignment (`text-align`); LaTeX breaks the lines.
+- Beamer overlays (`--overlays accumulate` or `single`): each Inkscape
+  layer, from the bottom one, is shown from slide k on, or on slide k only
+  (`\only<k->`); a layer named like `Arrows <3->` keeps its own slides. The
+  picture keeps the size of all its layers, so it doesn't move from slide
+  to slide.
 
 ## 0.3.0 (2026-11-30)
 

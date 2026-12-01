@@ -405,11 +405,14 @@ class Reader:
             items[0].opacity *= opacity
             opacity = 1.0
         group = tag in ("g", "a", "svg", "switch", "use")
-        if opacity < 1 or clip is not None or mask is not None or (group and comment and len(items) > 1):
+        layer = tag == "g" and el.get(f"{{{INKSCAPE_NS}}}groupmode") == "layer"
+        if opacity < 1 or clip is not None or mask is not None or (group and comment and len(items) > 1) or (
+                layer and self.o.overlays != "none"):
             scope = Scope(comment=comment, classes=classes, children=items, clip=clip, clip_even_odd=clip_eo,
                           opacity=opacity, mask=mask)
-            if el.get(f"{{{INKSCAPE_NS}}}groupmode") == "layer":
+            if layer:
                 scope.label = label
+                scope.layer = True
             return [scope]
         if comment and items:
             if not items[0].comment:

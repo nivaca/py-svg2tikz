@@ -130,7 +130,8 @@ class Writer:
         children = self.commands(s.children)
         if not children:
             return None
-        cmd = Cmd("scope", children=children, comment=s.label or s.comment)
+        cmd = Cmd("scope", children=children, comment=(s.label or s.comment) if not s.overlay or self.o.comments
+                  else "")
         if s.opacity < 1:
             cmd.extra = ["transparency group", f"opacity={fmt(s.opacity, 3)}"]
         if s.clip:
@@ -140,6 +141,11 @@ class Writer:
         if s.mask:
             # (la atenuación de un scope la fija un trazado dentro de él)
             cmd.children.insert(0, Cmd("fading", body=f"\\path[overlay, {', '.join(self.mask(s.mask))}] (0,0);"))
+        if s.overlay:
+            # (Beamer: la capa solo en sus diapositivas; sin scope si no tiene opciones)
+            inner = cmd.children if not (cmd.opts or cmd.extra) else [cmd]
+            comment, cmd.comment = cmd.comment, ""
+            return Cmd("overlay", body=s.overlay, children=inner, comment=comment)
         return cmd
 
     def code(self, items, indent: str = "    ") -> str:
@@ -916,6 +922,10 @@ class Writer:
                 lines.append(f"{indent}\\begin{{scope}}{opt}")
                 lines.extend(self.render_cmds(c.children, indent + "  "))
                 lines.append(f"{indent}\\end{{scope}}")
+            elif c.kind == "overlay":
+                lines.append(f"{indent}\\only<{c.body}>{{")
+                lines.extend(self.render_cmds(c.children, indent + "  "))
+                lines.append(f"{indent}}}")
             elif c.kind == "group":
                 # (varias órdenes que salen de un solo objeto: el comentario va antes de todas)
                 lines.extend(self.render_cmds(c.children, indent))
@@ -926,6 +936,27 @@ class Writer:
             else:
                 lines.append(f"{indent}\\{c.kind}{opt} {c.body};".replace("\n", "\n" + indent))
         return lines
+
+    def overlays(self) -> int:
+        """Beamer slides for the Inkscape layers (--overlays): the bottom one first; a layer whose name ends in
+        <...> keeps that. How many layers got one."""
+        if self.o.overlays == "none":
+            return 0
+
+        def layers(items):
+            for it in items:
+                if isinstance(it, Scope) and it.layer:
+                    yield it
+                elif isinstance(it, Scope):
+                    yield from layers(it.children)
+
+        found = list(layers(self.d.items))
+        for k, s in enumerate(found, 1):
+            own = re.search(r"<([^<>]+)>\s*$", s.label or "")
+            s.overlay = own.group(1).strip() if own else f"{k}-" if self.o.overlays == "accumulate" else str(k)
+        if not found:
+            self.warn("--overlays: the drawing has no Inkscape layers")
+        return len(found)
 
     def write(self) -> str:
         import dataclasses
@@ -945,6 +976,7 @@ class Writer:
         self.o = o = dataclasses.replace(self.o, precision=precision)
         diagonal = math.hypot(box[2] - box[0], box[3] - box[1]) if box else 0.0
         self.sp = simplify_params(o, diagonal)
+        overlays = self.overlays()
         self.main = self.commands(d.items)
         for name, content in d.pics.items():
             self.pics[name] = self.commands(content)
@@ -961,6 +993,12 @@ class Writer:
             c = d.canvas
             rect = f"{self.coord((c[0], c[1]))} rectangle {self.coord((c[2], c[3]))}"
             body.append(f"  \\useasboundingbox {rect};" if o.bbox == "canvas" else f"  \\clip {rect};")
+        elif overlays:
+            # Que el dibujo no salte de una diapositiva a otra: la caja de todas las capas
+            items_box = union_bbox(i.bbox() for i in d.items)
+            if items_box:
+                rect = f"{self.coord(items_box[:2])} rectangle {self.coord(items_box[2:])}"
+                body.append(f"  \\useasboundingbox {rect};")
         body.extend(self.render_cmds(self.main, "  "))
         popts = []
         if o.unit != "cm":

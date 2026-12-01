@@ -500,3 +500,20 @@ def test_flowed_text_becomes_a_node_with_a_width():
     assert "anchor=north west" in out and "text width=2.646cm, align=center" in out
     assert "One {\\bfseries two}\\par three" in out
     assert not warnings
+
+
+LAYERS_SVG = ('<g inkscape:groupmode="layer" inkscape:label="A"><rect width="10" height="10"/></g>'
+              '<g inkscape:groupmode="layer" inkscape:label="B &lt;4-&gt;"><rect x="20" width="10" height="10"/></g>'
+              '<g inkscape:groupmode="layer" inkscape:label="C"><rect x="40" width="10" height="10"/></g>')
+
+
+def test_layers_become_beamer_overlays():
+    body = LAYERS_SVG.replace("<g ", '<g xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" ')
+    out = tikz(body, overlays="accumulate")
+    # Cada capa desde su diapositiva; la que lo dice en su nombre, desde la suya; la caja, la de todas
+    assert [m for m in re.findall(r"\\only<([^>]+)>\{", out)] == ["1-", "4-", "3-"]
+    assert "\\useasboundingbox (0,2.381) rectangle (1.323,2.646);" in out
+    assert re.findall(r"\\only<([^>]+)>", tikz(body, overlays="single")) == ["1", "4-", "3"]
+    assert "\\only" not in tikz(body)
+    _, warnings = tikz_warn('<rect width="5" height="5"/>', overlays="single")
+    assert any("no Inkscape layers" in w for w in warnings)

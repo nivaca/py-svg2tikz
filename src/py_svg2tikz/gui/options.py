@@ -115,6 +115,8 @@ GROUPS: list[tuple[str, list[Setting]]] = [
         Setting("picture-options", "text", N_("More picture options"), default="",
                 tip=N_("For example: scale=0.5, transform shape")),
         Setting("images", "choice", N_("Images"), ("include", "ignore"), default="include"),
+        Setting("overlays", "choice", N_("Beamer overlays"), ("none", "accumulate", "single"), default="none",
+                tip=N_("Each Inkscape layer on its own slides: from slide k on, or on slide k only")),
     ]),
 ]
 
