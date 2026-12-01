@@ -573,7 +573,7 @@ class Reader:
             return []
         out = transform_subpaths(user, m)
         items: list[Item] = [PathItem(subpaths=out, style=st)]
-        if tag in ("path", "line", "polyline", "polygon") and self.o.markers == "arrows":
+        if tag in ("path", "line", "polyline", "polygon") and self.o.markers != "ignore":
             items.extend(self.marker_shapes(user, style, m, st))
         return items
 
@@ -583,7 +583,6 @@ class Reader:
         refs = {side: url_id(style.get(f"marker-{side}")) for side in ("start", "mid", "end")}
         if not any(refs.values()):
             return []
-        arrows = st.stroke is not None and len(user) == 1 and not user[0].closed
         vertices = path_vertices(user)
         if not vertices:
             return []
@@ -594,8 +593,8 @@ class Reader:
         for i, (point, d_in, d_out) in enumerate(vertices):
             side = "start" if i == 0 else "end" if i == last else "mid"
             ref = refs[side]
-            # (al principio y al final de un trazado abierto, las puntas de flecha ya están)
-            if not ref or (side != "mid" and arrows):
+            # (al principio y al final, si ya hay una punta de flecha, no se dibuja otra vez)
+            if not ref or (side != "mid" and getattr(st, side) is not None):
                 continue
             items.extend(self.marker_at(ref, point, d_in, d_out, side, width, m, st))
         return items
@@ -666,7 +665,7 @@ class Reader:
             st.join = "miter"
         st.miter_limit = number(style.get("stroke-miterlimit"), 4.0)
         st.even_odd = style.get("fill-rule", "nonzero") == "evenodd"
-        if st.stroke is not None and o.markers == "arrows" and tag in ("path", "line", "polyline"):
+        if st.stroke is not None and o.markers in ("arrows", "auto") and tag in ("path", "line", "polyline"):
             open_path = len(user_subpaths) == 1 and not user_subpaths[0].closed
             for side in ("start", "end"):
                 ref = url_id(style.get(f"marker-{side}"))
@@ -675,7 +674,10 @@ class Reader:
                 if not open_path:
                     # (se dibujan como figuras: marker_shapes)
                     continue
-                setattr(st, side, self.marker(ref, width * m.scale * self.pt_per_unit, m, side))
+                tip = self.marker(ref, width * m.scale * self.pt_per_unit, m, side)
+                # (con auto, solo la punta que tiene la forma del marcador; si no, marker_shapes lo dibuja tal cual)
+                if tip is not None and (o.markers == "arrows" or tip.exact):
+                    setattr(st, side, tip)
         return st
 
     def diagonal(self) -> float:
@@ -955,8 +957,13 @@ class Reader:
         facing = tip_direction(subs)
         if side == "start" and el.get("orient") != "auto-start-reverse":
             facing = -facing
+        # La punta tiene la forma del marcador si es una figura simple que TikZ dibuja igual (un triángulo de lados
+        # rectos, un punto, un cuadrado, una barra, una punta abierta) y sin contorno propio que la agrande; los
+        # dardos de Inkscape (Arrow1, Arrow2...) y lo demás solo se parecen
+        exact = (marker_by_name(ident) is None and tip in ("Triangle", "Circle", "Square", "Bar", "Straight Barb")
+                 and (outline == 0 or not filled))
         result = Marker(tip, open_, max(length_pt, 0.5), max(width_pt, 0.5), own_color if filled else None,
-                        max(0.0, extend), facing < 0)
+                        max(0.0, extend), facing < 0, exact)
         self.marker_cache[key] = result
         return result
 

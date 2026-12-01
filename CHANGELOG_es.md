@@ -12,6 +12,15 @@ fuente, ZIP y RPM, están en
   se encogen, los rótulos pasan encima de sus campos y el panel se detiene
   en el ancho que necesita.
 
+- Los marcadores pasan a puntas de arrows.meta solo donde una punta tiene su
+  forma (un triángulo recto, un punto, un cuadrado, una barra, una punta
+  abierta, sin contorno propio): `--markers auto`, lo nuevo por omisión.
+  Los dardos de Inkscape (`Arrow1`, `Arrow2`...), a los que una punta
+  `Latex` solo se parecía, se dibujan tal cual; `--markers arrows` conserva
+  lo de antes, y `--markers shapes` dibuja tal cual todos los marcadores.
+- La ventana: cambiar el conjunto de ajustes o la lengua ya no deja vacío el
+  dibujo del SVG; los dos dibujos vuelven.
+
 ## 0.4.1 (2026-12-01)
 
 - Los programas de fuera se hallan donde los hallaría una terminal.

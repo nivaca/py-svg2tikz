@@ -255,7 +255,7 @@ them all):
   `--no-shapes`,
   `--tolerance`, `--no-styles`, `--style-threshold N`, `--no-hoist`,
   `--colors smart|inline`, `--gradients shade|flat|ignore`, `--markers
-  arrows|ignore`, `--patterns tile|flat`, `--masks fade|ignore`,
+  auto|arrows|shapes|ignore`, `--patterns tile|flat`, `--masks fade|ignore`,
   `--filters approximate|ignore`, `--no-pics`, `--overlays
   none|accumulate|single` (Inkscape layers as Beamer slides).
 * **Colours**: `--color-model HTML|rgb|RGB|cmyk|gray`, `--color-filter

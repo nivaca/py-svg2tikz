@@ -12,6 +12,15 @@ source packages, ZIPs and RPMs, are on
   lists shrink, labels go above their fields, and the panel stops at the
   width it needs.
 
+- Markers become arrows.meta tips only where a tip has their shape (a
+  straight triangle, a dot, a square, a bar, an open barb, without an
+  outline of their own): `--markers auto`, the new default. Inkscape's
+  darts (`Arrow1`, `Arrow2`...), which a `Latex` tip only resembled, are
+  drawn exactly; `--markers arrows` keeps the old behaviour, and `--markers
+  shapes` draws every marker exactly.
+- The window: changing the preset or the language no longer leaves the
+  SVG's drawing empty; both drawings are put back.
+
 ## 0.4.1 (2026-12-01)
 
 - Outside programs are found where a terminal would find them. Opened from

@@ -290,7 +290,17 @@ direction (a marker that points inwards gets \verb|reversed|). In SVG a
 marker may stand out of the end of its line, where a TikZ tip ends at the
 end of it; the line is lengthened by as much (\verb|shorten >=-...|). Tips
 on curves use the library \texttt{bending}, so that they follow the curve
-(figure~\ref{fig:arrows}). \opt{markers ignore} leaves markers out.
+(figure~\ref{fig:arrows}).
+
+\index{markers auto@\opt{markers auto}}%
+A tip is used only where it has the marker's shape: a triangle with
+straight sides, a dot, a square, a bar or an open barb, without an outline
+of its own (\opt{markers auto}, the default). The others, Inkscape's darts
+among them, which a \verb|Latex| or \verb|Stealth| tip would only
+resemble, are drawn exactly as the SVG has them, as the markers in the
+middle of a path are (below). \opt{markers arrows} makes every marker a tip,
+\opt{markers shapes} draws every one exactly, and \opt{markers ignore}
+leaves markers out.
 
 \example{arrows}{SVG (Inkscape)}{TikZ (\LaTeX)}{Markers: a triangle, a dot
   and an open barb, and a triangle at the end of a curve.}

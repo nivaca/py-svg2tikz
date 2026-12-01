@@ -11,11 +11,13 @@
     shape1/.style={draw=c1565C0, fill=white},
   ]
   \useasboundingbox (0,0) rectangle (11.642,4.498);
-  \draw[c555555, {Circle[length=6.02pt, width=6pt, color=cC62828, fill=cC62828]}-{Circle[length=6.02pt, width=6pt, color=cC62828, fill=cC62828]}, shorten <=-3.01pt, shorten >=-3.01pt, line width=1.51pt] (0.529,0.794) -- (1.587,3.44) -- (2.646,1.323) -- (3.704,3.704)
+  \draw[c555555, line width=1.51pt] (0.529,0.794) -- (1.587,3.44) -- (2.646,1.323) -- (3.704,3.704)
       -- (4.763,1.587);
+  \fill[cC62828] (0.529,0.794) circle[radius=0.106];
   \fill[cC62828] (1.587,3.44) circle[radius=0.106];
   \fill[cC62828] (2.646,1.323) circle[radius=0.106];
   \fill[cC62828] (3.704,3.704) circle[radius=0.106];
+  \fill[cC62828] (4.763,1.587) circle[radius=0.106];
   \draw[c2E7D32, -{Triangle[length=9.41pt, width=9.41pt, color=c333333, fill=c333333]}, shorten >=-0.94pt, line width=1.88pt] (5.292,0.794)
       .. controls (5.821,3.969) and (7.938,3.969) .. (7.938,2.117)
       .. controls (7.938,0.265) and (9.525,0.265) .. (10.583,3.44);

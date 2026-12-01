@@ -196,6 +196,10 @@ class Window(QMainWindow):
         self.warnings: list[str] = []
         self.number = 0  # el último pedido de conversión
         self.shown_number = -1  # el pedido cuyo dibujo de LaTeX se ve
+        # Los últimos dibujos (el del SVG, con quién lo dibujó, y el de LaTeX), para ponerlos de nuevo si la
+        # ventana se rehace
+        self.svg_shown: tuple[QImage, str] = (QImage(), "")
+        self.tikz_shown = QImage()
         config = settings.read()
         self.values = opt.from_config(config)
         # Lo que dio los valores puestos: None (los propios guardados), "" (los habituales) o un conjunto
@@ -309,6 +313,14 @@ class Window(QMainWindow):
         self.show_result()
         if not self.path:
             self.tikz_view.show_message(tr("Open an SVG file (File > Open, or drop it here)."))
+        # Rehecha la ventana (otro conjunto de ajustes, otra lengua), las vistas son nuevas: vuelven sus dibujos
+        if self.path and not self.svg_shown[0].isNull():
+            self.svg_view.show_image(self.svg_shown[0])
+            who = self.svg_shown[1]
+            self.svg_title.setText(f"<b>{tr('SVG')}</b> <small>(" + (tr("drawn by {name}", name=who) if who else
+                                   tr("drawn by Qt, simplified")) + ")</small>")
+        if self.path and not self.tikz_shown.isNull():
+            self.tikz_view.show_image(self.tikz_shown)
 
     @staticmethod
     def boxed(label: QLabel, widget: QWidget) -> QWidget:
@@ -637,7 +649,9 @@ class Window(QMainWindow):
         # Primero el dibujo rápido de Qt; después, si lo hay, el de un programa que dibuja SVG entero (al doble
         # de los píxeles de la pantalla: nítido aunque se agrande la vista o se acerque un poco)
         width = self.view_pixels(self.svg_view)
-        self.svg_view.show_image(qt_svg(data, width))
+        first = qt_svg(data, width)
+        self.svg_shown = (first, "")
+        self.svg_view.show_image(first)
         self.svg_title.setText(f"<b>{tr('SVG')}</b> <small>({tr('drawn by Qt, simplified')})</small>")
         self.svg_number += 1
         self.worker.draw_svg(self.svg_number, path, width)
@@ -750,6 +764,7 @@ class Window(QMainWindow):
         if number != self.svg_number:
             return
         # (el mismo SVG: el de Qt primero y luego el de Inkscape, o uno más nítido; la vista no se mueve)
+        self.svg_shown = (image, who)
         self.svg_view.show_image(image, same=True)
         self.svg_title.setText(f"<b>{tr('SVG')}</b> <small>({tr('drawn by {name}', name=who)})</small>")
 
@@ -760,6 +775,7 @@ class Window(QMainWindow):
             self.tikz_view.show_message(tr("LaTeX could not draw it:") + "\n\n" + error)
         else:
             # (el mismo pedido otra vez: solo más nítido, sin mover la vista)
+            self.tikz_shown = image
             self.tikz_view.show_image(image, same=number == self.shown_number)
             self.shown_number = number
 

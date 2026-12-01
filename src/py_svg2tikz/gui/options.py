@@ -63,7 +63,9 @@ GROUPS: list[tuple[str, list[Setting]]] = [
         Setting("no-hoist", "bool", N_("Common settings once, in the picture"), invert=True, default=False),
         Setting("colors", "choice", N_("Colours"), ("smart", "inline"), default="smart"),
         Setting("gradients", "choice", N_("Gradients"), ("shade", "flat", "ignore"), default="shade"),
-        Setting("markers", "choice", N_("Markers"), ("arrows", "ignore"), default="arrows"),
+        Setting("markers", "choice", N_("Markers"), ("auto", "arrows", "shapes", "ignore"), default="auto",
+                tip=N_("auto: TikZ's tips where they have the marker's shape, the exact shape elsewhere; arrows: "
+                       "always tips; shapes: always the exact shape")),
         Setting("patterns", "choice", N_("Pattern fills"), ("tile", "flat"), default="tile",
                 tip=N_("tile: a TikZ pattern made of the SVG's tile; flat: one colour")),
         Setting("masks", "choice", N_("Masks"), ("fade", "ignore"), default="fade",

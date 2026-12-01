@@ -545,3 +545,18 @@ def test_distortions():
     assert "circle[" not in out and ".. controls" in out
     with pytest.raises(ValueError):
         Options(bulge=2).validate()
+
+
+def test_markers_auto_keeps_tips_only_where_they_have_the_shape():
+    dart = ('<defs><marker id="Arrow1Lend" orient="auto" style="overflow:visible"><path d="M 0,0 5,-5 -12.5,0 5,5 Z" '
+            'transform="scale(-0.8)" style="fill:black;stroke:black"/></marker></defs>'
+            '<path d="M0,0 L50,0" stroke="green" stroke-width="2" marker-end="url(#Arrow1Lend)"/>')
+    # El dardo de Inkscape no es la punta Latex: se dibuja tal cual
+    auto = tikz(dart)
+    assert "Latex" not in auto and auto.count("\\filldraw") + auto.count("\\fill") >= 1
+    assert "Latex" in tikz(dart, markers="arrows")
+    triangle = ('<defs><marker id="t" orient="auto" markerWidth="4" markerHeight="4" refX="4" refY="2">'
+                '<path d="M0,0 L4,2 L0,4 Z"/></marker></defs>'
+                '<path d="M0,0 L50,0" stroke="green" marker-end="url(#t)"/>')
+    assert "Triangle" in tikz(triangle)
+    assert "Triangle" not in tikz(triangle, markers="shapes")

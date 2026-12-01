@@ -1,5 +1,5 @@
 % Converted from 13-inkscape.svg by py-svg2tikz 0.4.1
-% Needs: \usepackage{tikz} \usetikzlibrary{arrows.meta,bending}
+% Needs: \usepackage{tikz}
 % Title: An Inkscape document: layers (one hidden), markers by name, metadata, millimetres
 \definecolor{c7CB342}{HTML}{7CB342}
 \definecolor{cDCEDC8}{HTML}{DCEDC8}
@@ -29,8 +29,10 @@
   \end{scope}
   % Routes
   \begin{scope}
-    \draw[cD84315, dash pattern=on 6.83pt off 3.41pt, {Circle[length=11.38pt, width=11.38pt]}-{Latex[length=34.3pt, width=20.64pt]}, shorten <=-5.69pt, line width=2.28pt] (2.028,2.104) .. controls (3.528,3.604) and (5.028,1.104) .. (6.528,2.304)
+    \draw[cD84315, dash pattern=on 6.83pt off 3.41pt, line width=2.28pt] (2.028,2.104) .. controls (3.528,3.604) and (5.028,1.104) .. (6.528,2.304)
         .. controls (8.028,3.504) and (9.528,1.904) .. (11.528,4.104);
+    \fill[cD84315] (2.028,2.104) circle[radius=0.2];
+    \filldraw[draw=cD84315, fill=cD84315, line width=2.43pt] (10.99,3.512) -- (11.011,3.06) -- (11.528,4.104) -- (10.537,3.491) -- cycle;
     \node[anchor=base west, text=c424242, font={\fontsize{15.93}{19.12}\selectfont\sffamily}] at (9.128,0.904) {Harbour};
     \node[anchor=base west, text=c757575, font={\fontsize{9.96}{11.95}\selectfont\sffamily}] at (9.128,0.204) {(since 1820)};
   \end{scope}

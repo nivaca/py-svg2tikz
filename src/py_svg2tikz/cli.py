@@ -207,8 +207,8 @@ def parser() -> argparse.ArgumentParser:
                     help="masks as TikZ fadings made of the mask's content (default), or left out")
     sh.add_argument("--patterns", choices=("tile", "flat"), default="tile",
                     help="pattern fills as TikZ patterns made of the SVG's tile (default), or as one colour")
-    sh.add_argument("--markers", choices=("arrows", "ignore"), default="arrows",
-                    help="markers as arrows.meta tips (default) or left out")
+    sh.add_argument("--markers", choices=("auto", "arrows", "shapes", "ignore"), default="auto",
+                    help="auto: arrows.meta tips where one has the marker's shape, the exact shape elsewhere (default); arrows: always tips; shapes: always the exact shape; ignore: left out")
     sh.add_argument("--no-pics", action="store_true", help="repeat what <use> repeats instead of making pics")
 
     co = p.add_argument_group("colours")

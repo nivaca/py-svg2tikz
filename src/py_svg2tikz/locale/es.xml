@@ -76,6 +76,10 @@
     <tr>auto: los que pida el tamaño del dibujo</tr>
   </text>
   <text>
+    <en>auto: TikZ's tips where they have the marker's shape, the exact shape elsewhere; arrows: always tips; shapes: always the exact shape</en>
+    <tr>auto: las puntas de TikZ donde tienen la forma del marcador, la forma exacta en lo demás; arrows: siempre puntas; shapes: siempre la forma exacta</tr>
+  </text>
+  <text>
     <en>Back to the converted code</en>
     <tr>Volver al código convertido</tr>
   </text>

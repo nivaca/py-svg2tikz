@@ -73,6 +73,7 @@ class Marker:
     color: Color | None = None  # si el marcador tiene color propio
     extend: float = 0.0  # pt que la punta sobresale del final del trazado
     reversed: bool = False  # la punta mira hacia dentro del trazado
+    exact: bool = False  # si la punta de TikZ tiene la misma forma que el marcador (--markers auto la usa solo así)
 
 
 @dataclass

@@ -315,3 +315,20 @@ def test_the_settings_panel_is_never_cut(app, window):
     assert scroll.width() >= scroll.minimumWidth() > 0
     assert window.panel.width() >= window.panel.minimumSizeHint().width()
     assert not main.isCollapsible(0)
+
+
+def test_the_drawings_stay_when_the_window_is_rebuilt(app, window):
+    from PySide6.QtGui import QImage
+
+    window.load(SHOWCASE)
+    converted(app, window)
+    picture = QImage(300, 200, QImage.Format.Format_RGB32)
+    window.on_svg_drawn(window.svg_number, picture, "Inkscape")
+    window.tikz_shown = QImage(310, 200, QImage.Format.Format_RGB32)
+    # Otro conjunto de ajustes, otra lengua: la ventana se rehace, y los dibujos siguen ahí
+    window.use_preset("")
+    assert window.svg_view.image.width() == 300 and "Inkscape" in window.svg_title.text()
+    assert window.tikz_view.image.width() == 310
+    window.set_language("es")
+    assert window.svg_view.image.width() == 300 and "Inkscape" in window.svg_title.text()
+    window.set_language("en")

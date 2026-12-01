@@ -303,8 +303,17 @@ marcador que mira hacia dentro lleva \verb|reversed|). En SVG un marcador
 puede sobresalir del final de su línea, mientras que una punta de TikZ
 termina en él; la línea se alarga otro tanto (\verb|shorten >=-...|). Las
 puntas sobre curvas usan la biblioteca \texttt{bending}, para que sigan la
-curva (figura~\ref{fig:arrows}). \opt{markers ignore} deja los marcadores
-de lado.
+curva (figura~\ref{fig:arrows}).
+
+\index{markers auto@\opt{markers auto}}%
+Una punta se usa solo donde tiene la forma del marcador: un triángulo de
+lados rectos, un punto, un cuadrado, una barra o una punta abierta, sin
+contorno propio (\opt{markers auto}, lo predeterminado). Los demás, entre
+ellos los dardos de Inkscape, a los que una punta \verb|Latex| o
+\verb|Stealth| solo se parecería, se dibujan tal como los tiene el SVG,
+como los marcadores en medio de un trazado (más abajo). \opt{markers
+arrows} hace de todo marcador una punta, \opt{markers shapes} los dibuja
+todos tal cual y \opt{markers ignore} los deja de lado.
 
 \example{arrows}{SVG (Inkscape)}{TikZ (\LaTeX)}{Marcadores: un triángulo,
   un punto y una punta abierta, y un triángulo al final de una curva.}

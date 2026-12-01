@@ -45,7 +45,7 @@ class Options:
     filters: str = "approximate"  # approximate (sombras y desenfoques, en capas), ignore
     overlays: str = "none"  # none, accumulate (capa k desde la diapositiva k), single (solo en la k)
     masks: str = "fade"  # fade (una atenuación de TikZ hecha con el contenido de la máscara), ignore
-    markers: str = "arrows"  # arrows, ignore
+    markers: str = "auto"  # auto (puntas donde tienen la forma del marcador), arrows, shapes, ignore
     images: str = "include"  # include, ignore
     image_dir: str | None = None
     image_prefix: str = "image"
@@ -100,7 +100,7 @@ class Options:
             "simplify": ("none", "low", "medium", "high", "extreme"), "text": ("node", "path", "ignore"),
             "text_mode": ("math", "escape", "raw"), "subsup": ("text", "math"),
             "font_size": ("exact", "latex", "none"), "fonts": ("map", "none"),
-            "gradients": ("shade", "flat", "ignore"), "markers": ("arrows", "ignore"),
+            "gradients": ("shade", "flat", "ignore"), "markers": ("auto", "arrows", "shapes", "ignore"),
             "images": ("include", "ignore"), "colors": ("smart", "inline"),
             "color_model": ("HTML", "rgb", "RGB", "cmyk", "gray"),
             "color_filter": ("none", "grayscale", "sepia", "invert", "monochrome"),

@@ -175,7 +175,7 @@ py-svg2tikz 13-inkscape.svg -o tikz/13-inkscape.tex
 
 ![Un documento de Inkscape](img/13-inkscape.png)
 
-37 líneas · [tikz/13-inkscape.tex](tikz/13-inkscape.tex)
+39 líneas · [tikz/13-inkscape.tex](tikz/13-inkscape.tex)
 
 ## 14. La exportación de un programa de dibujo
 
