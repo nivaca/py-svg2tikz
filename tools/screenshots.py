@@ -32,6 +32,9 @@ def main() -> int:
     for lang in ("en", "es"):
         interface.use(lang)
         w = Window(str(ROOT / "tests" / "data" / "showcase.svg"))
+        # (las secciones empiezan cerradas: para la imagen, abiertas las dos primeras)
+        for title in ("Size and coordinates", "Shapes and styles"):
+            w.sections[title].set_open(True)
         w.resize(1400, 900)
         w.show()
         end = time.time() + 120

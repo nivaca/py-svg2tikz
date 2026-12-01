@@ -338,15 +338,20 @@ def test_sections_open_and_close(app, window):
     from py_svg2tikz import settings
     from py_svg2tikz.gui import options as opt
 
-    # La primera vez, las transformaciones cerradas y lo demás abierto
+    # La primera vez, todas cerradas
     assert set(window.sections) == {title for title, _ in opt.GROUPS}
-    assert not window.sections["Transformations"].is_open()
-    assert window.sections["Size and coordinates"].is_open()
+    assert not any(s.is_open() for s in window.sections.values())
     assert window.sections["Transformations"].body.isHidden()
-    # Se abre una, se cierra otra: queda guardado, y la ventana rehecha lo respeta
+    # Se abren dos y se cierra una de ellas: queda guardado, y la ventana rehecha (o una nueva) lo respeta
     window.sections["Transformations"].set_open(True)
+    window.sections["Colours"].set_open(True)
     window.sections["Colours"].set_open(False)
-    assert settings.gui()["closed"] == ["Colours"]
+    assert "Transformations" not in settings.gui()["closed"] and "Colours" in settings.gui()["closed"]
     window.set_language("es")
     assert window.sections["Transformations"].is_open() and not window.sections["Colours"].is_open()
     window.set_language("en")
+    from py_svg2tikz.gui.window import Window
+
+    other = Window()
+    assert [t for t, s in other.sections.items() if s.is_open()] == ["Transformations"]
+    other.close()

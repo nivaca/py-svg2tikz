@@ -21,7 +21,8 @@ source packages, ZIPs and RPMs, are on
 - The window: changing the preset or the language no longer leaves the
   SVG's drawing empty; both drawings are put back.
 - The window's groups of settings open and close with a click on their
-  title, and stay as they were left; Transformations starts closed.
+  title, and stay as they were left (in the configuration file); all start
+  closed.
 
 ## 0.4.1 (2026-12-01)
 

@@ -251,7 +251,7 @@ class Window(QMainWindow):
         self.engine = g.get("engine") if g.get("engine") in opt.ENGINES else "lualatex"
         self.auto_preview = bool(g.get("preview", True))
         self.recent = [r for r in g.get("recent", []) if isinstance(r, str)][:RECENT]
-        # Las secciones de ajustes cerradas (por su título en inglés); la primera vez, las transformaciones
+        # Las secciones de ajustes cerradas (por su título en inglés); la primera vez, todas
         closed = g.get("closed", list(opt.CLOSED))
         self.closed = {c for c in closed if isinstance(c, str)} if isinstance(closed, list) else set(opt.CLOSED)
         self.worker = Worker()
