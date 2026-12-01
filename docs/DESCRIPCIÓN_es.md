@@ -1,4 +1,4 @@
-# py-svg2tikz 0.2.0: descripción
+# py-svg2tikz 0.3.0: descripción
 
 ## Análisis
 

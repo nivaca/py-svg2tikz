@@ -5,7 +5,7 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.3.0 (2026-11-30)
 
 - `--simplify` rehecho: curvas ajustadas a los tramos lisos (método de
   Schneider), esquinas distinguidas del ruido y de las crestas lisas,

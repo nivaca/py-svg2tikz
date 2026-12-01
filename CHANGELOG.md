@@ -5,7 +5,7 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
+## 0.3.0 (2026-11-30)
 
 - `--simplify` rebuilt: curves fitted to smooth stretches (Schneider's
   method), corners told from noise and from smooth crests, polygons' corners
