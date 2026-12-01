@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-svg2tikz
-Version:        0.4.1
+Version:        0.5.0
 Release:        1%{?dist}
 Summary:        Convert SVG drawings into clean TikZ code for LaTeX
 
@@ -87,6 +87,12 @@ export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.5.0-1
+- Version 0.5.0: TikZ to SVG (py-tikz2svg), through LaTeX and dvisvgm, with
+  presets and a window of its own; markers drawn exactly where a tip would only
+  resemble them; gray and CMYK define every colour; collapsible groups of
+  settings; the window keeps its drawings when rebuilt
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.4.1-1
 - Version 0.4.1: outside programs (LuaLaTeX, Inkscape...) are found where a
   terminal finds them, also when the window is opened from the desktop's menu;

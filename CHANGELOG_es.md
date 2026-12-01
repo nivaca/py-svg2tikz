@@ -5,7 +5,7 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.5.0 (2026-12-01)
 
 - De TikZ a SVG, al revés (`py-tikz2svg`, `py-svg2tikz tikz2svg`, o
   `py-svg2tikz` con archivos `.tex` o `.tikz`; en la ventana, Archivo > De

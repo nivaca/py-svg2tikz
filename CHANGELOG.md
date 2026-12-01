@@ -5,7 +5,7 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
+## 0.5.0 (2026-12-01)
 
 - TikZ to SVG, the other way (`py-tikz2svg`, `py-svg2tikz tikz2svg`, or
   `py-svg2tikz` given `.tex` or `.tikz` files; in the window, File > TikZ
