@@ -306,7 +306,7 @@ def test_the_settings_panel_is_never_cut(app, window):
     window.resize(1300, 800)
     window.show()
     app.processEvents()
-    main = window.centralWidget()
+    main = window.stack.widget(0)
     scroll = main.widget(0)
     assert scroll.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
     # Arrastrado hasta el borde: el panel se queda en lo que necesita, con todo a la vista
@@ -370,3 +370,22 @@ def test_no_gaps_between_sections(app, window):
     secs = list(window.sections.values())
     for a, b in zip(secs, secs[1:]):
         assert b.y() - (a.y() + a.height()) <= 12
+
+
+def test_one_window_two_directions(app, window):
+    from py_svg2tikz import settings
+
+    # Cambiar de dirección cambia lo que la ventana muestra, sin abrir otra
+    assert window.mode == "svg2tikz" and window.stack.currentIndex() == 0
+    assert window.engine_box.isVisibleTo(window) or not window.isVisible()
+    window.switch_mode()
+    assert window.mode == "tikz2svg" and window.stack.currentWidget() is window.reverse
+    assert not window.a_save.isEnabled() and window.a_open.isEnabled() and window.a_reverse.isChecked()
+    assert window.mode_box.currentData() == "tikz2svg" and settings.gui()["mode"] == "tikz2svg"
+    # Rehecha (otra lengua), el panel de TikZ conserva su código
+    window.reverse.editor.setPlainText("\\draw (0,0) -- (1,1);")
+    window.set_language("es")
+    assert window.mode == "tikz2svg" and window.reverse.editor.toPlainText() == "\\draw (0,0) -- (1,1);"
+    window.set_language("en")
+    window.mode_box.setCurrentIndex(window.mode_box.findData("svg2tikz"))
+    assert window.mode == "svg2tikz" and window.a_save.isEnabled()

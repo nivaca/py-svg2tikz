@@ -5,6 +5,13 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Unreleased
+
+- The window converts both ways in itself: the direction is chosen at the
+  left end of its toolbar (SVG → TikZ or TikZ → SVG; Ctrl+T switches, a
+  `.tex` file sets it), and the layout changes, instead of a second window
+  opening. The direction is remembered.
+
 ## 0.5.0 (2026-12-01)
 
 - TikZ to SVG, the other way (`py-tikz2svg`, `py-svg2tikz tikz2svg`, or

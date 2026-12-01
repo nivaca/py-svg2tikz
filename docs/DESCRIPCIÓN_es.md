@@ -127,7 +127,7 @@ originales que toca.
 
 ## Validación
 
-Hay 358 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 359 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en un minuto y medio. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus

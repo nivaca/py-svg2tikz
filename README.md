@@ -189,8 +189,10 @@ py-svg2tikz writes). Each picture gives an SVG (`NAME-1.svg`,
 `--no-optimize`, `--libraries LIST`, `--preamble FILE`, `--title`;
 `--preset`, `--save-preset`, `--list-presets`, `--delete-preset`, and
 `--save-defaults` (a `[tikz2svg]` table of the configuration file). In the
-window, **File > TikZ to SVG** (or a `.tex` file opened or dropped) shows
-the code, editable, beside the SVG, which follows the edits.
+window, the direction is chosen at the left end of the toolbar (**SVG →
+TikZ** or **TikZ → SVG**; Ctrl+T switches, and a `.tex` file opened or
+dropped sets it): the same window then shows the code, editable, beside
+the SVG, which follows the edits.
 
 Installation
 ------------
@@ -411,7 +413,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 358 tests, each test file in a process of its own, all at once.
+runs the 359 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, the window, and
 the release tools; every SVG of `tests/data/` is converted with three

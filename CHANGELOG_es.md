@@ -5,6 +5,13 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Sin publicar
+
+- La ventana convierte en las dos direcciones ella misma: la dirección se
+  elige en el extremo izquierdo de su barra (SVG → TikZ o TikZ → SVG; Ctrl+T
+  la cambia, un archivo `.tex` la fija), y cambia la disposición, en lugar
+  de abrirse otra ventana. La dirección se recuerda.
+
 ## 0.5.0 (2026-12-01)
 
 - De TikZ a SVG, al revés (`py-tikz2svg`, `py-svg2tikz tikz2svg`, o

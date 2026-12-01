@@ -716,6 +716,10 @@
     <tr>Transformación de SVG</tr>
   </text>
   <text>
+    <en>SVG → TikZ</en>
+    <tr>SVG → TikZ</tr>
+  </text>
+  <text>
     <en>SVG, made by LaTeX and dvisvgm</en>
     <tr>SVG, hecho por LaTeX y dvisvgm</tr>
   </text>
@@ -812,8 +816,8 @@
     <tr>De TikZ a SVG</tr>
   </text>
   <text>
-    <en>TikZ to SVG…</en>
-    <tr>De TikZ a SVG…</tr>
+    <en>TikZ → SVG</en>
+    <tr>TikZ → SVG</tr>
   </text>
   <text>
     <en>TikZ, drawn by LaTeX</en>
@@ -894,6 +898,10 @@
   <text>
     <en>Where {name} is</en>
     <tr>Dónde está {name}</tr>
+  </text>
+  <text>
+    <en>Which way to convert (Ctrl+T switches)</en>
+    <tr>En qué dirección convertir (Ctrl+T la cambia)</tr>
   </text>
   <text>
     <en>Width</en>

@@ -560,7 +560,7 @@ its SVG. A drawing converted to TikZ and back comes out as it was.
 Testing
 -------
 
-The program has 358 tests. They run with `uv run python tools/test.py`,
+The program has 359 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and

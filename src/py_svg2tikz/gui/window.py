@@ -20,10 +20,11 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGraphicsScene,
                                QGraphicsView, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
                                QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QScrollArea, QSizePolicy,
-                               QSpinBox, QSplitter, QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
+                               QSpinBox, QSplitter, QStackedWidget, QTabWidget, QToolBar, QToolButton, QVBoxLayout,
+                               QWidget)
 
 from .. import __version__, interface, settings
-from ..interface import tr
+from ..interface import N_, tr
 from . import options as opt
 from .work import Worker
 
@@ -183,6 +184,10 @@ class ImageView(QGraphicsView):
             self.fit()
 
 
+# Las dos direcciones de la conversión, con su nombre en la barra
+MODES = {"svg2tikz": N_("SVG → TikZ"), "tikz2svg": N_("TikZ → SVG")}
+
+
 class Section(QWidget):
     """A group of settings that opens and closes with a click on its title."""
 
@@ -268,9 +273,17 @@ class Window(QMainWindow):
         self.worker.signals.progress.connect(self.on_batch_progress)
         self.worker.signals.batch_done.connect(self.on_batch_done)
         self.batch_dialog: QProgressDialog | None = None
+        # La dirección de la conversión: svg2tikz o tikz2svg (la última usada; un archivo de LaTeX la decide)
+        self.mode = g.get("mode") if g.get("mode") in MODES else "svg2tikz"
+        latex = bool(path) and str(path).lower().endswith((".tex", ".tikz"))
+        if latex:
+            self.mode = "tikz2svg"
+        self.reverse = None
         self.build()
         self.resize(1280, 820)
-        if path:
+        if latex:
+            self.reverse.load(Path(path))
+        elif path:
             self.load(Path(path))
 
     # ----------------------------------------------------------------- la ventana
@@ -286,19 +299,35 @@ class Window(QMainWindow):
         self.make_menus()
         tools = self.addToolBar(tr("Main"))
         tools.setObjectName("main")
-        for a in (self.a_open, self.a_reload, self.a_save, self.a_copy, self.a_preview):
+        # Primero, la dirección: cambiarla cambia lo que la ventana muestra, no abre otra
+        self.mode_box = QComboBox()
+        for mode, text in MODES.items():
+            self.mode_box.addItem(tr(text), mode)
+        self.mode_box.setToolTip(tr("Which way to convert (Ctrl+T switches)"))
+        self.mode_box.setCurrentIndex(max(0, self.mode_box.findData(self.mode)))
+        self.mode_box.currentIndexChanged.connect(lambda _i: self.set_mode(self.mode_box.currentData()))
+        tools.addWidget(self.mode_box)
+        # (lo que vale solo de SVG a TikZ: se esconde en la otra dirección, que tiene su propia barra; Abrir, en el
+        # menú, sirve a las dos)
+        self.svg_tools = [tools.addSeparator()]
+        open_tool = QAction(self.a_open.icon(), self.a_open.text(), self)
+        open_tool.triggered.connect(self.ask_open)
+        tools.addAction(open_tool)
+        self.svg_tools.append(open_tool)
+        for a in (self.a_reload, self.a_save, self.a_copy, self.a_preview):
             tools.addAction(a)
-        tools.addSeparator()
-        tools.addWidget(QLabel(tr("LaTeX:") + " "))
+            self.svg_tools.append(a)
+        self.svg_tools.append(tools.addSeparator())
+        self.svg_tools.append(tools.addWidget(QLabel(tr("LaTeX:") + " ")))
         self.engine_box = QComboBox()
         self.engine_box.addItems(opt.ENGINES)
         self.engine_box.setCurrentText(self.engine)
         self.engine_box.currentTextChanged.connect(self.set_engine)
-        tools.addWidget(self.engine_box)
+        self.svg_tools.append(tools.addWidget(self.engine_box))
         self.auto_box = QCheckBox(tr("Preview as I change"))
         self.auto_box.setChecked(self.auto_preview)
         self.auto_box.toggled.connect(self.set_auto)
-        tools.addWidget(self.auto_box)
+        self.svg_tools.append(tools.addWidget(self.auto_box))
 
         # Izquierda: los ajustes; derecha: las dos vistas, y debajo el código y los avisos
         self.panel = self.make_panel()
@@ -353,9 +382,28 @@ class Window(QMainWindow):
         main.setSizes([max(360, scroll.minimumWidth()), 920])
         main.setCollapsible(0, False)
         main.setCollapsible(1, False)
-        self.setCentralWidget(main)
+        # Las dos direcciones, una sobre otra: se ve la elegida. El panel de TikZ a SVG, rehecho, conserva lo que
+        # tenía (el archivo, el código, los ajustes)
+        from .reverse import ReversePage
+
+        state = {}
+        if self.reverse is not None:
+            state = {"path": self.reverse.path, "text": self.reverse.editor.toPlainText(),
+                     "options": self.reverse.read()}
+            self.reverse.close_down()
+        self.reverse = ReversePage(**state)
+        self.reverse.title_changed.connect(lambda _name: self.setWindowTitle(self.title()))
+        self.stack = QStackedWidget()
+        self.stack.addWidget(main)
+        self.stack.addWidget(self.reverse)
+        self.setCentralWidget(self.stack)
+        # (la etiqueta del tamaño, una sola aunque la ventana se rehaga)
+        if getattr(self, "size_label", None) is not None:
+            self.statusBar().removeWidget(self.size_label)
+            self.size_label.deleteLater()
         self.size_label = QLabel()
         self.statusBar().addPermanentWidget(self.size_label)
+        self.set_mode(self.mode, store=False)
         self.show_result()
         if not self.path:
             self.tikz_view.show_message(tr("Open an SVG file (File > Open, or drop it here)."))
@@ -378,8 +426,38 @@ class Window(QMainWindow):
         return box
 
     def title(self) -> str:
+        if self.mode == "tikz2svg" and self.reverse is not None:
+            return f"{self.reverse.file_title()} — " + tr("TikZ to SVG") + " — py-svg2tikz"
         name = self.path.name if self.path else tr("no file")
         return f"{name} — py-svg2tikz"
+
+    def set_mode(self, mode: str, store: bool = True):
+        """Shows the side of MODE (svg2tikz or tikz2svg) in the same window: its panels, its tools, its menus."""
+        if mode not in MODES:
+            return
+        self.mode = mode
+        svg = mode == "svg2tikz"
+        self.stack.setCurrentIndex(0 if svg else 1)
+        for a in self.svg_tools:
+            a.setVisible(svg)
+        self.size_label.setVisible(svg)
+        # (las órdenes de la otra dirección, en gris en los menús)
+        for a in (self.a_reload, self.a_save, self.a_save_as, self.a_folder, self.a_copy, self.a_preview,
+                  self.a_whole, self.a_fit, self.a_defaults, self.a_forget, self.a_reset, self.a_save_preset):
+            a.setEnabled(svg)
+        self.a_delete_preset.setEnabled(svg and self.user_preset())
+        self.presets_menu.setEnabled(svg and bool(settings.presets()))
+        self.a_reverse.setChecked(not svg)
+        if self.mode_box.currentData() != mode:
+            self.mode_box.blockSignals(True)
+            self.mode_box.setCurrentIndex(max(0, self.mode_box.findData(mode)))
+            self.mode_box.blockSignals(False)
+        self.setWindowTitle(self.title())
+        if store:
+            self.store_gui(mode=mode)
+
+    def switch_mode(self):
+        self.set_mode("tikz2svg" if self.mode == "svg2tikz" else "svg2tikz")
 
     def make_actions(self):
         def act(text, slot, shortcut=None, icon=None):
@@ -396,7 +474,8 @@ class Window(QMainWindow):
         self.a_save = act(tr("Save TikZ"), self.save, QKeySequence.StandardKey.Save, "document-save")
         self.a_save_as = act(tr("Save TikZ as…"), self.save_as, QKeySequence.StandardKey.SaveAs, "document-save-as")
         self.a_folder = act(tr("Convert a folder…"), self.convert_folder, None, "folder")
-        self.a_reverse = act(tr("TikZ to SVG…"), self.open_reverse, "Ctrl+T", "document-import")
+        self.a_reverse = act(tr("TikZ to SVG"), self.switch_mode, "Ctrl+T", "document-import")
+        self.a_reverse.setCheckable(True)
         self.a_whole = act(tr("Convert the whole drawing"), self.whole_drawing, "Esc")
         self.a_fit = act(tr("Fit the drawings"), self.fit_views, "Ctrl+0", "zoom-fit-best")
         self.a_copy = act(tr("Copy the code"), self.copy, "Ctrl+Shift+C", "edit-copy")
@@ -435,7 +514,7 @@ class Window(QMainWindow):
         m.addAction(self.a_forget)
         m.addAction(self.a_reset)
         m.addSeparator()
-        presets = m.addMenu(tr("Use a preset"))
+        presets = self.presets_menu = m.addMenu(tr("Use a preset"))
         for name in settings.presets():
             a = presets.addAction(name)
             a.triggered.connect(lambda _=False, n=name: self.use_preset(n))
@@ -686,6 +765,9 @@ class Window(QMainWindow):
     # ----------------------------------------------------------------- archivos
 
     def ask_open(self):
+        if self.mode == "tikz2svg":
+            self.reverse.ask_open()
+            return
         start = str(self.path.parent) if self.path else str(Path.home())
         name, _ = QFileDialog.getOpenFileName(self, tr("Open an SVG file"), start,
                                               tr("SVG files (*.svg *.svgz);;All files (*)"))
@@ -747,16 +829,10 @@ class Window(QMainWindow):
                 self.load(Path(name))
                 return
             if name.lower().endswith((".tex", ".tikz")):
-                self.open_reverse(name)
+                # (un archivo de LaTeX: la ventana pasa a la otra dirección y lo abre)
+                self.set_mode("tikz2svg")
+                self.reverse.load(Path(name))
                 return
-
-    def open_reverse(self, path: str | None = None):
-        """The window of the other direction, TikZ to SVG (kept, so that it isn't destroyed at once)."""
-        from .reverse import ReverseWindow
-
-        w = ReverseWindow(path if isinstance(path, str) else None)
-        self.reverse_windows = [x for x in getattr(self, "reverse_windows", []) if x.isVisible()] + [w]
-        w.show()
 
     # ----------------------------------------------------------------- convertir y dibujar
 
@@ -1024,7 +1100,9 @@ class Window(QMainWindow):
             version=__version__))
 
     def closeEvent(self, event):
-        self.store_gui(engine=self.engine, preview=self.auto_preview, recent=self.recent)
+        self.store_gui(engine=self.engine, preview=self.auto_preview, recent=self.recent, mode=self.mode)
         self.worker.close()
+        if self.reverse is not None:
+            self.reverse.close_down()
         super().closeEvent(event)
 

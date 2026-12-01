@@ -174,9 +174,10 @@ lualatex|pdflatex|xelatex`, `--text paths|fonts`, `--border PT`, `--zoom`,
 `--precision N`, `--no-optimize`, `--libraries LISTA`, `--preamble
 ARCHIVO`, `--title`; `--preset`, `--save-preset`, `--list-presets`,
 `--delete-preset` y `--save-defaults` (una tabla `[tikz2svg]` del archivo
-de configuración). En la ventana, **Archivo > De TikZ a SVG** (o un
-archivo `.tex` abierto o soltado) muestra el código, editable, junto al
-SVG, que sigue lo editado.
+de configuración). En la ventana, la dirección se elige en el extremo
+izquierdo de la barra (**SVG → TikZ** o **TikZ → SVG**; Ctrl+T la
+cambia, y un archivo `.tex` abierto o soltado la fija): la misma ventana
+muestra entonces el código, editable, junto al SVG, que sigue lo editado.
 
 Instalación
 -----------
@@ -399,7 +400,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 358 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 359 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes, la ventana y las
 herramientas de publicación; cada SVG de `tests/data/` se convierte con

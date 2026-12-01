@@ -1,5 +1,6 @@
-"""La ventana de la conversión al revés, de TikZ a SVG: los ajustes a la izquierda; en el centro el código de TikZ,
-que se puede editar, y a su lado el SVG dibujado; debajo, el código del SVG y los mensajes.
+"""La conversión al revés, de TikZ a SVG, dentro de la ventana: cuando se cambia de dirección, la ventana muestra
+este panel en lugar del otro. Los ajustes a la izquierda; en el centro el código de TikZ, que se puede editar, y a su
+lado el SVG dibujado; debajo, el código del SVG y los mensajes.
 
 Cada cambio del código o de un ajuste vuelve a convertir (tras una pausa), en otro hilo: LaTeX y dvisvgm
 (tikz2svg.py). El archivo abierto se vigila, como en la otra ventana. Los ajustes tienen sus propios conjuntos y sus
@@ -17,7 +18,7 @@ from PySide6.QtGui import QAction, QFontDatabase, QGuiApplication, QIcon, QImage
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox,
                                QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox,
                                QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QSplitter, QTabWidget,
-                               QVBoxLayout, QWidget)
+                               QToolBar, QVBoxLayout, QWidget)
 
 from .. import tikz2svg
 from ..interface import tr
@@ -45,13 +46,16 @@ class _Job(QRunnable):
         self.fn()
 
 
-class ReverseWindow(QMainWindow):
-    def __init__(self, path: str | None = None):
+class ReversePage(QWidget):
+    """The TikZ-to-SVG side of the window. TEXT and PATH: what it had before the window was rebuilt (another
+    language), so that nothing is lost."""
+
+    title_changed = Signal(str)
+
+    def __init__(self, path: Path | None = None, text: str | None = None, options: ReverseOptions | None = None):
         super().__init__()
-        self.setWindowIcon(QIcon(str(ICON)))
-        self.setWindowTitle(tr("TikZ to SVG") + " — py-svg2tikz")
         self.path: Path | None = None
-        self.options = tikz2svg.defaults()
+        self.options = options or tikz2svg.defaults()
         self.svgs: list[str] = []
         self.number = 0
         self.signals = _Signals()
@@ -65,19 +69,21 @@ class ReverseWindow(QMainWindow):
         self.timer = QTimer(self, singleShot=True, interval=800, timeout=self.convert_now)
         self.reload_timer = QTimer(self, singleShot=True, interval=400, timeout=self.reload)
         self.build()
-        self.resize(1280, 820)
-        if path:
+        if path and text is None:
             self.load(Path(path))
         else:
-            self.editor.setPlainText(SAMPLE)
+            if path:
+                self.path = Path(path)
+                self.watcher.addPath(str(self.path))
+            self.editor.setPlainText(SAMPLE if text is None else text)
 
     # ----------------------------------------------------------------- la ventana
 
     def build(self):
         from .window import ImageView
 
-        tools = self.addToolBar(tr("Main"))
-        tools.setObjectName("main")
+        # (su propia barra, dentro del panel: la de la ventana es de la otra dirección)
+        tools = QToolBar()
 
         def act(text, slot, shortcut=None, icon=None):
             a = QAction(text, self)
@@ -135,7 +141,10 @@ class ReverseWindow(QMainWindow):
         main.addWidget(right)
         main.setSizes([max(300, scroll.minimumWidth()), 980])
         main.setCollapsible(0, False)
-        self.setCentralWidget(main)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(tools)
+        lay.addWidget(main, 1)
 
     @staticmethod
     def boxed(label: QLabel, widget: QWidget) -> QWidget:
@@ -302,7 +311,7 @@ class ReverseWindow(QMainWindow):
             return
         self.fill_presets(name.strip())
         self.delete_button.setEnabled(True)
-        self.statusBar().showMessage(tr("Saved the preset {name}.", name=name.strip()), 5000)
+        self.status(tr("Saved the preset {name}.", name=name.strip()), 5000)
 
     def delete_preset(self):
         name = self.preset_box.currentData()
@@ -321,7 +330,7 @@ class ReverseWindow(QMainWindow):
 
     def save_defaults(self):
         path = tikz2svg.save_defaults(self.read())
-        self.statusBar().showMessage(tr("Saved as your defaults in {path}", path=str(path)), 6000)
+        self.status(tr("Saved as your defaults in {path}", path=str(path)), 6000)
 
     # ----------------------------------------------------------------- archivos
 
@@ -343,7 +352,7 @@ class ReverseWindow(QMainWindow):
             self.watcher.removePath(str(self.path))
         self.path = path
         self.watcher.addPath(str(path))
-        self.setWindowTitle(f"{path.name} — " + tr("TikZ to SVG") + " — py-svg2tikz")
+        self.title_changed.emit(path.name)
         self.editor.setPlainText(text)
         self.convert_now()
 
@@ -367,14 +376,14 @@ class ReverseWindow(QMainWindow):
                                                          for i in range(1, len(self.svgs) + 1)]
         for t, svg in zip(targets, self.svgs):
             t.write_text(svg, encoding="utf-8")
-        self.statusBar().showMessage(tr("Saved {path}", path=", ".join(str(t) for t in targets)), 6000)
+        self.status(tr("Saved {path}", path=", ".join(str(t) for t in targets)), 6000)
         return targets
 
     def copy(self):
         i = max(0, self.picture_box.currentIndex())
         if self.svgs:
             QGuiApplication.clipboard().setText(self.svgs[i])
-            self.statusBar().showMessage(tr("The SVG is on the clipboard."), 3000)
+            self.status(tr("The SVG is on the clipboard."), 3000)
 
     # ----------------------------------------------------------------- convertir y dibujar
 
@@ -385,7 +394,7 @@ class ReverseWindow(QMainWindow):
         self.number += 1
         number, options = self.number, self.read()
         folder = self.path.parent if self.path else None
-        self.statusBar().showMessage(tr("Compiling with {engine}…", engine=options.engine))
+        self.status(tr("Compiling with {engine}…", engine=options.engine))
 
         def job():
             try:
@@ -402,7 +411,7 @@ class ReverseWindow(QMainWindow):
             self.messages.setPlainText(error)
             self.tabs.setCurrentIndex(1)
             self.view.show_message(tr("LaTeX could not draw it:") + "\n\n" + error)
-            self.statusBar().showMessage(tr("The TikZ could not be converted."), 5000)
+            self.status(tr("The TikZ could not be converted."), 5000)
             return
         self.svgs = svgs
         self.messages.setPlainText(tr("{count} pictures.", count=len(svgs)) if len(svgs) > 1 else
@@ -413,7 +422,7 @@ class ReverseWindow(QMainWindow):
         self.picture_box.addItems([str(i) for i in range(1, len(svgs) + 1)])
         self.picture_box.setCurrentIndex(min(current, len(svgs) - 1))
         self.picture_box.blockSignals(False)
-        self.statusBar().showMessage(tr("Converted."), 3000)
+        self.status(tr("Converted."), 3000)
         self.show_picture()
 
     def show_picture(self, *_):
@@ -423,7 +432,7 @@ class ReverseWindow(QMainWindow):
         svg = self.svgs[i]
         self.code_view.setPlainText(svg)
         lines = svg.count("\n") + 1
-        self.statusBar().showMessage(tr("{lines} lines, {chars} characters", lines=lines, chars=len(svg)), 4000)
+        self.status(tr("{lines} lines, {chars} characters", lines=lines, chars=len(svg)), 4000)
         self.draw(max(800, int(self.view.width() * self.view.devicePixelRatioF() * 2)))
 
     def draw(self, width: int, same: bool = False):
@@ -453,13 +462,25 @@ class ReverseWindow(QMainWindow):
         if number == self.number and not image.isNull():
             self.view.show_image(image, same=getattr(self, "same", False))
 
-    def closeEvent(self, event):
+    def status(self, text: str, ms: int = 0):
+        """A message in the window's status bar."""
+        top = self.window()
+        if isinstance(top, QMainWindow):
+            top.statusBar().showMessage(text, ms)
+
+    def file_title(self) -> str:
+        return self.path.name if self.path else tr("no file")
+
+    def close_down(self):
+        """Before the window closes, or the panel is made again: the work ended, the temporary folder removed."""
+        self.timer.stop()
         self.pool.waitForDone(5000)
         QThreadPool.globalInstance().waitForDone(5000)
+        if self.path and str(self.path) in self.watcher.files():
+            self.watcher.removePath(str(self.path))
         import shutil
 
         shutil.rmtree(self.folder, ignore_errors=True)
-        super().closeEvent(event)
 
 
 def options_dict(o: ReverseOptions) -> dict:

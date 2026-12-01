@@ -90,6 +90,7 @@ def test_round_trip_from_svg():
 
 
 def test_the_window(tmp_path):
+    """The same window, in the direction of TikZ to SVG: a .tex file sets it."""
     pytest.importorskip("PySide6")
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     import time
@@ -97,19 +98,23 @@ def test_the_window(tmp_path):
     from PySide6.QtWidgets import QApplication
 
     app = QApplication.instance() or QApplication([])
-    from py_svg2tikz.gui.reverse import ReverseWindow
+    from py_svg2tikz.gui.window import Window
 
-    w = ReverseWindow()
-    assert "tikzpicture" in w.editor.toPlainText() and not w.delete_button.isEnabled()
-    w.use_preset("large")
-    assert w.zoom.value() == 2 and w.read().zoom == 2
+    tex = tmp_path / "fig.tex"
+    tex.write_text("\\draw[blue] (0,0) circle (1);")
+    w = Window(str(tex))
+    page = w.reverse
+    assert w.mode == "tikz2svg" and w.stack.currentWidget() is page and "fig.tex" in w.windowTitle()
+    assert "circle" in page.editor.toPlainText() and not page.delete_button.isEnabled()
+    page.use_preset("large")
+    assert page.zoom.value() == 2 and page.read().zoom == 2
     if tikz2svg.available():
         end = time.time() + 60
-        while time.time() < end and not w.svgs:
+        while time.time() < end and not page.svgs:
             app.processEvents()
             time.sleep(0.05)
-        assert w.svgs and "<svg" in w.code_view.toPlainText()
-        assert w.write(tmp_path / "out.svg")[0].read_text().count("<svg") == 1
+        assert page.svgs and "<svg" in page.code_view.toPlainText()
+        assert page.write(tmp_path / "out.svg")[0].read_text().count("<svg") == 1
     w.close()
     import shiboken6
 
