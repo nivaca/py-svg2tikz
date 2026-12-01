@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """Publica una versión de py-svg2tikz en GitHub (con gh) y en Codeberg (por su API): la etiqueta vVERSIÓN (la
-versión de pyproject.toml), firmada, con la rueda, el paquete fuente (.tar.gz), un ZIP del código y el RPM firmado
-como adjuntos (el RPM, también en Copr), cada uno con su firma (ARCHIVO.asc), con SHA256SUMS y su firma, y con la
-clave pública que los comprueba todos; con --pypi, además la rueda y el paquete fuente en PyPI; y, al final, el
-depósito en Zenodo.
+versión de pyproject.toml), firmada, con la rueda, el paquete fuente (.tar.gz), un ZIP del código, la AppImage y
+el RPM firmado como adjuntos (el RPM, también en Copr), cada uno con su firma (ARCHIVO.asc), con SHA256SUMS y su
+firma, y con la clave pública que los comprueba todos; con --pypi, además la rueda y el paquete fuente en PyPI; y,
+al final, el depósito en Zenodo.
 
     uv run python tools/release.py [--notes TEXT | --notes-file FILE] [--no-rpm | --no-copr] [--pypi]
-                                   [--no-build] [--no-tests] [--redo] [--only github|codeberg]
+                                   [--no-build] [--no-appimage] [--no-tests] [--redo] [--only github|codeberg]
                                    [--no-zenodo | --zenodo-draft] [--dry-run] [--yes]
+    uv run python tools/release.py --installers [--dry-run] [--yes]
+
+Los instaladores de Windows y macOS los hace GitHub, en sus propias máquinas, cuando llega la etiqueta
+(.github/workflows/installers.yml, con tools/bundle-installer.py), y los añade a la versión una vez que este script
+la ha publicado; entonces --installers los descarga a build/installers/, los firma aquí (ARCHIVO.asc,
+SHA256SUMS-installers y su firma), comprueba cada firma solo con la clave publicada, adjunta las firmas a la
+versión de GitHub y los instaladores con sus firmas a la de Codeberg (por su API), y borra build/installers/.
 
 Los pasos, en orden:
 
@@ -16,10 +23,11 @@ Los pasos, en orden:
    --no-rpm, rpmbuild, rpmsign y copr-cli), el token de Codeberg (el de la cuenta "codeberg" en
    ~/.config/tea/config.yml, o $CODEBERG_TOKEN) y la clave de firma en gpg;
 2. corre las pruebas, todas a la vez (tools/test.py), salvo con --no-tests;
-3. hace en build/release/ la rueda y el paquete fuente (uv build) y el ZIP del código (git archive de HEAD), y en
-   build/rpm/ el RPM firmado (packaging/build-rpm.sh, que comprueba su firma con rpmkeys en un --dbpath
-   temporal); después firma cada archivo y SHA256SUMS, y comprueba cada firma solo con la clave pública que se
-   publica, en un GNUPGHOME temporal (tools/sign_release.py);
+3. hace en build/release/ la rueda y el paquete fuente (uv build), el ZIP del código (git archive de HEAD) y,
+   salvo con --no-appimage, la AppImage (tools/bundle-appimage.py), y en build/rpm/ el RPM firmado
+   (packaging/build-rpm.sh, que comprueba su firma con rpmkeys en un --dbpath temporal); después firma cada
+   archivo y SHA256SUMS, y comprueba cada firma solo con la clave pública que se publica, en un GNUPGHOME
+   temporal (tools/sign_release.py);
 4. marca HEAD con la etiqueta vVERSIÓN, firmada (git tag --sign), y la comprueba (git tag --verify); si la
    etiqueta ya está en otro commit, se detiene, salvo con --redo;
 5. sube main y la etiqueta a origin (que empuja a GitHub y a Codeberg);
@@ -30,8 +38,8 @@ Los pasos, en orden:
 9. reúne el depósito de Zenodo en build/zenodo/ y, salvo con --no-zenodo, lo sube y lo publica.
 
 Al final en dist/ quedan solo el RPM, el paquete fuente (.tar.gz) y el ZIP, cada uno en lugar de los de versiones
-anteriores; build/release/ y build/zenodo/ se borran, pues las forjas y Zenodo ya tienen lo que guardaban. Antes de
-hacer nada muestra las órdenes y pregunta; con --yes no pregunta, con --dry-run solo las muestra.
+anteriores; build/release/ (con la AppImage) y build/zenodo/ se borran, pues las forjas y Zenodo ya tienen lo que
+guardaban. Antes de hacer nada muestra las órdenes y pregunta; con --yes no pregunta, con --dry-run solo las muestra.
 """
 
 from __future__ import annotations
@@ -63,6 +71,15 @@ WHEEL = f"{OUT}/py_svg2tikz-{VERSION}-py3-none-any.whl"
 SDIST = f"{OUT}/py_svg2tikz-{VERSION}.tar.gz"
 ZIP = f"{OUT}/{NAME}-{VERSION}.zip"
 KEPT = ((SDIST, "py_svg2tikz-*.tar.gz"), (ZIP, f"{NAME}-*.zip"))
+APPIMAGE = f"{OUT}/{NAME}-{VERSION}-x86_64.AppImage"  # (tools/bundle-appimage.py; nunca en dist/)
+# Windows and macOS: made by GitHub (.github/workflows/installers.yml), fetched and signed here by --installers
+CI_OUT = "build/installers"
+CI_INSTALLERS = [f"{CI_OUT}/{name}" for name in (
+    f"{NAME}-{VERSION}-windows-x64-setup.exe",
+    f"{NAME}-{VERSION}-macos-arm64.dmg",
+    f"{NAME}-{VERSION}-macos-x86_64.dmg",
+)]
+CI_SUMS = f"{CI_OUT}/SHA256SUMS-installers"
 SPEC = f"packaging/{NAME}.spec"
 PUBLIC_KEY = f"packaging/RPM-GPG-KEY-{NAME}"
 SUMS = f"{OUT}/SHA256SUMS"
@@ -286,6 +303,9 @@ class Release:
                   "--output", ZIP, "HEAD")
         for manual, lang in zip(MANUALS, ("en", "es")):
             self.plan(f"Copy the manual ({lang})", "cp", "-p", f"docs/MANUAL_{lang}.pdf", manual)
+        if APPIMAGE in self.files:
+            self.plan("Make the AppImage (with a Python of its own)", "uv", "run", "python",
+                      "tools/bundle-appimage.py", "--output", OUT)
         if self.args.rpm:
             self.plan("Make the signed RPM", "packaging/build-rpm.sh", "--sign")
 
@@ -329,11 +349,54 @@ class Release:
         self.plan("Codeberg: make the release (or complete it) and attach the files, by its API", sys.executable,
                   "tools/release.py", "--codeberg-publish", repo, "--notes", self.notes(), *self.files)
 
+    def installers(self):
+        """--installers: those of Windows and macOS, from the release on GitHub (made by installers.yml) to the
+        one on Codeberg, each signed here, with the signatures attached to both."""
+        self.forges = ["github", "codeberg"]
+        for tool in ("gh", "gpg"):
+            if not shutil.which(tool):
+                sys.exit(f"release.py: {tool} is not installed")
+        if not codeberg_token():
+            sys.exit("release.py: no Codeberg token ($CODEBERG_TOKEN, or the login codeberg of "
+                     "~/.config/tea/config.yml)")
+        key = signing_key()
+        if not key or subprocess.run(["gpg", "--batch", "--list-secret-keys", key],
+                                     capture_output=True).returncode != 0:
+            sys.exit(f"release.py: the signing key {key or '(none pinned)'} is not in this machine's gpg keyring")
+        if not (ROOT / PUBLIC_KEY).is_file():
+            sys.exit(f"release.py: there is no {PUBLIC_KEY}, the public key published with the release")
+        repos = self.repos()
+        # Deben estar ya en la versión de GitHub: installers.yml los sube al terminar
+        names = [Path(f).name for f in CI_INSTALLERS]
+        on_github = self.read("gh", "release", "view", TAG, "--repo", repos["github"], "--json", "assets",
+                              "--jq", ".assets[].name", check=False).split("\n")
+        missing = [n for n in names if n not in on_github]
+        if missing and not self.args.dry_run:
+            sys.exit(f"release.py: the release {TAG} on GitHub does not have {', '.join(missing)} "
+                     "(has installers.yml finished?)")
+        patterns = [a for n in names for a in ("--pattern", n)]
+        self.plan("Download the installers from GitHub", "gh", "release", "download", TAG, *patterns, "--dir",
+                  CI_OUT, "--clobber", "--repo", repos["github"])
+        # Se firman aquí, como los demás archivos de la versión, con sus propias sumas
+        self.plan("Sign the installers, and check each signature with the published key", sys.executable,
+                  "tools/sign_release.py", "--key", key, "--public", PUBLIC_KEY, "--sums", CI_SUMS, *CI_INSTALLERS)
+        signatures = [f"{f}.asc" for f in CI_INSTALLERS] + [CI_SUMS, f"{CI_SUMS}.asc"]
+        self.plan("GitHub: attach their signatures to the release", "gh", "release", "upload", TAG, *signatures,
+                  "--clobber", "--repo", repos["github"])
+        self.files = CI_INSTALLERS + signatures
+        self.codeberg(repos["codeberg"])
+        # (both forges have them now, signed: no copy is kept here)
+        self.plan("Delete the installers from build/ (the forges have them)", "rm", "-rf", CI_OUT)
+        self.run_plan()
+
     def __call__(self):
         a = self.args
+        if a.installers:
+            return self.installers()
         self.forges = [a.only] if a.only else ["github", "codeberg"]
         a.rpm = not a.no_rpm
-        self.files = [WHEEL, SDIST, ZIP] + ([rpm()] if a.rpm else []) + MANUALS + [PUBLIC_KEY]
+        self.files = ([WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE]) + ([rpm()] if a.rpm else [])
+                      + MANUALS + [PUBLIC_KEY])
         self.check()
         repos = self.repos()
         self.tests()
@@ -382,7 +445,7 @@ def keep_in_dist(root: Path = ROOT) -> int:
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="tools/release.py",
                                      description=f"Publish {TAG} on GitHub and Codeberg (wheel, source package, "
-                                                 "ZIP and RPM, all signed), on Copr, PyPI and Zenodo.")
+                                                 "ZIP, AppImage and RPM, all signed), on Copr, PyPI and Zenodo.")
     notes = parser.add_mutually_exclusive_group()
     notes.add_argument("--notes", metavar="TEXT", help="the notes of a new release")
     notes.add_argument("--notes-file", metavar="FILE", help="the notes of a new release, from FILE")
@@ -390,6 +453,10 @@ def main(argv=None):
     parser.add_argument("--no-copr", action="store_true", help="don't send the RPM to Copr")
     parser.add_argument("--pypi", action="store_true", help="also upload to PyPI ($UV_PUBLISH_TOKEN)")
     parser.add_argument("--no-build", action="store_true", help="use the files already in build/")
+    parser.add_argument("--no-appimage", action="store_true", help="without the AppImage")
+    parser.add_argument("--installers", action="store_true",
+                        help="only sign the installers for Windows and macOS (made on GitHub by installers.yml), "
+                             "attach their signatures there and copy all to the release on Codeberg")
     parser.add_argument("--no-tests", action="store_true", help="don't run the tests first")
     parser.add_argument("--redo", action="store_true", help=f"move {TAG} to HEAD and replace the files")
     parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")

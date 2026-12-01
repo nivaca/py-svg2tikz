@@ -49,6 +49,32 @@
    only shows the commands. At the end `dist/` keeps only the RPM, the
    source package and the ZIP, the newest of each.
 
+   The AppImage is made too (`tools/bundle-appimage.py`, into
+   `build/release/`), signed and published with the rest; `--no-appimage`
+   leaves it out. It carries a Python of its own (from python-appimage),
+   with PySide6 and fontTools in the versions of `uv.lock`, and opens the
+   window when it gets no arguments or a single `.svg`/`.svgz`; with
+   anything else it is the command line.
+
+3. The installers for Windows and macOS are made by GitHub, after the tag
+   is pushed (`.github/workflows/installers.yml`, with
+   `tools/bundle-installer.py`): an Inno Setup installer for Windows x64
+   and a `.dmg` for macOS on Apple Silicon and on Intel (macOS 14 or
+   later). Each is installed, tried and removed there, and then added to
+   the release once `tools/release.py` has published it. When the
+   workflow has finished, sign them and copy them to Codeberg:
+
+   ```bash
+   uv run python tools/release.py --installers
+   ```
+
+   This downloads them into `build/installers/`, signs each one and
+   `SHA256SUMS-installers`, checks every signature with only the
+   published key, attaches the signatures to the GitHub release, attaches
+   the installers and their signatures to the Codeberg release (by its
+   API) and deletes `build/installers/`. The release is not finished until
+   this is done.
+
 ## The remote
 
 `origin` fetches from GitHub and pushes to both forges:

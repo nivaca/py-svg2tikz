@@ -1,0 +1,161 @@
+# Makes the installers of py-svg2tikz for Windows and macOS
+# (tools/bundle-installer.py), each on its own system, installs each one, tries
+# it (packaging/installer/check.py, --version and a conversion) and removes it:
+#
+#   Windows   py-svg2tikz-VERSION-windows-x64-setup.exe   (Inno Setup)
+#   macOS     py-svg2tikz-VERSION-macos-arm64.dmg, -macos-x86_64.dmg
+#
+# With each tag that is pushed, they are added to the release of the tag once
+# tools/release.py has published it (it is waited for, never made here); then
+# tools/release.py --installers signs them and copies them to Codeberg. Run by
+# hand ("Run workflow"), they are only kept as artifacts of the run. (The
+# AppImage, for Linux, is made and signed by tools/release.py.)
+
+name: installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write             # (to add them to the release)
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $found = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue
+          if (-not $found) { choco install innosetup -y --no-progress }
+      - name: Build the installer
+        run: python tools/bundle-installer.py --system windows --output build/installers
+      - name: Install it, try it and remove it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem build\installers\*-windows-x64-setup.exe).FullName
+          Start-Process -Wait -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/TASKS=openwith,addtopath', '/LOG=install.log'
+          $app = "$env:LOCALAPPDATA\Programs\py-svg2tikz"
+          & "$app\python\python.exe" -s packaging\installer\check.py
+          if ($LASTEXITCODE) { throw 'check.py failed' }
+          # The command line, as PATH would find it
+          $out = & "$app\py-svg2tikz.cmd" --version | Out-String
+          if ($LASTEXITCODE -or $out -notmatch 'py-svg2tikz') { throw "--version said: $out" }
+          $tikz = & "$app\py-svg2tikz.cmd" tests\data\showcase.svg -o - | Out-String
+          if ($LASTEXITCODE -or $tikz -notmatch '\\begin\{tikzpicture\}') { throw "the conversion gave: $tikz" }
+          $path = (Get-ItemProperty 'HKCU:\Environment').Path
+          if (-not (($path -split ';') -contains $app)) { throw "not in PATH: $path" }
+          # The window: the Start menu, and Open with for .svg
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\py-svg2tikz.lnk"
+          if (-not (Test-Path $menu)) { throw 'no Start menu shortcut' }
+          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
+          if ($shortcut.TargetPath -notlike '*\python\pythonw.exe') { throw "the shortcut runs $($shortcut.TargetPath)" }
+          if ($shortcut.Arguments -notlike '*py-svg2tikz-gui.pyw*') { throw "the shortcut runs $($shortcut.Arguments)" }
+          $open = (Get-Item 'HKCU:\Software\Classes\.svg\OpenWithProgids').GetValueNames()
+          if ($open -notcontains 'py-svg2tikz.svg') { throw 'not in Open with for .svg' }
+          $command = (Get-ItemProperty 'HKCU:\Software\Classes\py-svg2tikz.svg\shell\open\command').'(default)'
+          if ($command -notlike '*pythonw.exe*py-svg2tikz-gui.pyw*%1*') { throw "Open with runs $command" }
+          Start-Process -Wait -FilePath "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          # (the uninstaller goes on in a copy of itself)
+          for ($i = 0; $i -lt 60 -and (Test-Path "$app\python"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$app\python") { throw 'not uninstalled' }
+          if (Test-Path $menu) { throw 'the shortcut is still there' }
+          if (Test-Path 'HKCU:\Software\Classes\py-svg2tikz.svg') { throw 'Open with is still there' }
+          $left = (Get-Item 'HKCU:\Software\Classes\.svg\OpenWithProgids' -ErrorAction SilentlyContinue)
+          if ($left -and ($left.GetValueNames() -contains 'py-svg2tikz.svg')) { throw '.svg still offers it' }
+          $path = (Get-ItemProperty 'HKCU:\Environment').Path
+          if (($path -split ';') -contains $app) { throw "still in PATH: $path" }
+      - name: The log of the installation
+        if: always()
+        shell: pwsh
+        run: if (Test-Path install.log) { Get-Content install.log -Tail 60 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: build/installers/*.exe
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the installer
+        run: python3 tools/bundle-installer.py --system macos --arch ${{ matrix.arch }} --output build/installers
+      - name: Install it, try it and remove it
+        run: |
+          set -ex
+          dmg=$(ls build/installers/*-macos-${{ matrix.arch }}.dmg)
+          hdiutil verify "$dmg"
+          mount=$(mktemp -d)
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          test -L "$mount/Applications"
+          cp -R "$mount/py-svg2tikz.app" /Applications/
+          hdiutil detach "$mount"
+          app=/Applications/py-svg2tikz.app
+          codesign --verify --deep --strict "$app"
+          plutil -lint "$app/Contents/Info.plist"
+          test -s "$app/Contents/Resources/py-svg2tikz.icns"
+          lipo -archs "$app/Contents/Resources/python/bin/python3" | grep -qw ${{ matrix.arch }}
+          "$app/Contents/Resources/python/bin/python3" -s packaging/installer/check.py
+          # The command line, through the executable of the app
+          "$app/Contents/MacOS/py-svg2tikz" --version | grep -q py-svg2tikz
+          "$app/Contents/MacOS/py-svg2tikz" tests/data/showcase.svg -o - | grep -qF '\begin{tikzpicture}'
+          rm -rf "$app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-macos-${{ matrix.arch }}
+          path: build/installers/*.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: installers
+          merge-multiple: true
+      - name: Add them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # tools/release.py hace la versión (con los archivos firmados) después de subir la etiqueta:
+          # aquí se la espera, publicada, y nunca se hace, o las dos se harían a la vez
+          draft=""
+          for i in $(seq 1 120); do
+            draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
+            [ "$draft" = false ] && break
+            sleep 30
+          done
+          if [ "$draft" != false ]; then
+            echo "There is no release of $TAG after an hour: make it with tools/release.py, then run this again."
+            exit 1
+          fi
+          gh release upload "$TAG" installers/* --clobber
