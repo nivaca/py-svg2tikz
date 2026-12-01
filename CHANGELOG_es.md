@@ -5,6 +5,16 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Sin publicar
+
+- Comprobaciones visuales en las pruebas (`tools/visual.py`,
+  `tests/test_visual.py`): cada dibujo de `examples/` y `tests/data/`, y
+  algunos simplificados, lo dibuja Inkscape (o rsvg-convert) y su TikZ
+  LuaLaTeX, sin texto, y la diferencia entre las dos imágenes no puede
+  crecer más allá de su valor guardado (`tests/data/visual-baseline.toml`,
+  que rehace `--baseline`). Los errores corregidos en 0.3.0 la habrían
+  hecho fallar, cada uno.
+
 ## 0.3.0 (2026-11-30)
 
 - `--simplify` rehecho: curvas ajustadas a los tramos lisos (método de

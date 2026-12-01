@@ -1,0 +1,57 @@
+# The scores of tools/visual.py (0: the SVG and its TikZ draw alike), made by
+# `tools/visual.py --baseline`. tests/test_visual.py fails when one gets worse than
+# 1.4 times its value plus 0.003. Remake it when a change makes drawings better.
+
+"examples/01-arcs.svg" = 0.0079
+"examples/02-bezier.svg" = 0.0089
+"examples/03-flowchart.svg" = 0.0065
+"examples/04-chart.svg" = 0.0159
+"examples/05-transparency.svg" = 0.0111
+"examples/06-clipping.svg" = 0.0723
+"examples/07-symbols.svg" = 0.0053
+"examples/08-typography.svg" = 0.0015
+"examples/09-transforms.svg" = 0.0142
+"examples/10-compound.svg" = 0.0082
+"examples/11-generative.svg" = 0.0159
+"examples/12-traced.svg" = 0.0046
+"examples/13-inkscape.svg" = 0.0162
+"examples/14-css-export.svg" = 0.0104
+"tests/data/corners.svg" = 0.0146
+"tests/data/fading.svg" = 0.0212
+"tests/data/gradients.svg" = 0.0373
+"tests/data/showcase.svg" = 0.0267
+"tests/data/svg2tikz/fixtures/arrows_marking.svg" = 0.0394
+"tests/data/svg2tikz/groups/blocs_and_groups.svg" = 0.0138
+"tests/data/svg2tikz/groups/display_none_in_group.svg" = 0.0040
+"tests/data/svg2tikz/groups/symbol_and_use.svg" = 0.0050
+"tests/data/svg2tikz/misc/crop.svg" = 0.0058
+"tests/data/svg2tikz/misc/gradient.svg" = 0.0739
+"tests/data/svg2tikz/misc/image.svg" = 0.0059
+"tests/data/svg2tikz/paths/R_letter_with_arc.svg" = 0.0006
+"tests/data/svg2tikz/paths/curves.svg" = 0.0066
+"tests/data/svg2tikz/paths/pentagone_round_corner.svg" = 0.0102
+"tests/data/svg2tikz/paths/s_command_letter.svg" = 0.0029
+"tests/data/svg2tikz/paths/s_command_no_previous_bezier.svg" = 0.0004
+"tests/data/svg2tikz/shapes/circle.svg" = 0.0027
+"tests/data/svg2tikz/shapes/circle_verbose.svg" = 0.0027
+"tests/data/svg2tikz/shapes/ellipse.svg" = 0.0040
+"tests/data/svg2tikz/shapes/line.svg" = 0.0006
+"tests/data/svg2tikz/shapes/lines_style.svg" = 0.0392
+"tests/data/svg2tikz/shapes/polylines_polygones.svg" = 0.0025
+"tests/data/svg2tikz/shapes/rectangle.svg" = 0.0174
+"tests/data/svg2tikz/shapes/rectangle_wrap.svg" = 0.0174
+"tests/data/svg2tikz/text/attribute_texmode.svg" = 0.0052
+"tests/data/svg2tikz/text/sub_superscript.svg" = 0.0000
+"tests/data/svg2tikz/text/switch_simple.svg" = 0.0031
+"tests/data/svg2tikz/text/text.svg" = 0.0000
+"tests/data/svg2tikz/text/text_fill_color.svg" = 0.0000
+"tests/data/svg2tikz/text/unicode.svg" = 0.0000
+"tests/data/svg2tikz/transforms/nodes_and_transform.svg" = 0.0020
+"tests/data/svg2tikz/transforms/transform.svg" = 0.0235
+"tests/data/svg2tikz/transforms/transform_composed.svg" = 0.0176
+"examples/11-generative.svg --simplify high" = 0.0228
+"examples/12-traced.svg --simplify high --despeckle 1%" = 0.0286
+"docs/manual/simplify.svg --simplify medium" = 0.0076
+"docs/manual/simplify.svg --simplify extreme" = 0.0497
+"tests/data/corners.svg --simplify high" = 0.0079
+"examples/10-compound.svg --color-model cmyk" = 0.0258
