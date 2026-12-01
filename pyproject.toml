@@ -1,6 +1,6 @@
 [project]
 name = "py-svg2tikz"
-version = "0.5.0"
+version = "0.5.1"
 description = "Convert SVG drawings into clean TikZ code for LaTeX: shapes recognised, styles factored, text as nodes"
 readme = "README.md"
 license = "GPL-3.0-or-later"

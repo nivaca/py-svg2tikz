@@ -5,12 +5,16 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.5.1 (2026-12-01)
 
 - La ventana convierte en las dos direcciones ella misma: la dirección se
   elige en el extremo izquierdo de su barra (SVG → TikZ o TikZ → SVG; Ctrl+T
   la cambia, un archivo `.tex` la fija), y cambia la disposición, en lugar
   de abrirse otra ventana. La dirección se recuerda.
+- Los instaladores para Windows y macOS ya no se hacen con cada versión,
+  solo cuando se quieren (`tools/release.py --installers` hace que GitHub
+  los haga para una versión, y luego los firma). Esta versión no los trae;
+  los de la 0.5.0 sirven con ella.
 
 ## 0.5.0 (2026-12-01)
 

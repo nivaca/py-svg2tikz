@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in twenty-one stages.
+Here I explain how it was made, in twenty-two stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -556,6 +556,17 @@ and dvisvgm writes the SVG; my part is the document around the code (the
 libraries and packages it names, also in the comment py-svg2tikz writes),
 the options, their presets, and a window where the code is edited beside
 its SVG. A drawing converted to TikZ and back comes out as it was.
+
+22. One window
+--------------
+
+TikZ to SVG first had a window of its own, which the main one opened. Two
+windows for one program were one too many: now the direction is chosen at
+the left end of the toolbar, and the same window changes its layout. The
+TikZ side became a panel, kept in a stack with the other; when the window
+is rebuilt (another language), the panel is made again with the code it
+had. The installers for Windows and macOS, too, are no longer made with
+every release, only when I want them.
 
 Testing
 -------
