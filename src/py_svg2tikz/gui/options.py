@@ -64,6 +64,12 @@ GROUPS: list[tuple[str, list[Setting]]] = [
         Setting("colors", "choice", N_("Colours"), ("smart", "inline"), default="smart"),
         Setting("gradients", "choice", N_("Gradients"), ("shade", "flat", "ignore"), default="shade"),
         Setting("markers", "choice", N_("Markers"), ("arrows", "ignore"), default="arrows"),
+        Setting("patterns", "choice", N_("Pattern fills"), ("tile", "flat"), default="tile",
+                tip=N_("tile: a TikZ pattern made of the SVG's tile; flat: one colour")),
+        Setting("masks", "choice", N_("Masks"), ("fade", "ignore"), default="fade",
+                tip=N_("fade: a TikZ fading made of the mask")),
+        Setting("filters", "choice", N_("Shadows and blurs"), ("approximate", "ignore"), default="approximate",
+                tip=N_("approximate: drawn as layers of growing outline")),
         Setting("no-pics", "bool", N_("Pics for repeated elements"), invert=True, default=False),
     ]),
     (N_("Colours"), [

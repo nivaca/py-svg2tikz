@@ -20,6 +20,10 @@
     <tr>&amp;Ajustes</tr>
   </text>
   <text>
+    <en>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;SVG drawings into TikZ code for LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Free software, under the GNU General Public License, version 3 or later.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</en>
+    <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</tr>
+  </text>
+  <text>
     <en>(as the canvas setting says)</en>
     <tr>(según el ajuste del lienzo)</tr>
   </text>
@@ -30,10 +34,6 @@
   <text>
     <en>(the usual values)</en>
     <tr>(los valores habituales)</tr>
-  </text>
-  <text>
-    <en>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;SVG drawings into TikZ code for LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Free software, under the GNU General Public License, version 3 or later.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</en>
-    <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</tr>
   </text>
   <text>
     <en>A length (0.2mm) or a percentage (0.1%); empty: as the level says</en>
@@ -58,6 +58,10 @@
   <text>
     <en>Any SVG transform list, applied last, e.g. matrix(1 0 0.3 1 0 0)</en>
     <tr>Cualquier lista de transformaciones de SVG, aplicada al final, p. ej. matrix(1 0 0.3 1 0 0)</tr>
+  </text>
+  <text>
+    <en>approximate: drawn as layers of growing outline</en>
+    <tr>approximate: dibujados en capas de contorno creciente</tr>
   </text>
   <text>
     <en>Attribute with the text mode</en>
@@ -176,6 +180,10 @@
     <tr>dibujado por {name}</tr>
   </text>
   <text>
+    <en>fade: a TikZ fading made of the mask</en>
+    <tr>fade: una atenuación (fading) de TikZ hecha con la máscara</tr>
+  </text>
+  <text>
     <en>Filter</en>
     <tr>Filtro</tr>
   </text>
@@ -268,6 +276,10 @@
     <tr>Marcadores</tr>
   </text>
   <text>
+    <en>Masks</en>
+    <tr>Máscaras</tr>
+  </text>
+  <text>
     <en>math keeps $...$; escape escapes all; raw leaves the text as it is</en>
     <tr>math conserva $...$; escape lo escapa todo; raw deja el texto como está</tr>
   </text>
@@ -322,6 +334,10 @@
   <text>
     <en>path needs fontTools</en>
     <tr>path necesita fontTools</tr>
+  </text>
+  <text>
+    <en>Pattern fills</en>
+    <tr>Rellenos con patrón</tr>
   </text>
   <text>
     <en>Pics for repeated elements</en>
@@ -424,6 +440,10 @@
     <tr>Escalar el grosor de las líneas con el dibujo</tr>
   </text>
   <text>
+    <en>Shadows and blurs</en>
+    <tr>Sombras y desenfoques</tr>
+  </text>
+  <text>
     <en>Shapes and styles</en>
     <tr>Figuras y estilos</tr>
   </text>
@@ -506,6 +526,10 @@
   <text>
     <en>TikZ, drawn by LaTeX</en>
     <tr>TikZ, dibujado por LaTeX</tr>
+  </text>
+  <text>
+    <en>tile: a TikZ pattern made of the SVG's tile; flat: one colour</en>
+    <tr>tile: un patrón de TikZ hecho con el mosaico del SVG; flat: un solo color</tr>
   </text>
   <text>
     <en>Tolerance of recognition</en>
