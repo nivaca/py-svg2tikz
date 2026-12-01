@@ -1,0 +1,39 @@
+% Converted from 10-compound.svg by py-svg2tikz 0.2.0
+% Needs: \usepackage{tikz}
+% Title: Compound paths with holes (even-odd and nonzero), dash patterns, caps, joins, miters
+\definecolor{c3949AB}{HTML}{3949AB}
+\definecolor{c00897B}{HTML}{00897B}
+\definecolor{cD81B60}{HTML}{D81B60}
+\definecolor{c6D4C41}{HTML}{6D4C41}
+\definecolor{cF57F17}{HTML}{F57F17}
+\definecolor{cFDD835}{HTML}{FDD835}
+\definecolor{cE53935}{HTML}{E53935}
+\definecolor{c1E88E5}{HTML}{1E88E5}
+\definecolor{c43A047}{HTML}{43A047}
+\definecolor{c8E24AA}{HTML}{8E24AA}
+\definecolor{c37474F}{HTML}{37474F}
+\begin{tikzpicture}[
+    miter limit=4,
+    every node/.style={inner sep=0pt, outer sep=0pt, font={\fontsize{8.28}{9.94}\selectfont\sffamily}},
+  ]
+  \fill[c3949AB, even odd rule] (1.323,5.556) circle[radius=1.323] (1.323,5.556) circle[radius=0.661];
+  \fill[c00897B] (5.821,5.556) arc[start angle=0, end angle=-180, radius=1.323]
+      arc[start angle=180, end angle=0, radius=1.323] -- cycle (4.498,5.556) circle[radius=0.661];
+  \fill[cD81B60, even odd rule] (6.615,4.233) -- (7.408,6.879) -- (8.202,4.233) -- cycle (7.144,5.027) -- (7.673,5.027) --
+      (7.408,5.874) -- cycle;
+  \fill[c6D4C41, even odd rule] (9.26,4.233) rectangle (11.377,6.879) (9.657,5.689) rectangle (10.98,6.482)
+      (9.657,4.63) rectangle (10.98,5.424);
+  \filldraw[draw=cF57F17, fill=cFDD835, even odd rule, line width=1.51pt] (13.229,5.556) circle[radius=1.191] (13.229,5.556) circle[radius=0.529];
+  \draw[dash pattern=on 9.03pt off 4.52pt, line width=2.26pt] (0,2.91) -- (6.085,2.91);
+  \draw[cE53935, dash pattern=on 1.51pt off 3.01pt on 6.02pt off 3.01pt, line width=2.26pt, line cap=round] (0,2.381) -- (6.085,2.381);
+  \draw[c1E88E5, dash pattern=on 7.53pt off 3.76pt, dash phase=3.76pt, line width=2.26pt] (0,1.852) -- (6.085,1.852);
+  \draw[c43A047, dash pattern=on 0.75pt off 4.52pt, line width=3.76pt, line cap=round] (0,1.058) -- (1.588,0.529) -- (3.175,1.323) -- (4.763,0.397) -- (6.085,1.191);
+  \draw[c8E24AA, line width=6.02pt, miter limit=1] (0.265,0) -- (1.058,0.317) -- (1.852,0);
+  \draw[c8E24AA, line width=6.02pt, miter limit=10] (2.646,0) -- (3.44,0.317) -- (4.233,0);
+  \draw[c37474F, line width=7.53pt] (7.408,2.117) -- (8.996,2.593) -- (10.583,2.117);
+  \node[anchor=base west] at (11.113,2.117) {butt / miter};
+  \draw[c37474F, line width=7.53pt, line cap=round, line join=round] (7.408,1.376) -- (8.996,1.852) -- (10.583,1.376);
+  \node[anchor=base west] at (11.113,1.376) {round / round};
+  \draw[c37474F, line width=7.53pt, line cap=rect, line join=bevel] (7.408,0.635) -- (8.996,1.111) -- (10.583,0.635);
+  \node[anchor=base west] at (11.113,0.635) {square / bevel};
+\end{tikzpicture}

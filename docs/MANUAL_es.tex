@@ -458,26 +458,57 @@ figura~\ref{fig:cmyk}, uno en CMYK con los tonos girados media vuelta.
 \index{simplificar}%
 \opt{simplify} acorta el código a cambio de diferencias pequeñas. Cada
 nivel tiene una tolerancia, una fracción de la diagonal del dibujo, y nada
-se mueve más que eso:
+se mueve mucho más que eso. Dentro de ella, el programa:
+\begin{itemize}
+\item pasa a rectas las curvas casi rectas, y endereza las rectas que se
+  apartan de un eje menos de dos grados (así un rectángulo calcado y un
+  poco torcido vuelve a ser un \verb|rectangle|);
+\item \index{ajuste de curvas}ajusta curvas a los tramos lisos de un
+  trazado, entre sus esquinas: las poligonales densas (calcos, datos,
+  líneas a mano) y las cadenas de curvas pasan a unas pocas curvas de
+  Bézier, por el método de Philip J.~Schneider (mínimos cuadrados, pasos
+  de Newton, división en el punto peor). Las esquinas se hallan donde el
+  trazado gira más que \opt{corner-angle} (35 grados por omisión) tanto
+  mirado de cerca como de un poco más lejos, así que el ruido no hace
+  esquinas ni una cresta lisa pasa por una;
+\item \index{Ramer--Douglas--Peucker}reduce las poligonales que no son
+  lisas con el algoritmo de Ramer--Douglas--Peucker, y pone cada esquina de
+  un polígono donde se cruzan las rectas que mejor se ajustan a sus dos
+  lados;
+\item se queda, para cada tramo, con la forma más barata que cabe en la
+  tolerancia (contando las coordenadas que escribe), pero un tramo liso
+  sigue liso donde sus curvas lo resumen;
+\item \index{juntar órdenes}junta en una las órdenes seguidas que dibujan
+  igual, y quita las repeticiones exactas (nunca con transparencias ni
+  puntas de flecha, y los rellenos solo si no se tocan);
+\item \index{motas}quita las motas menores que \opt{despeckle}.
+\end{itemize}
+Los niveles:
 \begin{description}
 \item[none] (por omisión) nada se mueve: solo la limpieza exacta y el
   reconocimiento de figuras.
-\item[low] (0,05\,\%) las curvas casi rectas pasan a rectas, y las rectas
-  que casi siguen en la misma dirección se juntan.
-\item[medium] (0,2\,\%) además, \index{Ramer--Douglas--Peucker}las
-  poligonales pierden los puntos que sobran (el algoritmo de
-  Ramer--Douglas--Peucker), y las curvas que siguen sin quiebre se juntan
-  en una, ajustada por mínimos cuadrados; nunca se juntan curvas a través
-  de una esquina.
+\item[low] (0,05\,\%) las curvas casi rectas pasan a rectas, las rectas
+  seguidas en la misma dirección se juntan, y las órdenes que dibujan
+  igual también.
+\item[medium] (0,2\,\%) además, se ajustan curvas y se reducen las
+  poligonales.
 \item[high] (0,6\,\%) además, dos decimales a lo sumo, y fuera las motas
-  más pequeñas que la tolerancia.
-\item[extreme] (1,5\,\%) lo mismo, con una tolerancia mayor.
+  menores que el 0,3\,\% de la diagonal.
+\item[extreme] (1,5\,\%) lo mismo, con una tolerancia mayor (y motas de
+  hasta el 0,75\,\%).
 \end{description}
-Las figuras se reconocen con la misma tolerancia: en los niveles altos, lo
-que es casi un círculo pasa a ser un círculo. El
-cuadro~\ref{tab:simplify} muestra lo que cada nivel hace con el ejemplo de
-la figura~\ref{fig:simplify}, una línea con ruido de 160 puntos y una
-curva ondulada de cinco curvas de Bézier.
+\opt{simplify-tolerance} da la tolerancia en lugar de la del nivel, como
+longitud (\texttt{0.5mm}) o como parte de la diagonal (\texttt{0.3\%});
+sola, simplifica como \texttt{medium}. \opt{despeckle} fija el tamaño de
+las motas que se van (también sin \opt{simplify}), y \opt{no-fit-curves}
+y \opt{no-merge-paths} dejan de lado esos dos pasos. Al simplificar, el
+programa dice lo que hizo: cuántos segmentos y órdenes había y quedan, y
+cuántas motas y repeticiones se fueron. Las figuras se reconocen con la
+misma tolerancia: en los niveles altos, lo que es casi un círculo pasa a
+ser un círculo. El cuadro~\ref{tab:simplify} muestra lo que cada nivel
+hace con el ejemplo de la figura~\ref{fig:simplify}, una línea con ruido
+de 160 puntos y una curva ondulada de cinco curvas de Bézier; la galería
+de \texttt{examples/} tiene un calco y dibujos generados.
 
 \input{manual/simplify-table.tex}
 \begin{table}[htbp]
@@ -519,7 +550,12 @@ dibujo puede mezclarlos.
 omisión, con \verb|\fontsize|), \texttt{latex} (el más cercano de
 \verb|\small|, \verb|\large| y los demás, sobre una base de 10\,pt) o
 \texttt{none} (el tamaño del documento). \opt{no-font-family} deja de lado
-las familias. \opt{subsup math} escribe los superíndices y subíndices como
+las familias. \index{letras griegas}\opt{unicode} decide qué
+pasa con las letras griegas y con símbolos como $\times$, $\pm$, $\leq$ y
+\textdegree: por omisión (\texttt{latex}) pasan a órdenes de \LaTeX{}
+(\verb|\ensuremath{\alpha}|), que valen con cualquier motor y cualquier
+letra; con \texttt{keep} quedan como están, para Lua\LaTeX{} o
+Xe\LaTeX{} con una letra que las tenga. \opt{subsup math} escribe los superíndices y subíndices como
 matemáticas (\verb|$^{2}$|) en lugar de \verb|\textsuperscript{2}|.
 
 \index{contornos}\index{fonttools@fontTools}%

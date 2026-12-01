@@ -28,19 +28,47 @@ _SERIF = ("serif", "times", "georgia", "garamond", "palatino", "cambria", "book"
           "liberation serif", "nimbus roman", "tex gyre", "computer modern", "latin modern", "cmr", "lmroman")
 
 
-def latex_escape(text: str, mode: str = "math") -> str:
-    """TEXT made safe for LaTeX. In "math" mode, $...$ pass as they are; in "raw" mode nothing is changed."""
+# Letras griegas y símbolos que las letras de LaTeX no suelen tener (y que pdfLaTeX no acepta sin más): como
+# órdenes de LaTeX, que valen con cualquier motor y cualquier letra
+_GREEK = ("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi o pi rho sigma tau upsilon "
+          "phi chi psi omega").split()
+_UNICODE = {chr(0x3B1 + i): name for i, name in enumerate(_GREEK[:17])}
+_UNICODE.update({chr(0x3C3 + i): name for i, name in enumerate(_GREEK[17:])})
+_UNICODE["ς"] = "varsigma"
+_UNICODE["ο"] = None  # (ómicron: es una o)
+_UNICODE.update({"Γ": "Gamma", "Δ": "Delta", "Θ": "Theta", "Λ": "Lambda", "Ξ": "Xi", "Π": "Pi", "Σ": "Sigma",
+                 "Υ": "Upsilon", "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega", "×": "times", "±": "pm", "≤": "leq",
+                 "≥": "geq", "≠": "neq", "≈": "approx", "∞": "infty", "−": "-", "→": "rightarrow",
+                 "←": "leftarrow", "↔": "leftrightarrow", "⇒": "Rightarrow", "·": "cdot", "√": "surd",
+                 "∑": "sum", "∫": "int", "∂": "partial", "∇": "nabla", "∈": "in", "∅": "emptyset", "µ": "mu"})
+_TEXT_SYMBOLS = {"°": r"\textdegree{}", "ο": "o"}
+
+
+def latex_escape(text: str, mode: str = "math", unicode: str = "latex") -> str:
+    """TEXT made safe for LaTeX. In "math" mode, $...$ pass as they are; in "raw" mode nothing is changed.
+    With UNICODE "latex", Greek letters and some symbols become LaTeX commands; with "keep", they stay."""
     if mode == "raw":
         return text
     if mode == "math":
         parts = re.split(r"(?<!\\)(\$[^$]+\$)", text)
         if len(parts) > 1:
-            return "".join(p if i % 2 else _escape(p) for i, p in enumerate(parts))
-    return _escape(text)
+            return "".join(p if i % 2 else _escape(p, unicode) for i, p in enumerate(parts))
+    return _escape(text, unicode)
 
 
-def _escape(text: str) -> str:
-    out = "".join(_SPECIAL.get(ch, ch) for ch in text)
+def _symbol(ch: str) -> str:
+    if ch in _TEXT_SYMBOLS:
+        return _TEXT_SYMBOLS[ch]
+    name = _UNICODE[ch]
+    return "\\ensuremath{-}" if name == "-" else f"\\ensuremath{{\\{name}}}"
+
+
+def _escape(text: str, unicode: str = "latex") -> str:
+    if unicode == "latex":
+        out = "".join(_SPECIAL.get(ch) or (_symbol(ch) if ch in _UNICODE or ch in _TEXT_SYMBOLS else ch)
+                      for ch in text)
+    else:
+        out = "".join(_SPECIAL.get(ch, ch) for ch in text)
     # Espacios seguidos o del principio: que LaTeX no los junte
     return re.sub(r"  +", lambda m: " " + "~" * (len(m.group()) - 1), out)
 

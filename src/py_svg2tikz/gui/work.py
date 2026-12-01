@@ -75,9 +75,11 @@ class Worker:
         def job():
             try:
                 images = self.folder / "images"
+                notes: list[str] = []
                 code, warnings = convert(read_file(path), options, str(path),
-                                         ImageWriter(images, path.stem, self.folder))
-                self.signals.converted.emit(number, code, list(warnings), "")
+                                         ImageWriter(images, path.stem, self.folder), notes)
+                # (las notas van con los avisos, al final)
+                self.signals.converted.emit(number, code, list(warnings) + notes, "")
             except (OSError, SVGError, ValueError) as e:
                 self.signals.converted.emit(number, "", [], str(e))
 

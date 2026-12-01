@@ -369,3 +369,28 @@ def test_mirrored_text_reads_forward():
     out, warnings = tikz_warn('<text x="10" y="50">Hi</text>', mirror="horizontal")
     assert "anchor=base east" in out and "rotate" not in out
     assert any("mirrored" in w for w in warnings)
+
+
+def test_holes_by_direction_are_kept():
+    # El agujero de un anillo nonzero sale de que su parte de dentro gira al revés: se conserva
+    body = ('<path d="M10,10 h80 v80 h-80 z M30,30 v40 h40 v-40 z" fill="navy"/>'
+            '<path d="M60,50 A40,40 0 1,1 -20,50 A40,40 0 1,1 60,50 Z M40,50 A20,20 0 1,0 0,50 A20,20 0 1,0 40,50 Z" '
+            'fill="teal" transform="translate(30,100)"/>')
+    out = tikz(body, origin="svg")
+    navy = next(line for line in out.splitlines() if "navy" in line and "fill" in line)
+    # El cuadrado de dentro, con las esquinas al revés en x: va en el otro sentido
+    assert "(1.852,-1.852) rectangle (0.794,-0.794)" in navy or "(0.794,-0.794) rectangle (1.852,-1.852)" in navy
+    teal = next(line for line in out.splitlines() if "teal" in line)
+    assert "circle" not in teal.split(")", 1)[1] or "arc[" in teal
+
+
+def test_even_odd_for_a_star_drawn_in_one_stroke():
+    star = "M50,10 L73.5,82.4 L11.9,37.6 L88.1,37.6 L26.5,82.4 Z"
+    assert "even odd rule" in tikz(f'<path d="{star}" fill-rule="evenodd"/>')
+    assert "even odd rule" not in tikz('<path d="M10,10 H90 V90 Z" fill-rule="evenodd"/>')
+
+
+def test_greek_and_symbols():
+    out = tikz('<text x="5" y="50">α × 3° ≤ ∞</text>')
+    assert "\\ensuremath{\\alpha} \\ensuremath{\\times} 3\\textdegree{} \\ensuremath{\\leq} \\ensuremath{\\infty}" in out
+    assert "α × 3°" in tikz('<text x="5" y="50">α × 3°</text>', unicode="keep")

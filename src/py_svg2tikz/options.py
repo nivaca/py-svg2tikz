@@ -25,12 +25,18 @@ class Options:
     keep_canvas: bool = False  # el lienzo del SVG, con sus márgenes, en lugar de solo lo dibujado
     shapes: bool = True
     simplify: str = "none"  # none, low, medium, high, extreme
+    simplify_tolerance: str = ""  # en lugar de la del nivel: una longitud (0.5mm) o un porcentaje (0.3%)
+    corner_angle: float = 35.0  # grados: un giro mayor es una esquina, que el ajuste de curvas respeta
+    despeckle: str = ""  # quitar las motas menores que esto (longitud o porcentaje; vacío: según el nivel)
+    fit_curves: bool = True  # ajustar curvas a los tramos lisos (en los niveles que lo hacen)
+    merge_paths: bool = True  # juntar órdenes seguidas iguales (en los niveles que lo hacen)
     styles: bool = True
     style_threshold: int = 3
     hoist: bool = True
     text: str = "node"  # node, path, ignore
     text_mode: str = "math"  # math, escape, raw
     text_mode_attribute: str | None = None  # atributo que cambia el modo en un elemento y sus hijos
+    unicode: str = "latex"  # latex: griegas y símbolos como órdenes de LaTeX; keep: como están
     subsup: str = "text"  # text (\\textsuperscript) o math ($^{...}$)
     font_size: str = "exact"  # exact, latex, none
     fonts: str = "map"  # map, none
@@ -85,7 +91,7 @@ class Options:
             "images": ("include", "ignore"), "colors": ("smart", "inline"),
             "color_model": ("HTML", "rgb", "RGB", "cmyk", "gray"),
             "color_filter": ("none", "grayscale", "sepia", "invert", "monochrome"),
-            "mirror": ("none", "horizontal", "vertical", "both"),
+            "mirror": ("none", "horizontal", "vertical", "both"), "unicode": ("latex", "keep"),
         }
         for name, allowed in choices.items():
             if getattr(self, name) not in allowed:
@@ -117,6 +123,22 @@ class Options:
                 raise ValueError(f"not an SVG transform list: {self.transform!r}")
             if abs(parse_transform(self.transform).det) < 1e-12:
                 raise ValueError("the transform flattens the drawing (its determinant is 0)")
+        for name in ("simplify_tolerance", "despeckle"):
+            text = getattr(self, name).strip()
+            if text:
+                try:
+                    value = float(text[:-1]) if text.endswith("%") else None
+                    if value is None:
+                        from .units import parse_dimension
+
+                        value = parse_dimension(text)[0]
+                except ValueError:
+                    raise ValueError(f"{name} must be a length (0.5mm, 1pt) or a percentage (0.3%), not "
+                                     f"{text!r}") from None
+                if value <= 0:
+                    raise ValueError(f"{name} must be greater than 0")
+        if not 1 <= self.corner_angle <= 179:
+            raise ValueError("corner_angle must be between 1 and 179 degrees")
         if self.style_threshold < 2:
             raise ValueError("style_threshold must be 2 or more")
         return self

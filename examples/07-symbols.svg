@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  width="500" height="240" viewBox="0 0 500 240">
+  <title>Symbols: gears, clouds and houses reused at several sizes, and a use of uses</title>
+  <defs>
+    <symbol id="gear" viewBox="-50 -50 100 100"><path d="M36,0 L45.43,7.2 L43.75,14.21 L32.08,16.34 L29.12,21.16 L32.53,32.53 L27.04,37.21 L16.34,32.08 L11.12,34.24 L7.2,45.43 L0,46 L-5.63,35.56 L-11.12,34.24 L-20.88,40.99 L-27.04,37.21 L-25.46,25.46 L-29.12,21.16 L-40.99,20.88 L-43.75,14.21 L-35.56,5.63 L-36,0 L-45.43,-7.2 L-43.75,-14.21 L-32.08,-16.34 L-29.12,-21.16 L-32.53,-32.53 L-27.04,-37.21 L-16.34,-32.08 L-11.12,-34.24 L-7.2,-45.43 L-0,-46 L5.63,-35.56 L11.12,-34.24 L20.88,-40.99 L27.04,-37.21 L25.46,-25.46 L29.12,-21.16 L40.99,-20.88 L43.75,-14.21 L35.56,-5.63Z M12,0 a12,12 0 1,0 -24,0 a12,12 0 1,0 24,0 Z" fill="#546e7a"/></symbol>
+    <symbol id="cloud" viewBox="0 0 120 70">
+      <path d="M30,60 C10,60 5,40 20,33 C18,15 40,8 50,20 C58,5 85,8 88,25 C108,22 118,45 100,58 Z"
+            fill="#e3f2fd" stroke="#64b5f6" stroke-width="3"/>
+    </symbol>
+    <symbol id="house" viewBox="0 0 60 60">
+      <path d="M30,6 L56,30 H48 V54 H12 V30 H4 Z" fill="#ffccbc" stroke="#bf360c" stroke-width="2.5"
+            stroke-linejoin="round"/>
+      <rect x="24" y="36" width="12" height="18" fill="#bf360c"/>
+    </symbol>
+    <g id="pair"><use xlink:href="#house" width="40" height="40"/><use xlink:href="#house" x="44" width="40"
+         height="40"/></g>
+  </defs>
+  <use xlink:href="#gear" x="20" y="20" width="90" height="90"/>
+  <use xlink:href="#gear" x="95" y="70" width="60" height="60"/>
+  <use xlink:href="#gear" x="140" y="20" width="40" height="40" transform="rotate(12 160 40)"/>
+  <use xlink:href="#cloud" x="220" y="20" width="120" height="70"/>
+  <use xlink:href="#cloud" x="360" y="40" width="120" height="70"/>
+  <use xlink:href="#cloud" x="300" y="100" width="60" height="35"/>
+  <use xlink:href="#pair" x="30" y="170"/>
+  <use xlink:href="#pair" x="130" y="170"/>
+  <use xlink:href="#pair" x="230" y="170"/>
+  <use xlink:href="#pair" x="330" y="170" transform="translate(10,0)"/>
+</svg>

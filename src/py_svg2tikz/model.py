@@ -211,4 +211,5 @@ class Drawing:
     height: float = 0.0
     canvas: tuple | None = None  # (xmin, ymin, xmax, ymax) del lienzo
     warnings: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)  # lo que se hizo (no son avisos): el resumen de --simplify
     title: str = ""

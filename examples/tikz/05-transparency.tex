@@ -1,0 +1,36 @@
+% Converted from 05-transparency.svg by py-svg2tikz 0.2.0
+% Needs: \usepackage{tikz} \usetikzlibrary{fadings}
+% Title: Transparency: translucent circles, group opacity, fading gradients, an even-odd star
+\pgfdeclareradialshading{svgshade1}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,0.9608,0.6157); rgb(0.01bp)=(1,0.9608,0.6157); rgb(9.79bp)=(1,0.702,0); rgb(16.32bp)=(1,0.4353,0); rgb(50bp)=(1,0.4353,0)}
+\pgfdeclareradialshading{svgshade2}{\pgfpoint{0bp}{0bp}}{rgb(0bp)=(1,1,1); rgb(0.01bp)=(1,1,1); rgb(9.79bp)=(0.8,0.8,0.8); rgb(16.32bp)=(0,0,0); rgb(50bp)=(0,0,0)}
+\pgfdeclarefading{svgfade1}{\pgfuseshading{svgshade2}}
+\pgfdeclareverticalshading{svgshade4}{100bp}{rgb(0bp)=(0.0824,0.3961,0.7529); rgb(25bp)=(0.0824,0.3961,0.7529); rgb(75bp)=(0.0824,0.3961,0.7529); rgb(100bp)=(0.0824,0.3961,0.7529)}
+\pgfdeclareverticalshading{svgshade5}{100bp}{rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)}
+\pgfdeclarefading{svgfade2}{\pgfuseshading{svgshade5}}
+\definecolor{c90A4AE}{HTML}{90A4AE}
+\definecolor{cB71C1C}{HTML}{B71C1C}
+\definecolor{cE53935}{HTML}{E53935}
+\definecolor{c1B5E20}{HTML}{1B5E20}
+\definecolor{c43A047}{HTML}{43A047}
+\definecolor{c0D47A1}{HTML}{0D47A1}
+\definecolor{c1E88E5}{HTML}{1E88E5}
+\definecolor{c8E24AA}{HTML}{8E24AA}
+\definecolor{cFB8C00}{HTML}{FB8C00}
+\definecolor{c5E35B1}{HTML}{5E35B1}
+\begin{tikzpicture}[line width=1.51pt, miter limit=4]
+  \draw[c90A4AE, line width=4.52pt] (0,3.704) -- (14.287,3.704);
+  \draw[c90A4AE, line width=4.52pt] (7.408,7.408) -- (7.408,0);
+  \filldraw[draw=cB71C1C, fill=cE53935, fill opacity=0.45] (2.381,4.763) circle[radius=1.852];
+  \filldraw[draw=c1B5E20, fill=c43A047, fill opacity=0.45] (3.969,4.763) circle[radius=1.852];
+  \filldraw[draw=c0D47A1, fill=c1E88E5, fill opacity=0.45] (3.175,3.307) circle[radius=1.852];
+  \begin{scope}[transparency group, opacity=0.6]
+    \fill[c8E24AA] (8.202,4.763) rectangle (11.113,6.879);
+    \fill[cFB8C00] (9.525,3.969) rectangle (12.435,6.085);
+  \end{scope}
+  \begin{scope}
+    \clip (10.848,1.852) circle[radius=1.587];
+    \shade[shading=svgshade1, path fading=svgfade1] (7.453,-0.59) rectangle (13.29,5.247);
+  \end{scope}
+  \shade[shading=svgshade4, shading angle=-90, path fading=svgfade2, fading angle=-90] (7.408,0.132) rectangle (14.287,1.058);
+  \fill[c5E35B1, even odd rule, opacity=0.8] (3.44,2.17) -- (4.093,0.159) -- (2.383,1.402) -- (4.496,1.402) -- (2.786,0.159) -- cycle;
+\end{tikzpicture}

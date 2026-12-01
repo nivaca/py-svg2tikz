@@ -17,8 +17,15 @@
    uv run python tools/manual_examples.py --pictures --build
    ```
 
+   and the gallery of `examples/` (its TikZ files carry the version in
+   their first line; `--pictures` redraws the pictures):
+
+   ```bash
+   uv run python tools/examples.py --pictures
+   ```
+
    `tests/test_release.py` fails while the versions differ, or the man page
-   or the manuals' examples are out of date.
+   or the manuals' examples or the gallery are out of date.
 
 2. Commit, then publish:
 

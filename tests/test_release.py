@@ -60,3 +60,9 @@ def test_manuals_carry_the_version():
         tex = (ROOT / "docs" / f"MANUAL_{lang}.tex").read_text(encoding="utf-8")
         assert tex.startswith(f"\\newcommand*{{\\version}}{{{version}}}")
         assert (ROOT / "docs" / f"MANUAL_{lang}.pdf").is_file()
+
+
+def test_examples_gallery_up_to_date():
+    import examples
+
+    assert examples.main(["--check"]) == 0

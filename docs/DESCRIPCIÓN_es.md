@@ -18,7 +18,8 @@ de usuario, en inglés y en español, hechos con la plantilla de pdfLaTeX de los
 Para la versión 0.2.0 se pidió además una ventana sencilla para manejar el programa: ajustar las opciones y ver
 el resultado. Después, más opciones: cambiar los colores (modelo de salida, filtros, ajustes,
 reemplazos) y transformar el dibujo entero (reflejo, giro, inclinación, estiramiento). Por último, conjuntos de ajustes
-con nombre y una manera de volver a los valores habituales. Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
+con nombre, una manera de volver a los valores habituales, una galería de ejemplos difíciles y una simplificación
+más útil. Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
 suele traer márgenes en blanco), y no perder los degradados de opacidad variable.
 
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
@@ -52,20 +53,17 @@ centro y una matriz 2×2, de modo que cualquier transformación afín lo conserv
 ## Implementación
 
 Python 3.14, solo con la biblioteca estándar; fontTools, fc-match y PySide6 (la ventana) son opcionales. El paquete
-tiene unas 5.700 líneas, con la ventana; con pruebas y herramientas, unas 9.100.
+tiene unas 7.000 líneas, con la ventana; con pruebas y herramientas, unas 11.600.
 
 ### Arcos
 
-La conversión de los arcos de SVG a su centro sigue el apéndice F.6 de la especificación SVG 1.1. Para escribir un
-arco, la matriz se descompone en los ejes de la elipse y su giro: si los ejes son horizontal y vertical, sale como
-`arc` de TikZ; si no, como cúbicas. La inversión del eje y cambia el sentido de los arcos, y una elipse girada 90°
-pide cambiar los radios y desplazar los ángulos.
+El paso de los arcos de SVG a su centro sigue el apéndice F.6 de SVG 1.1; un arco de ejes horizontal y vertical sale
+como `arc` de TikZ, y los demás, como cúbicas.
 
 ### Reconocimiento de figuras
 
-Cada parte cerrada de un trazado se prueba como rectángulo, rectángulo redondeado o elipse; las curvas de Bézier que
-no se salen de la elipse de su caja y dan una sola vuelta (los círculos de Inkscape) vuelven a ser `circle`. La
-tolerancia depende del tamaño del trazado y de los decimales que se escriben.
+Cada parte cerrada de un trazado se prueba como rectángulo, rectángulo redondeado o elipse (los círculos de cuatro
+Béziers de Inkscape vuelven a ser `circle`); donde el sentido de las partes hace agujeros, se conserva.
 
 ### Estilos
 
@@ -87,9 +85,8 @@ sobresale, y la biblioteca `bending` endereza las puntas en las curvas.
 
 ### Velocidad y precisión
 
-Las reglas de CSS se indexan por la última parte de su selector, y cada elemento prueba solo las que pueden valerle:
-un archivo de 15.000 trazados con 400 clases pasó de 3,6 a 1,6 segundos. Las cajas de las curvas y los arcos se
-calculan exactas, por sus extremos, y no con puntos de muestra. Los decimales dependen del tamaño del dibujo
+Las reglas de CSS se indexan por la última parte de su selector (un archivo de 15.000 trazados y 400 clases pasó de
+3,6 a 1,6 segundos). Las cajas de curvas y arcos se calculan exactas. Los decimales dependen del tamaño del dibujo
 (`--precision auto`), y los ángulos de los arcos llevan los que pide su radio.
 
 ### La ventana
@@ -109,12 +106,14 @@ figuras; el texto reflejado se escribe para leerse hacia adelante.
 
 ### Simplificación
 
-Ramer–Douglas–Peucker para las poligonales; unión de cúbicas por mínimos cuadrados (método de Schneider), sin
-cruzar esquinas; menos decimales y fuera las motas en los niveles altos.
+Curvas ajustadas a los tramos lisos (método de Schneider), Ramer–Douglas–Peucker para las poligonales que no lo son,
+esquinas distinguidas del ruido y de las crestas lisas (giran igual de cerca y de un poco más lejos), esquinas de los
+polígonos donde se cruzan sus lados ajustados, y órdenes iguales juntadas. Cada paso comprueba todos los puntos
+originales que toca, para que los movimientos pequeños no se sumen.
 
 ## Validación
 
-Hay 233 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 287 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en unos treinta segundos. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
@@ -123,8 +122,9 @@ página de manual, los ejemplos de los manuales y las herramientas de publicaci�
 para la prueba). Antes y después de la revisión se compararon, línea por línea, las salidas de los SVG más grandes del
 equipo: eran las mismas, salvo los degradados que se corrigieron.
 
-Cada SVG de `tests/data/` se convierte con tres niveles de simplificación y, si está LuaLaTeX, se compila con tres
-juegos de opciones. Esos dibujos son, casi todos, los de las pruebas de svg2tikz (GPL 2 o posterior), copiados con
+Cada SVG de `tests/data/` y de `examples/` se convierte con tres niveles de simplificación y, si está LuaLaTeX, se
+compila con cinco juegos de opciones; la simplificación se prueba además por cuánto se aparta cada figura de la
+original. Esos dibujos son, casi todos, los de las pruebas de svg2tikz (GPL 2 o posterior), copiados con
 su crédito, más uno propio con la mayor parte de las funciones.
 
 Fuera de las pruebas, `tools/compare.py` dibuja un SVG con Inkscape y su TikZ con LuaLaTeX, lado a lado. Con él se

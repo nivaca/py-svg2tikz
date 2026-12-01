@@ -16,7 +16,8 @@ from py_svg2tikz.document import read_file
 from py_svg2tikz.options import Options
 
 DATA = ROOT / "tests" / "data"
-FILES = sorted(DATA.rglob("*.svg"))
+# (con los ejemplos de examples/, que están hechos para ser difíciles)
+FILES = sorted(DATA.rglob("*.svg")) + sorted((ROOT / "examples").glob("*.svg"))
 
 
 def test_there_is_a_corpus():

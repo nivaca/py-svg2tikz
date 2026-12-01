@@ -173,6 +173,18 @@ def parser() -> argparse.ArgumentParser:
     sh.add_argument("--simplify", choices=tuple(LEVELS), default="none",
                     help="simplify paths: fewer points and curves, within a tolerance that grows with the "
                          "level (default none: exact)")
+    sh.add_argument("--simplify-tolerance", metavar="LENGTH",
+                    help="the tolerance of --simplify instead of its level's: a length (0.5mm, 1pt) or a part "
+                         "of the drawing's diagonal (0.3%%); alone, it simplifies as the level medium does")
+    sh.add_argument("--corner-angle", type=float, default=35.0, metavar="DEGREES",
+                    help="where the way turns more than this, --simplify keeps a corner (default 35)")
+    sh.add_argument("--despeckle", metavar="LENGTH",
+                    help="remove specks smaller than LENGTH (0.2mm, 0.1%%): dust of traced drawings (by default "
+                         "only with --simplify high or extreme)")
+    sh.add_argument("--no-fit-curves", action="store_true",
+                    help="with --simplify, don't fit curves to dense lines and chains of curves")
+    sh.add_argument("--no-merge-paths", action="store_true",
+                    help="with --simplify, don't join consecutive commands that draw alike")
     sh.add_argument("--no-shapes", action="store_true",
                     help="don't recognise rectangles, circles and ellipses: plain paths")
     sh.add_argument("--tolerance", type=float, default=1e-3,
@@ -230,6 +242,9 @@ def parser() -> argparse.ArgumentParser:
     tx.add_argument("--texmode-attribute", metavar="NAME",
                     help="an attribute (e.g. data-texmode) that sets the text mode of an element and what it "
                          "holds")
+    tx.add_argument("--unicode", choices=("latex", "keep"), default="latex",
+                    help="Greek letters and symbols such as ×, ±, ≤, ° as LaTeX commands, for any engine "
+                         "(default), or kept as they are (for LuaLaTeX or XeLaTeX with a font that has them)")
     tx.add_argument("--subsup", choices=("text", "math"), default="text",
                     help="superscripts and subscripts as \\textsuperscript (default) or $^{...}$")
     tx.add_argument("--font-size", choices=("exact", "latex", "none"), default="exact",
@@ -250,9 +265,11 @@ def options_from(args) -> Options:
     o = Options(
         unit=args.unit, precision=args.precision, scale=args.scale, origin=args.origin, bbox=args.bbox,
         keep_canvas=args.keep_canvas,
-        simplify=args.simplify, shapes=not args.no_shapes, styles=not args.no_styles,
+        simplify=args.simplify, simplify_tolerance=(args.simplify_tolerance or "").strip(),
+        corner_angle=args.corner_angle, despeckle=(args.despeckle or "").strip(), fit_curves=not args.no_fit_curves,
+        merge_paths=not args.no_merge_paths, shapes=not args.no_shapes, styles=not args.no_styles,
         style_threshold=max(2, args.style_threshold), hoist=not args.no_hoist, text=args.text,
-        text_mode=args.texmode, text_mode_attribute=args.texmode_attribute, subsup=args.subsup,
+        text_mode=args.texmode, text_mode_attribute=args.texmode_attribute, subsup=args.subsup, unicode=args.unicode,
         font_size=args.font_size, fonts="none" if args.no_font_family else "map", gradients=args.gradients,
         markers=args.markers, images=args.images, image_dir=args.image_dir, pics=not args.no_pics,
         comments=not args.no_comments, colors=args.colors, scale_lines=not args.no_scale_lines,
@@ -410,13 +427,15 @@ def convert_one(name: str, target: Path | None, args, options: Options, data: by
     try:
         if data is None:
             data = read_file(name)
-        code, warnings = convert(data, options, None if name == "-" else name, writer)
+        notes: list[str] = []
+        code, warnings = convert(data, options, None if name == "-" else name, writer, notes)
     except (OSError, SVGError) as e:
         return "", [f"py-svg2tikz: {name}: {e}"], 1
     if args.code_only:
         code = code_only(code)
     if not args.quiet:
         messages += [f"py-svg2tikz: {name}: warning: {w}" for w in warnings]
+        messages += [f"py-svg2tikz: {name}: {n}" for n in notes]
     status = 0
     out = ""
     if target:

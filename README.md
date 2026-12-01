@@ -202,7 +202,9 @@ them all):
   canvas|drawing|center|svg` (where (0,0) is), `--bbox
   drawing|canvas|clip` (the size of the picture), `--no-scale-lines`,
   `--no-scale-text`, `--id ID` (only that element).
-* **Shapes and styles**: `--simplify LEVEL`, `--no-shapes`,
+* **Shapes and styles**: `--simplify LEVEL`, `--simplify-tolerance`,
+  `--corner-angle`, `--despeckle`, `--no-fit-curves`, `--no-merge-paths`,
+  `--no-shapes`,
   `--tolerance`, `--no-styles`, `--style-threshold N`, `--no-hoist`,
   `--colors smart|inline`, `--gradients shade|flat|ignore`, `--markers
   arrows|ignore`, `--no-pics`.
@@ -214,7 +216,8 @@ them all):
   recognised): `--mirror horizontal|vertical|both`, `--rotate DEGREES`,
   `--skew-x`, `--skew-y`, `--stretch-x`, `--stretch-y`, `--transform LIST`
   (any SVG transform list).
-* **Text**: `--text node|path|ignore`, `--texmode math|escape|raw`,
+* **Text**: `--unicode latex|keep` (Greek letters and symbols as LaTeX
+  commands, or as they are), `--text node|path|ignore`, `--texmode math|escape|raw`,
   `--texmode-attribute NAME` (an attribute, such as `data-texmode`, that
   sets the mode of an element and what it holds), `--subsup text|math`,
   `--font-size exact|latex|none`, `--no-font-family`.
@@ -275,19 +278,40 @@ code, warnings = convert(svg_bytes, Options(simplify="medium"))
 ### Simplifying
 
 `--simplify` makes the code shorter at the cost of a small difference in
-the drawing. The tolerance grows with the level, as a part of the size of
-the drawing (its diagonal):
+the drawing; nothing moves much farther than a tolerance that grows with
+the level, as a part of the drawing's diagonal. Within it, the program
+turns nearly straight curves into lines and straightens nearly
+axis-aligned ones; fits a few Bézier curves to the smooth stretches of a
+path (dense polylines from tracing, data or a hand, and chains of curves:
+Schneider's method), keeping the corners, which it tells from noise and
+from smooth crests; reduces the polylines that aren't smooth
+(Ramer–Douglas–Peucker) and puts the corners of polygons where their
+fitted sides cross; merges consecutive commands that draw alike and drops
+exact repeats; and removes specks.
 
-| Level | Tolerance | What changes |
+| Level | Tolerance | What it does |
 |---|---|---|
 | `none` (default) | — | Nothing is moved: only exact cleaning and shape recognition |
-| `low` | 0.05 % | Lines and curves that are almost straight are joined or straightened |
-| `medium` | 0.2 % | Also: polylines lose the points they don't need (Ramer–Douglas–Peucker), and curves that go on smoothly are joined into one |
-| `high` | 0.6 % | Also: two decimals at most, and specks smaller than the tolerance are left out |
-| `extreme` | 1.5 % | The same, with a larger tolerance |
+| `low` | 0.05 % | Nearly straight curves become lines; commands that draw alike are merged |
+| `medium` | 0.2 % | Also: curves fitted to smooth stretches, polylines reduced |
+| `high` | 0.6 % | Also: two decimals at most, specks under 0.3 % removed |
+| `extreme` | 1.5 % | The same, with a larger tolerance (specks under 0.75 %) |
 
-Shape recognition uses the same tolerance, so at the higher levels what
-is nearly a circle becomes a circle.
+`--simplify-tolerance 0.5mm` (or `0.3%`) sets the tolerance instead;
+`--corner-angle`, `--despeckle`, `--no-fit-curves` and `--no-merge-paths`
+adjust the rest. Shape recognition uses the same tolerance, so at the
+higher levels what is nearly a circle becomes a circle. After
+simplifying, the program says what it did (segments and commands before
+and after, specks and repeats removed).
+
+Examples
+--------
+
+[`examples/`](examples/README.md) holds fourteen SVG drawings, from simple
+to intricate (arcs, Bézier art, a flowchart, a chart, transparency,
+clipping, symbols, typography, transforms, compound paths, generative
+drawings, a traced drawing, an Inkscape document, a drawing program's
+export), each shown beside its TikZ, with the command and the code.
 
 The manuals
 -----------
@@ -306,7 +330,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 233 tests, each test file in a process of its own, all at once.
+runs the 287 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, and the release
 tools; every SVG of `tests/data/` is converted with three levels of

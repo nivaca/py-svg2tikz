@@ -1,0 +1,71 @@
+% Converted from 04-chart.svg by py-svg2tikz 0.2.0
+% Needs: \usepackage{tikz}
+% Title: A chart: a grid, bars with a gradient, a series with repeated markers, axes, labels
+\pgfdeclareverticalshading{svgshade1}{100bp}{rgb(0bp)=(0.3725,0.6588,0.8275); rgb(25bp)=(0.3725,0.6588,0.8275); rgb(75bp)=(0.1059,0.2863,0.3961); rgb(100bp)=(0.1059,0.2863,0.3961)}
+\definecolor{cDDDDDD}{HTML}{DDDDDD}
+\definecolor{cC1121F}{HTML}{C1121F}
+\definecolor{c333333}{HTML}{333333}
+\begin{tikzpicture}[
+    line width=1.51pt,
+    miter limit=4,
+    every node/.style={inner sep=0pt, outer sep=0pt, font={\fontsize{8.28}{9.94}\selectfont\sffamily}},
+    shaded1/.style={shading=svgshade1, shading angle=-180},
+    dot/.pic={
+      % dot
+      \filldraw[draw=cC1121F, fill=white] (0,0) circle[radius=0.106];
+    },
+  ]
+  \draw[cDDDDDD, line width=0.75pt] (1.27,1.058) -- (13.441,1.058) (1.27,2.434) -- (13.441,2.434) (1.27,3.81) -- (13.441,3.81)
+      (1.27,5.186) -- (13.441,5.186) (1.27,6.562) -- (13.441,6.562) (1.27,7.938) -- (13.441,7.938);
+  \node[anchor=base east] at (1.058,0.952) {0};
+  \node[anchor=base east] at (1.058,2.328) {20};
+  \node[anchor=base east] at (1.058,3.704) {40};
+  \node[anchor=base east] at (1.058,5.08) {60};
+  \node[anchor=base east] at (1.058,6.456) {80};
+  \node[anchor=base east] at (1.058,7.832) {100};
+  \shade[shaded1] (1.429,1.058) rectangle (2.125,4.498);
+  \node[anchor=base] at (1.777,0.635) {Jan};
+  \shade[shaded1] (2.443,1.058) rectangle (3.14,5.048);
+  \node[anchor=base] at (2.791,0.635) {Feb};
+  \shade[shaded1] (3.457,1.058) rectangle (4.154,3.328);
+  \node[anchor=base] at (3.806,0.635) {Mar};
+  \shade[shaded1] (4.471,1.058) rectangle (5.168,5.874);
+  \node[anchor=base] at (4.82,0.635) {Apr};
+  \shade[shaded1] (5.486,1.058) rectangle (6.182,6.63);
+  \node[anchor=base] at (5.834,0.635) {May};
+  \shade[shaded1] (6.5,1.058) rectangle (7.197,3.741);
+  \node[anchor=base] at (6.848,0.635) {Jun};
+  \shade[shaded1] (7.514,1.058) rectangle (8.211,3.191);
+  \node[anchor=base] at (7.863,0.635) {Jul};
+  \shade[shaded1] (8.528,1.058) rectangle (9.225,2.984);
+  \node[anchor=base] at (8.877,0.635) {Aug};
+  \shade[shaded1] (9.543,1.058) rectangle (10.239,2.572);
+  \node[anchor=base] at (9.891,0.635) {Sep};
+  \shade[shaded1] (10.557,1.058) rectangle (11.254,5.943);
+  \node[anchor=base] at (10.905,0.635) {Oct};
+  \shade[shaded1] (11.571,1.058) rectangle (12.268,7.25);
+  \node[anchor=base] at (11.919,0.635) {Nov};
+  \shade[shaded1] (12.585,1.058) rectangle (13.282,4.979);
+  \node[anchor=base] at (12.934,0.635) {Dec};
+  \draw[cC1121F] (1.777,4.498) -- (2.791,4.883) -- (3.806,3.679) -- (4.82,5.461) -- (5.834,5.991) -- (6.848,3.968) --
+      (7.863,3.583) -- (8.877,3.439) -- (9.891,3.15) -- (10.905,5.509) -- (11.919,6.424) -- (12.934,4.835);
+  \pic at (1.777,4.498) {dot};
+  \pic at (2.791,4.883) {dot};
+  \pic at (3.806,3.679) {dot};
+  \pic at (4.82,5.461) {dot};
+  \pic at (5.834,5.991) {dot};
+  \pic at (6.848,3.968) {dot};
+  \pic at (7.863,3.583) {dot};
+  \pic at (8.877,3.439) {dot};
+  \pic at (9.891,3.15) {dot};
+  \pic at (10.905,5.509) {dot};
+  \pic at (11.919,6.424) {dot};
+  \pic at (12.934,4.835) {dot};
+  \draw[c333333, line width=1.13pt] (1.27,7.938) -- (1.27,1.058) -- (13.441,1.058);
+  \node[anchor=base, font={\fontsize{9.79}{11.74}\selectfont\sffamily}, rotate=90] at (0,4.498) {Sales (thousands)};
+  \node[anchor=base, font={\fontsize{9.79}{11.74}\selectfont\sffamily}] at (7.355,0) {Month, 2026};
+  \shade[shaded1] (10.53,7.408) rectangle (10.848,7.726);
+  \node[anchor=base west] at (11.007,7.461) {Sales};
+  \draw[cC1121F] (10.478,6.985) -- (10.901,6.985);
+  \node[anchor=base west] at (11.007,6.879) {Trend};
+\end{tikzpicture}

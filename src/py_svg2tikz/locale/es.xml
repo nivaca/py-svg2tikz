@@ -36,6 +36,10 @@
     <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</tr>
   </text>
   <text>
+    <en>A length (0.2mm) or a percentage (0.1%); empty: as the level says</en>
+    <tr>Una longitud (0.2mm) o un porcentaje (0.1%); vacío: según el nivel</tr>
+  </text>
+  <text>
     <en>A preset's name has letters, digits, spaces, '.', '_' or '-'.</en>
     <tr>El nombre de un conjunto lleva letras, dígitos, espacios, «.», «_» o «-».</tr>
   </text>
@@ -128,6 +132,10 @@
     <tr>Copiar el código</tr>
   </text>
   <text>
+    <en>Corner angle (degrees)</en>
+    <tr>Ángulo de esquina (grados)</tr>
+  </text>
+  <text>
     <en>Counter-clockwise, around the centre of the canvas</en>
     <tr>En sentido antihorario, alrededor del centro del lienzo</tr>
   </text>
@@ -172,6 +180,10 @@
     <tr>Filtro</tr>
   </text>
   <text>
+    <en>Fit curves when simplifying</en>
+    <tr>Ajustar curvas al simplificar</tr>
+  </text>
+  <text>
     <en>Font families</en>
     <tr>Familias de letra</tr>
   </text>
@@ -200,6 +212,10 @@
     <tr>Degradados</tr>
   </text>
   <text>
+    <en>Greek letters and symbols</en>
+    <tr>Letras griegas y símbolos</tr>
+  </text>
+  <text>
     <en>Height</en>
     <tr>Alto</tr>
   </text>
@@ -210,6 +226,14 @@
   <text>
     <en>Images</en>
     <tr>Imágenes</tr>
+  </text>
+  <text>
+    <en>Instead of the level's: a length (0.5mm) or a part of the drawing's diagonal (0.3%)</en>
+    <tr>En lugar de la del nivel: una longitud (0.5mm) o una parte de la diagonal del dibujo (0.3%)</tr>
+  </text>
+  <text>
+    <en>Join commands that draw alike</en>
+    <tr>Juntar las órdenes que dibujan igual</tr>
   </text>
   <text>
     <en>Keep the SVG's canvas, margins included</en>
@@ -230,6 +254,10 @@
   <text>
     <en>LaTeX:</en>
     <tr>LaTeX:</tr>
+  </text>
+  <text>
+    <en>latex: as LaTeX commands, for any engine; keep: as they are</en>
+    <tr>latex: como órdenes de LaTeX, para cualquier motor; keep: como están</tr>
   </text>
   <text>
     <en>Main</en>
@@ -326,6 +354,10 @@
   <text>
     <en>Reload</en>
     <tr>Volver a leer</tr>
+  </text>
+  <text>
+    <en>Remove specks smaller than</en>
+    <tr>Quitar las motas menores que</tr>
   </text>
   <text>
     <en>Replace colours</en>
@@ -480,6 +512,10 @@
     <tr>Tolerancia del reconocimiento</tr>
   </text>
   <text>
+    <en>Tolerance of simplifying</en>
+    <tr>Tolerancia de la simplificación</tr>
+  </text>
+  <text>
     <en>Transformations</en>
     <tr>Transformaciones</tr>
   </text>
@@ -526,6 +562,10 @@
   <text>
     <en>Where (0,0) is (empty: as the canvas setting says)</en>
     <tr>Dónde está (0,0) (vacío: según el ajuste del lienzo)</tr>
+  </text>
+  <text>
+    <en>Where the way turns more than this, simplifying keeps a corner</en>
+    <tr>Donde el trazado gira más que esto, la simplificación conserva una esquina</tr>
   </text>
   <text>
     <en>Width</en>

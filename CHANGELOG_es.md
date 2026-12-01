@@ -5,6 +5,28 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Sin publicar
+
+- `--simplify` rehecho: curvas ajustadas a los tramos lisos (método de
+  Schneider), esquinas distinguidas del ruido y de las crestas lisas,
+  esquinas de los polígonos donde se cruzan sus lados ajustados, rectas casi
+  paralelas a un eje enderezadas, órdenes seguidas que dibujan igual
+  juntadas y repeticiones quitadas, motas quitadas; `--simplify-tolerance`,
+  `--corner-angle`, `--despeckle`, `--no-fit-curves`, `--no-merge-paths`;
+  un resumen de lo hecho. Los niveles altos dan ahora un código más corto y
+  más liso.
+- Corregido: la limpieza previa al reconocimiento de figuras podía volver
+  rectas las curvas suaves (solo miraba el último punto que juntaba);
+  Ramer–Douglas–Peucker podía quitar las puntas de una figura cerrada; las
+  figuras con agujeros hechos por el sentido de sus partes (regla nonzero)
+  los perdían al reconocerse como `circle` o `rectangle`; un trazado único
+  que se cruza a sí mismo (una estrella) no recibía `even odd rule`.
+- Las letras griegas y símbolos como ×, ±, ≤, ° se escriben como órdenes de
+  LaTeX, para cualquier motor (`--unicode keep` los deja).
+- `examples/`: catorce dibujos SVG, de los sencillos a los enrevesados, con
+  una galería (`examples/README_es.md`) que muestra cada uno junto a su
+  TikZ; las pruebas los convierten y compilan todos.
+
 ## 0.2.0 (2026-11-30)
 
 - Conjuntos de ajustes: grupos de opciones con nombre en

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  width="560" height="340" viewBox="0 0 560 340">
+  <title>A chart: a grid, bars with a gradient, a series with repeated markers, axes, labels</title>
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa8d3"/><stop offset="1" stop-color="#1b4965"/></linearGradient>
+    <symbol id="dot" viewBox="-5 -5 10 10"><circle r="4" fill="white" stroke="#c1121f" stroke-width="2"/></symbol>
+  </defs>
+  <g font-family="Helvetica, sans-serif" font-size="11">
+    <line x1="70" y1="290" x2="530" y2="290" stroke="#ddd" stroke-width="1"/>
+    <line x1="70" y1="238" x2="530" y2="238" stroke="#ddd" stroke-width="1"/>
+    <line x1="70" y1="186" x2="530" y2="186" stroke="#ddd" stroke-width="1"/>
+    <line x1="70" y1="134" x2="530" y2="134" stroke="#ddd" stroke-width="1"/>
+    <line x1="70" y1="82" x2="530" y2="82" stroke="#ddd" stroke-width="1"/>
+    <line x1="70" y1="30" x2="530" y2="30" stroke="#ddd" stroke-width="1"/>
+    <text x="62" y="294" text-anchor="end">0</text>
+    <text x="62" y="242" text-anchor="end">20</text>
+    <text x="62" y="190" text-anchor="end">40</text>
+    <text x="62" y="138" text-anchor="end">60</text>
+    <text x="62" y="86" text-anchor="end">80</text>
+    <text x="62" y="34" text-anchor="end">100</text>
+    <rect x="76" y="160" width="26.33" height="130" fill="url(#bar)"/>
+    <text x="89.17" y="306" text-anchor="middle">Jan</text>
+    <rect x="114.33" y="139.2" width="26.33" height="150.8" fill="url(#bar)"/>
+    <text x="127.5" y="306" text-anchor="middle">Feb</text>
+    <rect x="152.67" y="204.2" width="26.33" height="85.8" fill="url(#bar)"/>
+    <text x="165.83" y="306" text-anchor="middle">Mar</text>
+    <rect x="191" y="108" width="26.33" height="182" fill="url(#bar)"/>
+    <text x="204.17" y="306" text-anchor="middle">Apr</text>
+    <rect x="229.33" y="79.4" width="26.33" height="210.6" fill="url(#bar)"/>
+    <text x="242.5" y="306" text-anchor="middle">May</text>
+    <rect x="267.67" y="188.6" width="26.33" height="101.4" fill="url(#bar)"/>
+    <text x="280.83" y="306" text-anchor="middle">Jun</text>
+    <rect x="306" y="209.4" width="26.33" height="80.6" fill="url(#bar)"/>
+    <text x="319.17" y="306" text-anchor="middle">Jul</text>
+    <rect x="344.33" y="217.2" width="26.33" height="72.8" fill="url(#bar)"/>
+    <text x="357.5" y="306" text-anchor="middle">Aug</text>
+    <rect x="382.67" y="232.8" width="26.33" height="57.2" fill="url(#bar)"/>
+    <text x="395.83" y="306" text-anchor="middle">Sep</text>
+    <rect x="421" y="105.4" width="26.33" height="184.6" fill="url(#bar)"/>
+    <text x="434.17" y="306" text-anchor="middle">Oct</text>
+    <rect x="459.33" y="56" width="26.33" height="234" fill="url(#bar)"/>
+    <text x="472.5" y="306" text-anchor="middle">Nov</text>
+    <rect x="497.67" y="141.8" width="26.33" height="148.2" fill="url(#bar)"/>
+    <text x="510.83" y="306" text-anchor="middle">Dec</text>
+    <polyline points="89.17,160 127.5,145.44 165.83,190.94 204.17,123.6 242.5,103.58 280.83,180.02 319.17,194.58 357.5,200.04 395.83,210.96 434.17,121.78 472.5,87.2 510.83,147.26" fill="none" stroke="#c1121f" stroke-width="2"/>
+    <use xlink:href="#dot" x="84.17" y="155" width="10" height="10"/>
+    <use xlink:href="#dot" x="122.5" y="140.44" width="10" height="10"/>
+    <use xlink:href="#dot" x="160.83" y="185.94" width="10" height="10"/>
+    <use xlink:href="#dot" x="199.17" y="118.6" width="10" height="10"/>
+    <use xlink:href="#dot" x="237.5" y="98.58" width="10" height="10"/>
+    <use xlink:href="#dot" x="275.83" y="175.02" width="10" height="10"/>
+    <use xlink:href="#dot" x="314.17" y="189.58" width="10" height="10"/>
+    <use xlink:href="#dot" x="352.5" y="195.04" width="10" height="10"/>
+    <use xlink:href="#dot" x="390.83" y="205.96" width="10" height="10"/>
+    <use xlink:href="#dot" x="429.17" y="116.78" width="10" height="10"/>
+    <use xlink:href="#dot" x="467.5" y="82.2" width="10" height="10"/>
+    <use xlink:href="#dot" x="505.83" y="142.26" width="10" height="10"/>
+    <path d="M70,30 V290 H530" fill="none" stroke="#333" stroke-width="1.5"/>
+    <text x="22" y="160.0" text-anchor="middle" transform="rotate(-90 22 160.0)" font-size="13">Sales (thousands)</text>
+    <text x="300.0" y="330" text-anchor="middle" font-size="13">Month, 2026</text>
+    <rect x="420" y="38" width="12" height="12" fill="url(#bar)"/>
+    <text x="438" y="48">Sales</text>
+    <line x1="418" y1="66" x2="434" y2="66" stroke="#c1121f" stroke-width="2"/>
+    <text x="438" y="70">Trend</text>
+  </g>
+</svg>

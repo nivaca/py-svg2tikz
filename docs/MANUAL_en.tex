@@ -442,24 +442,54 @@ circle.
 \index{simplify}%
 \opt{simplify} makes the code shorter, at the cost of small differences.
 Each level has a tolerance, a part of the diagonal of the drawing, and
-nothing moves farther than that:
+nothing moves much farther than that. Within it, the program:
+\begin{itemize}
+\item turns nearly straight curves into lines, and straightens lines that
+  are within two degrees of an axis (so that a traced, slightly crooked
+  rectangle is a \verb|rectangle| again);
+\item \index{curve fitting}fits curves to the smooth stretches of a path,
+  between its corners: dense polylines (traced drawings, plotted data,
+  lines drawn by hand) and chains of curves become a few Bézier curves,
+  by Philip J.~Schneider's method (least squares, Newton steps, a split at
+  the worst point). Corners are found where the way turns more than
+  \opt{corner-angle} (35 degrees by default) as much seen from near as from
+  a little farther, so noise makes no corners and a smooth crest is not
+  taken for one;
+\item \index{Ramer--Douglas--Peucker}reduces the polylines that are not
+  smooth with the Ramer--Douglas--Peucker algorithm, and puts each corner
+  of a polygon where the lines that best fit its two sides cross;
+\item keeps, for each stretch, the cheapest form within the tolerance
+  (counting the coordinates it writes), but keeps a smooth stretch smooth
+  where its curves sum it up;
+\item \index{merging}joins consecutive commands that draw alike into one,
+  and leaves out exact repeats (never with transparency or arrow tips, and
+  fills only if they don't touch);
+\item \index{specks}removes specks smaller than \opt{despeckle}.
+\end{itemize}
+The levels:
 \begin{description}
 \item[none] (the default) nothing moves: only the exact cleaning and the
   recognition of shapes.
-\item[low] (0.05\,\%) curves that are nearly straight become lines, and
-  lines that nearly go on in the same direction are joined.
-\item[medium] (0.2\,\%) besides, \index{Ramer--Douglas--Peucker}polylines
-  lose the points they don't need (the Ramer--Douglas--Peucker algorithm),
-  and curves that go on smoothly are joined into one, fitted by least
-  squares; curves are never joined across a corner.
+\item[low] (0.05\,\%) nearly straight curves become lines, collinear lines
+  are joined, and commands that draw alike are merged.
+\item[medium] (0.2\,\%) besides, curves are fitted and polylines reduced.
 \item[high] (0.6\,\%) besides, two decimals at most, and specks smaller
-  than the tolerance are left out.
-\item[extreme] (1.5\,\%) the same, with a larger tolerance.
+  than 0.3\,\% of the diagonal go.
+\item[extreme] (1.5\,\%) the same, with a larger tolerance (and specks
+  under 0.75\,\%).
 \end{description}
+\opt{simplify-tolerance} gives the tolerance instead of the level's, as a
+length (\texttt{0.5mm}) or a part of the diagonal (\texttt{0.3\%}); alone,
+it simplifies as \texttt{medium} does. \opt{despeckle} sets the size of
+the specks that go (also without \opt{simplify}), and
+\opt{no-fit-curves} and \opt{no-merge-paths} leave out those two steps.
+After simplifying, the program says what it did: how many segments and
+commands there were and are, and how many specks and repeats went.
 Shapes are recognised with the same tolerance, so that at the higher
 levels what is nearly a circle becomes a circle. Table~\ref{tab:simplify}
 shows what each level does to the example of figure~\ref{fig:simplify}, a
-noisy line of 160 points and a wavy curve of five Bézier curves.
+noisy line of 160 points and a wavy curve of five Bézier curves; the
+gallery of \texttt{examples/} has a traced drawing and generated ones.
 
 \input{manual/simplify-table.tex}
 \begin{table}[htbp]
@@ -502,7 +532,12 @@ drawing can mix them.
 with \verb|\fontsize|), \texttt{latex} (the nearest of \verb|\small|,
 \verb|\large| and the rest, from a base of 10\,pt) or \texttt{none} (the
 document's size). \opt{no-font-family} leaves the families out.
-\opt{subsup math} writes superscripts and subscripts as mathematics
+\index{Greek letters}\opt{unicode} decides
+what happens to Greek letters and symbols such as $\times$, $\pm$, $\leq$
+and \textdegree: by default (\texttt{latex}) they become \LaTeX{} commands
+(\verb|\ensuremath{\alpha}|), which work with any engine and font; with
+\texttt{keep} they stay as they are, for Lua\LaTeX{} or Xe\LaTeX{} with a
+font that has them. \opt{subsup math} writes superscripts and subscripts as mathematics
 (\verb|$^{2}$|) instead of \verb|\textsuperscript{2}|.
 
 \index{outlines}\index{fonttools@fontTools}%

@@ -1,0 +1,26 @@
+% Converted from 08-typography.svg by py-svg2tikz 0.2.0
+% Needs: \usepackage{tikz}
+% Title: Typography: special characters, mathematics, styles inside a line, anchors, rotation
+\definecolor{cC62828}{HTML}{C62828}
+\definecolor{cBBBBBB}{HTML}{BBBBBB}
+\definecolor{c1565C0}{HTML}{1565C0}
+\definecolor{c6A1B9A}{HTML}{6A1B9A}
+\begin{tikzpicture}[
+    every node/.style={inner sep=0pt, outer sep=0pt},
+    label1/.style={anchor=base west, font={\fontsize{12.04}{14.45}\selectfont\rmfamily}},
+  ]
+  \node[label1] at (0,5.821) {Special characters: 100\% \& \#1, \$5, a\_b, x\textasciicircum{}2, \textasciitilde{} and \{braces\}};
+  \node[label1] at (0,5.08) {Mathematics kept: $\int_0^1 x^2\,dx = \frac{1}{3}$ and $\alpha+\beta$};
+  \node[label1] at (0,4.339) {Some {\bfseries bold}, some {\itshape italic}, \textcolor{cC62828}{{\itshape {\bfseries both in red}}}, and {\fontsize{8.28}{9.94}\selectfont smaller}};
+  \node[label1] at (0,3.598) {H\textsubscript{2}O and E = mc\textsuperscript{2}; accents: áéíóú ñ ü ç ß; Greek: \ensuremath{\alpha}\ensuremath{\beta}\ensuremath{\gamma}};
+  \draw[cBBBBBB, line width=0.75pt] (7.408,3.175) -- (7.408,0.529);
+  \node[anchor=base west, font={\fontsize{10.54}{12.65}\selectfont\sffamily}] at (7.408,2.646) {start};
+  \node[anchor=base, font={\fontsize{10.54}{12.65}\selectfont\sffamily}] at (7.408,1.984) {middle};
+  \node[anchor=base east, font={\fontsize{10.54}{12.65}\selectfont\sffamily}] at (7.408,1.323) {end};
+  \node[anchor=center, text=c1565C0, font={\fontsize{10.54}{12.65}\selectfont\sffamily}] at (7.408,0.661) {middle baseline};
+  \node[anchor=base west, font={\fontsize{9.79}{11.74}\selectfont\ttfamily}] at (0,2.381) {def tikz(svg):};
+  \node[anchor=base west, font={\fontsize{9.79}{11.74}\selectfont\ttfamily}] at (0,1.905) { ~~~return ~convert(svg) ~~};
+  \node[anchor=base west, text=c6A1B9A, font={\fontsize{9.79}{11.74}\selectfont\sffamily}, rotate=90] at (11.906,1.323) {rotated \ensuremath{-}90\textdegree{}};
+  \node[anchor=base west, text=c6A1B9A, font={\fontsize{9.79}{11.74}\selectfont\sffamily}, rotate=-30] at (12.7,2.91) {rotated 30\textdegree{}};
+  \node[anchor=base west, text=c6A1B9A, font={\fontsize{15.06}{18.07}\selectfont\sffamily\bfseries}, rotate=15] at (10.054,0) {Tilted};
+\end{tikzpicture}

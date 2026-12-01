@@ -114,6 +114,21 @@ convert only the element with this id (and what it holds)
 \fB\-\-simplify\fR {none,low,medium,high,extreme}
 simplify paths: fewer points and curves, within a tolerance that grows with the level (default none: exact)
 .TP
+\fB\-\-simplify\-tolerance\fR LENGTH
+the tolerance of \-\-simplify instead of its level's: a length (0.5mm, 1pt) or a part of the drawing's diagonal (0.3%); alone, it simplifies as the level medium does
+.TP
+\fB\-\-corner\-angle\fR DEGREES
+where the way turns more than this, \-\-simplify keeps a corner (default 35)
+.TP
+\fB\-\-despeckle\fR LENGTH
+remove specks smaller than LENGTH (0.2mm, 0.1%): dust of traced drawings (by default only with \-\-simplify high or extreme)
+.TP
+\fB\-\-no\-fit\-curves\fR
+with \-\-simplify, don't fit curves to dense lines and chains of curves
+.TP
+\fB\-\-no\-merge\-paths\fR
+with \-\-simplify, don't join consecutive commands that draw alike
+.TP
 \fB\-\-no\-shapes\fR
 don't recognise rectangles, circles and ellipses: plain paths
 .TP
@@ -194,6 +209,9 @@ math: escape LaTeX's special characters but keep $...$ (default); escape: escape
 .TP
 \fB\-\-texmode\-attribute\fR NAME
 an attribute (e.g. data\-texmode) that sets the text mode of an element and what it holds
+.TP
+\fB\-\-unicode\fR {latex,keep}
+Greek letters and symbols such as ×, ±, ≤, ° as LaTeX commands, for any engine (default), or kept as they are (for LuaLaTeX or XeLaTeX with a font that has them)
 .TP
 \fB\-\-subsup\fR {text,math}
 superscripts and subscripts as \etextsuperscript (default) or $^{...}$

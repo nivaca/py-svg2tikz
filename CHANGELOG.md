@@ -5,6 +5,29 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
+## Unreleased
+
+- `--simplify` rebuilt: curves fitted to smooth stretches (Schneider's
+  method), corners told from noise and from smooth crests, polygons' corners
+  where their fitted sides cross, nearly axis-aligned lines straightened,
+  consecutive commands that draw alike merged and exact repeats dropped,
+  specks removed; `--simplify-tolerance`, `--corner-angle`, `--despeckle`,
+  `--no-fit-curves`, `--no-merge-paths`; a summary of what was done. Higher
+  levels now give shorter and smoother code (the noisy example of the
+  manual: 698 → 690 characters at `high`, 498 → 564 at `extreme` but smooth
+  instead of a polyline).
+- Fixed: the cleaning before shape recognition could straighten gentle
+  curves (it checked only the last point it merged); Ramer–Douglas–Peucker
+  could drop the spikes of a closed shape; shapes with holes made by the
+  direction of their parts (the nonzero rule) lost them when recognised as
+  `circle` or `rectangle`; a single path that crosses itself (a star)
+  didn't get `even odd rule`.
+- Greek letters and symbols such as ×, ±, ≤, ° are written as LaTeX
+  commands, for any engine (`--unicode keep` leaves them).
+- `examples/`: fourteen SVG drawings, from simple to intricate, with a
+  gallery (`examples/README.md`) showing each beside its TikZ; the tests
+  convert and compile them all.
+
 ## 0.2.0 (2026-11-30)
 
 - Presets: named sets of options in `~/.config/py-svg2tikz/presets/`

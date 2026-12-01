@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  width="580" height="360" viewBox="0 0 580 360">
+  <title>Arcs: every combination of flags, a pie chart, a ring of sectors, turned ellipses</title>
+  <ellipse cx="80" cy="70" rx="50" ry="30" fill="none" stroke="#ddd" stroke-dasharray="3 3" transform="rotate(-20 80 70)"/>
+  <path d="M40,90 A50,30 -20 0,0 120,50" fill="none" stroke="crimson" stroke-width="4" stroke-linecap="round"/>
+  <text x="80" y="135" text-anchor="middle" font-family="sans-serif" font-size="12">large=0, sweep=0</text>
+  <ellipse cx="220" cy="70" rx="50" ry="30" fill="none" stroke="#ddd" stroke-dasharray="3 3" transform="rotate(-20 220 70)"/>
+  <path d="M180,90 A50,30 -20 0,1 260,50" fill="none" stroke="seagreen" stroke-width="4" stroke-linecap="round"/>
+  <text x="220" y="135" text-anchor="middle" font-family="sans-serif" font-size="12">large=0, sweep=1</text>
+  <ellipse cx="360" cy="70" rx="50" ry="30" fill="none" stroke="#ddd" stroke-dasharray="3 3" transform="rotate(-20 360 70)"/>
+  <path d="M320,90 A50,30 -20 1,0 400,50" fill="none" stroke="royalblue" stroke-width="4" stroke-linecap="round"/>
+  <text x="360" y="135" text-anchor="middle" font-family="sans-serif" font-size="12">large=1, sweep=0</text>
+  <ellipse cx="500" cy="70" rx="50" ry="30" fill="none" stroke="#ddd" stroke-dasharray="3 3" transform="rotate(-20 500 70)"/>
+  <path d="M460,90 A50,30 -20 1,1 540,50" fill="none" stroke="darkorange" stroke-width="4" stroke-linecap="round"/>
+  <text x="500" y="135" text-anchor="middle" font-family="sans-serif" font-size="12">large=1, sweep=1</text>
+  <path d="M120,260 L120,180 A80,80 0 0,1 196.08,284.72 Z" fill="#e63946" stroke="white" stroke-width="2"/>
+  <path d="M120,260 L196.08,284.72 A80,80 0 0,1 120,340 Z" fill="#f4a261" stroke="white" stroke-width="2"/>
+  <path d="M120,260 L120,340 A80,80 0 0,1 40,260 Z" fill="#2a9d8f" stroke="white" stroke-width="2"/>
+  <path d="M120,260 L40,260 A80,80 0 0,1 72.98,195.28 Z" fill="#264653" stroke="white" stroke-width="2"/>
+  <path d="M120,260 L72.98,195.28 A80,80 0 0,1 120,180 Z" fill="#e9c46a" stroke="white" stroke-width="2"/>
+  <path d="M445,260 A85,85 0 0,1 436.4,297.26 L400.45,279.73 A45,45 0 0,0 405,260 Z" fill="hsl(0,70%,55%)"/>
+  <path d="M433.61,302.5 A85,85 0 0,1 407.53,330.47 L385.16,297.31 A45,45 0 0,0 398.97,282.5 Z" fill="hsl(30,70%,55%)"/>
+  <path d="M402.5,333.61 A85,85 0 0,1 365.93,344.79 L363.14,304.89 A45,45 0 0,0 382.5,298.97 Z" fill="hsl(60,70%,55%)"/>
+  <path d="M360,345 A85,85 0 0,1 322.74,336.4 L340.27,300.45 A45,45 0 0,0 360,305 Z" fill="hsl(90,70%,55%)"/>
+  <path d="M317.5,333.61 A85,85 0 0,1 289.53,307.53 L322.69,285.16 A45,45 0 0,0 337.5,298.97 Z" fill="hsl(120,70%,55%)"/>
+  <path d="M286.39,302.5 A85,85 0 0,1 275.21,265.93 L315.11,263.14 A45,45 0 0,0 321.03,282.5 Z" fill="hsl(150,70%,55%)"/>
+  <path d="M275,260 A85,85 0 0,1 283.6,222.74 L319.55,240.27 A45,45 0 0,0 315,260 Z" fill="hsl(180,70%,55%)"/>
+  <path d="M286.39,217.5 A85,85 0 0,1 312.47,189.53 L334.84,222.69 A45,45 0 0,0 321.03,237.5 Z" fill="hsl(210,70%,55%)"/>
+  <path d="M317.5,186.39 A85,85 0 0,1 354.07,175.21 L356.86,215.11 A45,45 0 0,0 337.5,221.03 Z" fill="hsl(240,70%,55%)"/>
+  <path d="M360,175 A85,85 0 0,1 397.26,183.6 L379.73,219.55 A45,45 0 0,0 360,215 Z" fill="hsl(270,70%,55%)"/>
+  <path d="M402.5,186.39 A85,85 0 0,1 430.47,212.47 L397.31,234.84 A45,45 0 0,0 382.5,221.03 Z" fill="hsl(300,70%,55%)"/>
+  <path d="M433.61,217.5 A85,85 0 0,1 444.79,254.07 L404.89,256.86 A45,45 0 0,0 398.97,237.5 Z" fill="hsl(330,70%,55%)"/>
+  <path d="M480,200 a40,25 0 1,1 0,0.01" fill="none" stroke="purple" stroke-width="2"/>
+  <path d="M470,300 a40,25 35 0,1 60,20" fill="none" stroke="teal" stroke-width="3"/>
+</svg>

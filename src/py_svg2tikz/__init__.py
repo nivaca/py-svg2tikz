@@ -18,8 +18,9 @@ def __getattr__(name):
     raise AttributeError(name)
 
 
-def convert(data: bytes, options=None, source: str | None = None, image_writer=None):
-    """(TikZ code, warnings) for the SVG document in DATA."""
+def convert(data: bytes, options=None, source: str | None = None, image_writer=None, notes: list | None = None):
+    """(TikZ code, warnings) for the SVG document in DATA. NOTES, if given, receives what was done that is not a
+    warning (the summary of --simplify)."""
     from .document import Reader, parse_svg
     from .options import Options
     from .tikz import write
@@ -30,6 +31,8 @@ def convert(data: bytes, options=None, source: str | None = None, image_writer=N
     from pathlib import Path
 
     code = write(drawing, options, Path(source).name if source else None)
+    if notes is not None:
+        notes.extend(drawing.notes)
     return code, drawing.warnings
 
 

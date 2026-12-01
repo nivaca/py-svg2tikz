@@ -39,6 +39,7 @@ def clean(sp: SubPath, eps: float, merge: bool = True) -> SubPath:
     """SP without zero-length segments, with straight cubics as lines and (MERGE) collinear lines joined."""
     segs = []
     cur = sp.start
+    swallowed: list = []  # los vértices que la última recta ya reemplaza (todos deben quedar cerca de ella)
     for s in sp.segments:
         if isinstance(s, Cubic):
             # Una cúbica cuyos controles están sobre la recta es una recta
@@ -51,12 +52,17 @@ def clean(sp: SubPath, eps: float, merge: bool = True) -> SubPath:
             continue
         if merge and isinstance(s, Line) and segs and isinstance(segs[-1], Line):
             prev_start = segs[-2].end if len(segs) > 1 else sp.start
-            # Misma dirección: se junta con la anterior
-            if point_line_distance(cur, prev_start, s.end) <= eps * 0.1 and _forward(prev_start, cur, s.end):
+            # Misma dirección: se junta con la anterior, si todos los vértices que la recta nueva reemplaza
+            # quedan cerca de ella (comprobar solo el último dejaría que una curva suave se volviera una recta)
+            trial = swallowed + [cur]
+            if _forward(prev_start, cur, s.end) and all(point_line_distance(q, prev_start, s.end) <= eps * 0.1
+                                                        for q in trial):
                 segs[-1] = Line(s.end)
+                swallowed = trial
                 cur = s.end
                 continue
         segs.append(s)
+        swallowed = []
         cur = s.end
     out = SubPath(sp.start, segs, sp.closed)
     # Cerrado y con la última recta de vuelta al inicio: sobra (-- cycle la dibuja)

@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in thirteen stages.
+Here I explain how it was made, in fifteen stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -324,11 +324,83 @@ and leaves the file alone, and `--reset-defaults` (or **Forget my saved
 defaults**) empties the file of its options, keeping the window's own
 table.
 
+14. A gallery of hard drawings
+------------------------------
+
+I wanted examples that show what the program can do, and that are hard
+enough to find what it can't. `tools/make_examples.py` makes fourteen of
+them in `examples/`: arcs with every combination of flags, Bézier art with
+packed path data, a flowchart and a chart styled by CSS, transparency and
+clipping, symbols used many times, typography with mathematics and Greek,
+nested transforms and nested `<svg>`, compound paths, generative drawings
+(a spirograph of 2000 points, a fractal tree of a thousand lines, a Koch
+snowflake), a traced drawing with noise and dust, an Inkscape document and
+a drawing program's export. `tools/examples.py` writes the TikZ of each,
+draws each beside its SVG, and makes a gallery page in English and
+Spanish; the tests convert and compile them all.
+
+Drawing them side by side found four faults. A ring whose hole comes from
+the direction of its parts (the nonzero rule) lost the hole: recognised as
+`circle`s, both parts ran the same way. A small LaTeX test settled which
+way TikZ's primitives run (`circle` counter-clockwise, `rectangle` from
+lower left to upper right clockwise), and where the direction matters a
+rectangle is now written with its corners in the right order and a circle
+that runs the other way stays as arcs. A star drawn in one stroke with the
+even-odd rule was filled solid: the rule was written only for paths of
+several parts, and now also for one that crosses itself. Greek letters
+vanished, since LaTeX's usual fonts don't have them (and pdfLaTeX stops at
+them); they and a few symbols are now written as LaTeX commands, and
+`--unicode keep` leaves them. The fourth was an old one, found under the
+new simplification: the cleaning before shape recognition joined
+collinear lines checking only the last point it joined, so with a larger
+tolerance a gentle curve could become a straight line, step by step. It
+now checks every point the joined line replaces.
+
+15. Simplifying again
+---------------------
+
+`--simplify` was useful, but its higher levels gave polylines: a noisy
+curve came out as a jagged line, shorter but uglier. I rebuilt it around
+curve fitting. The smooth stretches of a path, between its corners, are
+fitted with Bézier curves by Schneider's method; the polylines that are
+not smooth are reduced with Ramer–Douglas–Peucker; and for each stretch
+the cheapest form within the tolerance is kept, unless its curves sum it
+up, in which case it stays smooth.
+
+The hard part was telling corners. Measured to the next point, noise looks
+like corners; measured far away, the crest of a wave does. The rule that
+worked is that a corner turns as much seen from near as from a little
+farther, while noise turns only near, and a smooth curve turns more the
+farther one looks. A first version also looked only along the next
+segment, so with short noisy segments the noise decided after all; it now
+looks across the following segments. Each step was checked by drawing the
+result at each level beside the original, and by measuring how far each
+shape moved, and these measures found the rest: straightening lines near
+an axis, done before the reduction, added small moves up along an edge and
+flattened the spikes of a star; Ramer–Douglas–Peucker, on a closed shape
+whose ends meet, measured from a chord of no length and dropped whole
+spikes; and a pass that removed vertices lying almost on a line checked
+each removal only against its new neighbours, the same fault as the old
+cleaning. Each now checks every original point it affects. Corners of
+polygons are put where the lines that best fit their sides cross, so a
+traced square is a `rectangle` again, and a fitted curve that is nearly
+straight is a line.
+
+Consecutive commands that draw alike are now merged into one (never with
+transparency or arrows, and fills only if they don't touch), exact repeats
+are dropped, and specks are removed, with `--despeckle` to choose their
+size; `--simplify-tolerance`, `--corner-angle`, `--no-fit-curves` and
+`--no-merge-paths` adjust the rest, and the program says what it did. The
+first merging re-wrapped the growing path at each step, which took a heavy
+file from three seconds to twenty-four; it now wraps once, and keeps each
+merged command under twenty thousand characters, so that TeX's memory
+holds it.
+
 Testing
 -------
 
-The program has 233 tests. They run with `uv run python tools/test.py`,
-each test file in a process of its own, all at once, in about half a
+The program has 287 tests. They run with `uv run python tools/test.py`,
+each test file in a process of its own, all at once, in about a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and
 option of the conversion by the TikZ it gives, the command line, the man
@@ -337,12 +409,13 @@ drawing, changing settings, saving, the defaults shared with the command
 line, the language, the preview) with its Spanish texts, and the release
 tools; the signing of a release is tested with a key
 made for the test. Every SVG of `tests/data/` (the svg2tikz drawings and
-a drawing of my own with most features) is converted with three levels of
-simplification, and, when LuaLaTeX is installed, compiled with three sets
-of options. Besides the tests, `tools/compare.py` draws an SVG with
+drawings of my own) and of `examples/` is converted with three levels of
+simplification, and, when LuaLaTeX is installed, compiled with five sets
+of options. The simplification is also tested by how far each shape moves
+from its original. Besides the tests, `tools/compare.py` draws an SVG with
 Inkscape and its TikZ with LuaLaTeX side by side; I went through every
 test drawing with it, and the problems with markers described above were
-found that way. The program has 78 files of its own (besides the test
-drawings and the examples of the manuals), around 13,500 lines with the
-documentation; of them, the Python code is around 9,100 lines, 5,700 of
-them in the program itself (the window included).
+found that way. The program has 87 files of its own (besides the test
+drawings and the examples), around 17,000 lines with the documentation; of
+them, the Python code is around 11,600 lines, 7,000 of them in the program
+itself (the window included).

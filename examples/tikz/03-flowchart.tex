@@ -1,0 +1,51 @@
+% Converted from 03-flowchart.svg by py-svg2tikz 0.2.0
+% Needs: \usepackage{tikz} \usetikzlibrary{arrows.meta,bending}
+% Title: A flowchart: CSS classes, rounded boxes, a diamond, arrow markers, labels
+\definecolor{c2E7D32}{HTML}{2E7D32}
+\definecolor{cE8F5E9}{HTML}{E8F5E9}
+\definecolor{c2B5F8A}{HTML}{2B5F8A}
+\definecolor{cEEF4FB}{HTML}{EEF4FB}
+\definecolor{darkgoldenrod}{HTML}{B8860B}
+\definecolor{cFFF8E1}{HTML}{FFF8E1}
+\definecolor{c444444}{HTML}{444444}
+\definecolor{c666666}{HTML}{666666}
+\begin{tikzpicture}[
+    miter limit=4,
+    every node/.style={inner sep=0pt, outer sep=0pt, font={\fontsize{9.79}{11.74}\selectfont\sffamily}},
+    box/.style={draw=c2B5F8A, fill=cEEF4FB, line width=1.13pt},
+    edge/.style={c444444, -{Triangle[length=6.85pt, width=6.85pt]}, shorten >=-0.69pt, line width=0.98pt},
+    small/.style={anchor=base, text=c666666, font={\fontsize{7.53}{9.03}\selectfont\sffamily}},
+  ]
+  % start
+  \filldraw[draw=c2E7D32, fill=cE8F5E9, line width=1.13pt, rounded corners=0.476cm] (0.265,10.583) rectangle (3.44,11.536);
+  \node[anchor=base] at (1.852,10.927) {Start};
+  % read
+  \filldraw[box, rounded corners=0.132cm] (0,8.625) rectangle (3.704,9.684);
+  \node[anchor=base] at (1.852,9.022) {Read the SVG};
+  % style
+  \filldraw[box, rounded corners=0.132cm] (0,6.641) rectangle (3.704,7.699);
+  \node[anchor=base] at (1.852,7.038) {Resolve styles};
+  % shapes
+  \filldraw[draw=darkgoldenrod, fill=cFFF8E1, line width=1.13pt] (1.852,5.715) -- (3.704,4.789) -- (1.852,3.863) -- (0,4.789) -- cycle;
+  \node[anchor=base] at (1.852,4.683) {A shape?};
+  % write
+  \filldraw[box, rounded corners=0.132cm] (0,1.879) rectangle (3.704,2.937);
+  \node[anchor=base] at (1.852,2.275) {Write TikZ};
+  % end
+  \filldraw[draw=c2E7D32, fill=cE8F5E9, line width=1.13pt, rounded corners=0.476cm] (0.265,0) rectangle (3.44,0.953);
+  \node[anchor=base] at (1.852,0.344) {End};
+  % path
+  \filldraw[box, rounded corners=0.132cm] (5.027,4.26) rectangle (8.467,5.318);
+  \node[anchor=base] at (6.747,4.657) {Keep the path};
+  \draw[edge] (1.852,10.583) -- (1.852,9.737);
+  \draw[edge] (1.852,8.625) -- (1.852,7.752);
+  \draw[edge] (1.852,6.641) -- (1.852,5.768);
+  \draw[edge] (1.852,3.863) -- (1.852,2.99);
+  \draw[edge] (1.852,1.879) -- (1.852,1.005);
+  \draw[edge] (3.704,4.789) -- (4.974,4.789);
+  \draw[c444444, dash pattern=on 3.76pt off 2.26pt, -{Triangle[length=6.85pt, width=6.85pt]}, shorten >=-0.69pt, line width=0.98pt] (6.747,5.318) -- (6.747,9.155) .. controls (6.747,9.331) and (6.659,9.419) .. (6.482,9.419)
+      -- (3.757,9.419);
+  \node[small] at (2.17,3.387) {yes};
+  \node[small] at (4.286,4.974) {no};
+  \node[small, rotate=90] at (7.673,7.303) {try again};
+\end{tikzpicture}

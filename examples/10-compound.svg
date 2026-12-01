@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  width="560" height="300" viewBox="0 0 560 300">
+  <title>Compound paths with holes (even-odd and nonzero), dash patterns, caps, joins, miters</title>
+  <path d="M120,70 A50,50 0 1,1 20,70 A50,50 0 1,1 120,70 Z M95,70 A25,25 0 1,1 45,70 A25,25 0 1,1 95,70 Z" fill="#3949ab" fill-rule="evenodd"/>
+  <path d="M240,70 A50,50 0 1,1 140,70 A50,50 0 1,1 240,70 Z M215,70 A25,25 0 1,0 165,70 A25,25 0 1,0 215,70 Z" fill="#00897b"/>
+  <path d="M270,120 L300,20 L330,120 Z M290,90 L310,90 L300,58 Z" fill="#d81b60" fill-rule="evenodd"/>
+  <path d="M370,20 h80 v100 h-80 z m15,15 v30 h50 v-30 z m0,40 v30 h50 v-30 z" fill="#6d4c41"
+        fill-rule="evenodd"/>
+  <path d="M480,70 m-45,0 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0 M480,70 m-20,0 a20,20 0 1,1 40,0 a20,20 0 1,1 -40,0"
+        fill="#fdd835" stroke="#f57f17" stroke-width="2" fill-rule="evenodd" transform="translate(40,0)"/>
+  <g fill="none" stroke-width="3">
+    <path d="M20,170 H250" stroke="#000" stroke-dasharray="12 6"/>
+    <path d="M20,190 H250" stroke="#e53935" stroke-dasharray="2 4 8 4" stroke-linecap="round"/>
+    <path d="M20,210 H250" stroke="#1e88e5" stroke-dasharray="10 5" stroke-dashoffset="5"/>
+    <path d="M20,240 L80,260 L140,230 L200,265 L250,235" stroke="#43a047" stroke-dasharray="1 6"
+          stroke-linecap="round" stroke-width="5"/>
+    <path d="M30,280 L60,268 L90,280" stroke="#8e24aa" stroke-width="8" stroke-miterlimit="1"/>
+    <path d="M120,280 L150,268 L180,280" stroke="#8e24aa" stroke-width="8" stroke-miterlimit="10"/>
+  </g>
+  <path d="M300,200 L360,182 L420,200" fill="none" stroke="#37474f" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <text x="440" y="200" font-family="sans-serif" font-size="11">butt / miter</text>
+  <path d="M300,228 L360,210 L420,228" fill="none" stroke="#37474f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="440" y="228" font-family="sans-serif" font-size="11">round / round</text>
+  <path d="M300,256 L360,238 L420,256" fill="none" stroke="#37474f" stroke-width="10" stroke-linecap="square" stroke-linejoin="bevel"/>
+  <text x="440" y="256" font-family="sans-serif" font-size="11">square / bevel</text>
+
+</svg>

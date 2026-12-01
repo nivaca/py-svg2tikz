@@ -19,7 +19,7 @@ from .geometry import Arc, Cubic, Line, SubPath, dist, subpaths_bbox
 from .model import Drawing, Gradient, ImageItem, Item, Marker, PathItem, PicUse, Scope, TextItem, TextRun
 from .options import Options
 from .shapes import Ellipse, Rect, arc_angles, clean, recognise
-from .simplify import LEVELS, is_speck, simplify, tolerance
+from .simplify import LEVELS, Params, is_speck, simplify
 from .text import latex_escape
 from .units import fmt
 
@@ -42,7 +42,7 @@ KIND_PREFIX = {"draw": "line", "fill": "area", "filldraw": "shape", "shade": "sh
 class Cmd:
     """One TikZ command, before it is written."""
 
-    kind: str  # draw, fill, filldraw, shade, shadedraw, node, image, pic, scope, clip
+    kind: str  # draw, fill, filldraw, shade, shadedraw, node, image, pic, scope, clip, group
     opts: list[str] = field(default_factory=list)  # opciones de estilo (se pueden juntar en estilos)
     extra: list[str] = field(default_factory=list)  # opciones propias (rotación...)
     state: dict[str, str] = field(default_factory=dict)  # grosor, extremos, uniones
@@ -51,13 +51,15 @@ class Cmd:
     classes: tuple[str, ...] = ()
     children: list[Cmd] = field(default_factory=list)
     font: str | None = None  # para los nodos de texto
+    box: tuple | None = None  # la caja de un trazado, con su grosor (para juntar rellenos que no se tocan)
 
 
 class Writer:
     def __init__(self, drawing: Drawing, options: Options, source: str | None = None):
         self.d = drawing
         self.o = options  # (write() fija los decimales, si son automáticos)
-        self.tol = 0.0
+        self.sp = Params()
+        self.stats = {"segments in": 0, "segments out": 0, "specks": 0, "repeats": 0, "merged": 0}
         self.source = source
         self.colors = ColorNames(options.colors, options.color_model)
         # Los cambios de color, para todos los colores del dibujo
@@ -130,7 +132,7 @@ class Writer:
         if s.opacity < 1:
             cmd.extra = ["transparency group", f"opacity={fmt(s.opacity, 3)}"]
         if s.clip:
-            body = self.path_body(s.clip, single_extra=None)
+            body = self.path_body(s.clip, single_extra=None, oriented=not s.clip_even_odd and len(s.clip) > 1)
             opts = "[even odd rule]" if s.clip_even_odd else ""
             cmd.children.insert(0, Cmd("clip", body=f"\\clip{opts} {body};"))
         return cmd
@@ -148,13 +150,16 @@ class Writer:
         if stroke is None and fill is None:
             return None
         extra: list[str] = []
-        body = self.path_body(it.subpaths, extra)
+        # Con la regla nonzero y varias partes, el sentido de cada parte hace agujeros o no: se conserva
+        oriented = (st.fill is not None) and not st.even_odd and len(it.subpaths) > 1
+        body = self.path_body(it.subpaths, extra, oriented)
         if not body:
             return None
         fill_opts: list[str] = []
         if (fill is not None or shading) and st.fill_opacity < 1:
             fill_opts.append(f"fill opacity={fmt(st.fill_opacity, 3)}")
-        eo = ["even odd rule"] if st.even_odd and len(it.subpaths) > 1 else []
+        # La regla par-impar cambia algo si hay varias partes, o una sola que se corta a sí misma (una estrella)
+        eo = ["even odd rule"] if st.even_odd and (len(it.subpaths) > 1 or crosses_itself(it.subpaths[0])) else []
         whole = [f"opacity={fmt(st.opacity, 3)}"] if st.opacity < 1 else []
         stroke_opts, state = self.stroke_opts(st, stroke, it.subpaths) if stroke is not None else ([], {})
         if shading and "rect" in shading:
@@ -194,7 +199,13 @@ class Writer:
         elif stroke is not None:
             opts = opts + stroke_opts
         opts += fill_opts + eo + whole
-        return Cmd(kind, opts=opts, extra=extra, state=state, body=body)
+        cmd = Cmd(kind, opts=opts, extra=extra, state=state, body=body)
+        box = subpaths_bbox(it.subpaths)
+        if box:
+            # (con medio grosor de línea a cada lado, en unidades de salida)
+            pad = (st.line_width / self.pt_per_unit() / 2) if stroke is not None else 0.0
+            cmd.box = (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)
+        return cmd
 
     def stroke_opts(self, st, stroke: Color, subpaths) -> tuple[list[str], dict[str, str]]:
         """The options of a stroke (its colour first) and its line settings, kept apart for hoisting."""
@@ -261,33 +272,101 @@ class Writer:
 
     # ----------------------------------------------------------------- trazados
 
+    # ----------------------------------------------------------------- juntar órdenes
+
+    def merge(self, cmds: list[Cmd]) -> list[Cmd]:
+        """Consecutive commands that draw alike become one, and exact repeats go (inside scopes too). A merged
+        command holds at most about MERGE_LIMIT characters of path, so that TeX's memory is not exhausted."""
+        out: list[Cmd] = []
+        bodies: list[str] = []  # los caminos de la orden que se está juntando (se envuelven una vez, al final)
+        size = 0
+
+        def flush():
+            if out and bodies and len(bodies) > 1:
+                out[-1].body = self.wrap(" ".join(b.replace("\n    ", " ") for b in bodies))
+
+        for c in cmds:
+            if c.children:
+                c.children = self.merge(c.children)
+            prev = out[-1] if out else None
+            if prev is not None and bodies and c.kind in MERGEABLE and prev.kind == c.kind and mergeable(prev, c):
+                if c.body == bodies[-1]:
+                    self.stats["repeats"] += 1
+                    continue
+                if size + len(c.body) <= MERGE_LIMIT and (c.kind == "draw" or disjoint(prev.box, c.box)):
+                    bodies.append(c.body)
+                    size += len(c.body)
+                    prev.box = union_box(prev.box, c.box)
+                    self.stats["merged"] += 1
+                    continue
+            flush()
+            out.append(c)
+            bodies = [c.body] if c.kind in MERGEABLE else []
+            size = len(c.body)
+        flush()
+        return out
+
+    def summary(self, commands_before: int):
+        """What --simplify did, as a note (not a warning)."""
+        st = self.stats
+        if self.o.simplify == "none" and not self.sp.speck:
+            return
+        commands_after = sum(1 for c in self.every() if c.kind in MERGEABLE)
+        parts = [f"segments {st['segments in']} -> {st['segments out']}",
+                 f"path commands {commands_before} -> {commands_after}"]
+        if st["specks"]:
+            parts.append(f"{st['specks']} specks removed")
+        if st["repeats"]:
+            parts.append(f"{st['repeats']} repeated commands removed")
+        self.d.notes.append(f"simplified (tolerance {fmt(self.sp.tol, 4)}{self.o.unit}): " + ", ".join(parts))
+
+    def pt_per_unit(self) -> float:
+        from .units import PT_PER
+
+        return PT_PER[self.o.unit]
+
     def eps(self, subpaths) -> float:
         box = subpaths_bbox(subpaths)
         diag = math.hypot(box[2] - box[0], box[3] - box[1]) if box else 0.0
         return max(diag * self.o.tolerance, 0.5 * 10 ** -self.o.precision)
 
-    def path_body(self, subpaths: list[SubPath], single_extra) -> str:
+    def path_body(self, subpaths: list[SubPath], single_extra, oriented: bool = False) -> str:
         """The path of a command: rectangles, circles and ellipses where they are, segments elsewhere."""
-        eps = max(self.eps(subpaths), self.tol)
+        sp_params = self.sp
+        eps = max(self.eps(subpaths), sp_params.tol)
         o = self.o
         parts = []
-        if self.tol and o.simplify in ("high", "extreme") and len(subpaths) > 1:
-            # Fuera las motas (pero no todo el trazado)
-            kept = [sp for sp in subpaths if not is_speck(sp, self.tol)]
-            subpaths = kept or subpaths
+        if sp_params.speck > 0:
+            # Fuera las motas (un trazado hecho solo de motas desaparece entero)
+            kept = [sp for sp in subpaths if not is_speck(sp, sp_params.speck)]
+            self.stats["specks"] += len(subpaths) - len(kept)
+            subpaths = kept
         for sp in subpaths:
+            self.stats["segments in"] += len(sp.segments)
             sp = clean(sp, eps) if o.shapes else sp
-            if self.tol:
-                sp = simplify(sp, self.tol)
+            if sp_params.tol:
+                sp = simplify(sp, sp_params)
+            self.stats["segments out"] += len(sp.segments)
             if not sp.segments:
                 continue
             shape = recognise(sp, eps) if o.shapes else None
             only = len(subpaths) == 1 and single_extra is not None
+            ccw = signed_area(sp) > 0
             if isinstance(shape, Rect) and (shape.radius == 0 or only):
                 if shape.radius:
                     single_extra.append(f"rounded corners={self.dim(shape.radius)}")
-                parts.append(f"{self.coord(shape.p0)} rectangle {self.coord(shape.p1)}")
+                if oriented and ccw:
+                    # (TikZ va en el sentido del reloj de la esquina inferior izquierda a la superior derecha;
+                    # con las esquinas al revés en x, en el contrario)
+                    p0, p1 = (shape.p1[0], shape.p0[1]), (shape.p0[0], shape.p1[1])
+                else:
+                    p0, p1 = shape.p0, shape.p1
+                parts.append(f"{self.coord(p0)} rectangle {self.coord(p1)}")
                 continue
+            if isinstance(shape, Ellipse) and oriented and not ccw:
+                # (circle y ellipse van siempre en sentido contrario al del reloj: una parte que va en el otro
+                # sentido se escribe con sus segmentos, que lo conservan)
+                shape = None
             if isinstance(shape, Ellipse) and (shape.rotation == 0 or only):
                 c = self.coord(shape.center)
                 if shape.rotation:
@@ -568,7 +647,7 @@ class Writer:
         return Cmd("node", opts=opts, extra=extra, body=f"at {self.coord(t.pos)} {{{body}}};", font=font)
 
     def run(self, r: TextRun, t: TextItem) -> str:
-        text = latex_escape(r.text, t.mode or self.o.text_mode)
+        text = latex_escape(r.text, t.mode or self.o.text_mode, self.o.unicode)
         if r.shift:
             if self.o.subsup == "math":
                 text = f"$^{{{text}}}$" if r.shift == "super" else f"$_{{{text}}}$"
@@ -741,15 +820,21 @@ class Writer:
         if precision is None:
             precision = auto_precision(size)
         # Los niveles altos de --simplify escriben menos decimales
-        cap = LEVELS[self.o.simplify][1]
+        cap = LEVELS[self.o.simplify].decimals
         if cap is not None:
             precision = min(precision, cap)
         self.o = o = dataclasses.replace(self.o, precision=precision)
-        if o.simplify != "none" and box:
-            self.tol = tolerance(o.simplify, math.hypot(box[2] - box[0], box[3] - box[1]))
+        diagonal = math.hypot(box[2] - box[0], box[3] - box[1]) if box else 0.0
+        self.sp = simplify_params(o, diagonal)
         self.main = self.commands(d.items)
         for name, content in d.pics.items():
             self.pics[name] = self.commands(content)
+        commands_before = sum(1 for _ in self.every() if _.kind in MERGEABLE)
+        if self.sp.merge:
+            self.main = self.merge(self.main)
+            for name in self.pics:
+                self.pics[name] = self.merge(self.pics[name])
+        self.summary(commands_before)
         self.hoist()
         self.factor()
         body = []
@@ -802,11 +887,103 @@ class Writer:
         return text
 
 
+MERGEABLE = ("draw", "fill", "filldraw")
+MERGE_LIMIT = 20000  # caracteres de camino en una orden juntada
+
+
+def mergeable(a: Cmd, b: Cmd) -> bool:
+    """Whether two path commands may become one: the same options, nothing transparent, no arrow tips (they go
+    on the ends of the whole path), no options of their own (rounded corners would reach the other's corners)."""
+    if a.opts != b.opts or a.state != b.state or a.extra or b.extra or b.comment:
+        return False
+    for o in a.opts:
+        if "opacity" in o or "-{" in o or "}-" in o or o == "even odd rule":
+            return False
+    return True
+
+
+def disjoint(a, b) -> bool:
+    """Whether two boxes don't touch (fills of one path that overlap could make holes)."""
+    if a is None or b is None:
+        return False
+    return a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1]
+
+
+def union_box(a, b):
+    if a is None or b is None:
+        return None
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
+def length_option(text: str, diagonal: float, unit: str) -> float | None:
+    """A length of --simplify-tolerance or --despeckle in output units: 0.3% (of the diagonal), 0.5mm, 2pt."""
+    from .options import UNIT_PER_PX
+    from .units import PX_PER, parse_dimension
+
+    text = (text or "").strip()
+    if not text:
+        return None
+    if text.endswith("%"):
+        return float(text[:-1]) / 100 * diagonal
+    value, u = parse_dimension(text)
+    return value * PX_PER[u] * UNIT_PER_PX[unit]
+
+
+def simplify_params(o, diagonal: float) -> Params:
+    """The parameters of the simplification: the level's, with the options that change them."""
+    level = LEVELS[o.simplify]
+    tol = length_option(o.simplify_tolerance, diagonal, o.unit)
+    if tol is not None and o.simplify == "none":
+        # (una tolerancia sin nivel: las herramientas del nivel medio)
+        level = LEVELS["medium"]
+    if tol is None:
+        tol = level.tolerance * diagonal
+    speck = length_option(o.despeckle, diagonal, o.unit)
+    if speck is None:
+        speck = level.speck * diagonal
+    return Params(tol=tol, fit=level.fit and o.fit_curves, snap=level.snap, merge=level.merge and o.merge_paths,
+                  speck=speck, corner=o.corner_angle)
+
+
 def auto_precision(size: float) -> int:
     """Decimals for a drawing of SIZE (in the output unit): its coordinates within 1/2000 of it."""
     if size <= 0:
         return 3
     return max(1, min(6, math.ceil(-math.log10(size * 5e-4))))
+
+
+def crosses_itself(sp: SubPath, limit: int = 600) -> bool:
+    """Whether a subpath crosses itself (on its sampled outline; a very long one is assumed to)."""
+    from .geometry import sample
+
+    pts = sample(sp, 6)
+    if sp.closed:
+        pts = pts + [pts[0]]
+    n = len(pts) - 1
+    if n > limit:
+        return True
+
+    def orient(a, b, c):
+        v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        return 0 if abs(v) < 1e-12 else (1 if v > 0 else -1)
+
+    for i in range(n):
+        a, b = pts[i], pts[i + 1]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1 and sp.closed:
+                continue  # (el último lado toca al primero en el comienzo)
+            c, d = pts[j], pts[j + 1]
+            if orient(a, b, c) * orient(a, b, d) < 0 and orient(c, d, a) * orient(c, d, b) < 0:
+                return True
+    return False
+
+
+def signed_area(sp: SubPath) -> float:
+    """Twice the signed area of a subpath (positive: counter-clockwise, with y going up)."""
+    from .geometry import sample
+
+    pts = sample(sp, 4)
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
 
 
 def popular(values: list) -> bool:

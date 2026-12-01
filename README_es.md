@@ -183,7 +183,9 @@ py-svg2tikz`):
   canvas|drawing|center|svg` (dónde está el (0,0)), `--bbox
   drawing|canvas|clip` (el tamaño del dibujo), `--no-scale-lines`,
   `--no-scale-text`, `--id ID` (solo ese elemento).
-* **Figuras y estilos**: `--simplify NIVEL`, `--no-shapes`, `--tolerance`,
+* **Figuras y estilos**: `--simplify NIVEL`, `--simplify-tolerance`,
+  `--corner-angle`, `--despeckle`, `--no-fit-curves`, `--no-merge-paths`,
+  `--no-shapes`, `--tolerance`,
   `--no-styles`, `--style-threshold N`, `--no-hoist`, `--colors
   smart|inline`, `--gradients shade|flat|ignore`, `--markers
   arrows|ignore`, `--no-pics`.
@@ -195,7 +197,8 @@ py-svg2tikz`):
   `--mirror horizontal|vertical|both`, `--rotate GRADOS`, `--skew-x`,
   `--skew-y`, `--stretch-x`, `--stretch-y`, `--transform LISTA` (cualquier
   lista de transformaciones de SVG).
-* **Texto**: `--text node|path|ignore`, `--texmode math|escape|raw`,
+* **Texto**: `--unicode latex|keep` (letras griegas y símbolos como
+  órdenes de LaTeX, o como están), `--text node|path|ignore`, `--texmode math|escape|raw`,
   `--texmode-attribute NOMBRE` (un atributo, como `data-texmode`, que fija
   el modo de un elemento y de lo que contiene), `--subsup text|math`,
   `--font-size exact|latex|none`, `--no-font-family`.
@@ -256,19 +259,41 @@ codigo, avisos = convert(bytes_del_svg, Options(simplify="medium"))
 ### Simplificar
 
 `--simplify` acorta el código a cambio de una diferencia pequeña en el
-dibujo. La tolerancia crece con el nivel, como fracción del tamaño del
-dibujo (su diagonal):
+dibujo; nada se mueve mucho más que una tolerancia que crece con el nivel,
+como parte de la diagonal del dibujo. Dentro de ella, el programa pasa a
+rectas las curvas casi rectas y endereza las casi paralelas a un eje;
+ajusta unas pocas curvas de Bézier a los tramos lisos de un trazado
+(poligonales densas de calcos, datos o trazos a mano, y cadenas de curvas:
+el método de Schneider), conservando las esquinas, que distingue del ruido
+y de las crestas lisas; reduce las poligonales que no son lisas
+(Ramer–Douglas–Peucker) y pone las esquinas de los polígonos donde se
+cruzan sus lados ajustados; junta las órdenes seguidas que dibujan igual y
+quita las repeticiones exactas; y quita las motas.
 
-| Nivel | Tolerancia | Qué cambia |
+| Nivel | Tolerancia | Qué hace |
 |---|---|---|
 | `none` (por omisión) | — | Nada se mueve: solo la limpieza exacta y el reconocimiento de figuras |
-| `low` | 0,05 % | Las rectas y curvas casi rectas se juntan o se enderezan |
-| `medium` | 0,2 % | Además, las poligonales pierden los puntos que sobran (Ramer–Douglas–Peucker) y las curvas que siguen sin quiebre se juntan en una |
-| `high` | 0,6 % | Además, dos decimales a lo sumo, y fuera las motas más pequeñas que la tolerancia |
-| `extreme` | 1,5 % | Lo mismo, con una tolerancia mayor |
+| `low` | 0,05 % | Las curvas casi rectas pasan a rectas; las órdenes que dibujan igual se juntan |
+| `medium` | 0,2 % | Además, curvas ajustadas a los tramos lisos y poligonales reducidas |
+| `high` | 0,6 % | Además, dos decimales a lo sumo, fuera las motas menores que el 0,3 % |
+| `extreme` | 1,5 % | Lo mismo, con una tolerancia mayor (motas de hasta el 0,75 %) |
 
-El reconocimiento de figuras usa la misma tolerancia: en los niveles altos,
-lo que es casi un círculo pasa a ser un círculo.
+`--simplify-tolerance 0.5mm` (o `0.3%`) fija la tolerancia;
+`--corner-angle`, `--despeckle`, `--no-fit-curves` y `--no-merge-paths`
+ajustan lo demás. El reconocimiento de figuras usa la misma tolerancia:
+en los niveles altos, lo que es casi un círculo pasa a ser un círculo.
+Al simplificar, el programa dice lo que hizo (segmentos y órdenes antes y
+después, motas y repeticiones quitadas).
+
+Ejemplos
+--------
+
+[`examples/`](examples/README_es.md) tiene catorce dibujos SVG, de los
+sencillos a los enrevesados (arcos, curvas de Bézier, un diagrama de flujo,
+un gráfico, transparencias, recortes, símbolos, tipografía,
+transformaciones, trazados compuestos, dibujos generados, un calco, un
+documento de Inkscape, la exportación de un programa de dibujo), cada uno
+junto a su TikZ, con la orden y el código.
 
 Los manuales
 ------------
@@ -287,7 +312,7 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 233 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 287 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
 elemento y opción de la conversión, la línea de órdenes y las herramientas
 de publicación; cada SVG de `tests/data/` se convierte con tres niveles de
