@@ -96,6 +96,10 @@
     <tr>del programa</tr>
   </text>
   <text>
+    <en>Bulge</en>
+    <tr>Abombado</tr>
+  </text>
+  <text>
     <en>By default the picture is cropped to what is drawn</en>
     <tr>Por omisión, el dibujo se recorta a lo dibujado</tr>
   </text>
@@ -284,6 +288,10 @@
     <tr>Alto</tr>
   </text>
   <text>
+    <en>How much the top edge narrows (negative: the bottom edge)</en>
+    <tr>Cuánto se estrecha el borde de arriba (negativo: el de abajo)</tr>
+  </text>
+  <text>
     <en>Hue rotation (degrees)</en>
     <tr>Giro del tono (grados)</tr>
   </text>
@@ -294,6 +302,10 @@
   <text>
     <en>Instead of the level's: a length (0.5mm) or a part of the drawing's diagonal (0.3%)</en>
     <tr>En lugar de la del nivel: una longitud (0.5mm) o una parte de la diagonal del dibujo (0.3%)</tr>
+  </text>
+  <text>
+    <en>Its height as a part of the canvas's, and its length as a part of its width: 0.05,0.5</en>
+    <tr>Su altura como parte de la del lienzo, y su largo como parte de su ancho: 0.05,0.5</tr>
   </text>
   <text>
     <en>Join commands that draw alike</en>
@@ -406,6 +418,10 @@
   <text>
     <en>Pattern fills</en>
     <tr>Rellenos con patrón</tr>
+  </text>
+  <text>
+    <en>Perspective</en>
+    <tr>Perspectiva</tr>
   </text>
   <text>
     <en>Pics for repeated elements</en>
@@ -568,6 +584,10 @@
     <tr>Transformación de SVG</tr>
   </text>
   <text>
+    <en>Swells the middle (negative: pinches it)</en>
+    <tr>Agranda el centro (negativo: lo encoge)</tr>
+  </text>
+  <text>
     <en>Text</en>
     <tr>Texto</tr>
   </text>
@@ -658,6 +678,10 @@
   <text>
     <en>Warnings ({count})</en>
     <tr>Avisos ({count})</tr>
+  </text>
+  <text>
+    <en>Wave</en>
+    <tr>Onda</tr>
   </text>
   <text>
     <en>What the picture covers (empty: as the canvas setting says)</en>

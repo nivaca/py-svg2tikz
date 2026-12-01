@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">
+  <title>A grid, a circle, a gradient bar and a word, to show the distortions</title>
+  <defs><linearGradient id="g"><stop offset="0" stop-color="#1565c0"/><stop offset="1" stop-color="#ef6c00"/></linearGradient></defs>
+  <path d="M20,20 L20,200" stroke="#90a4ae"/><path d="M50,20 L50,200" stroke="#90a4ae"/><path d="M80,20 L80,200" stroke="#90a4ae"/><path d="M110,20 L110,200" stroke="#90a4ae"/><path d="M140,20 L140,200" stroke="#90a4ae"/><path d="M170,20 L170,200" stroke="#90a4ae"/><path d="M200,20 L200,200" stroke="#90a4ae"/><path d="M230,20 L230,200" stroke="#90a4ae"/><path d="M260,20 L260,200" stroke="#90a4ae"/><path d="M290,20 L290,200" stroke="#90a4ae"/><path d="M320,20 L320,200" stroke="#90a4ae"/><path d="M350,20 L350,200" stroke="#90a4ae"/><path d="M380,20 L380,200" stroke="#90a4ae"/><path d="M20,20 L380,20" stroke="#90a4ae"/><path d="M20,50 L380,50" stroke="#90a4ae"/><path d="M20,80 L380,80" stroke="#90a4ae"/><path d="M20,110 L380,110" stroke="#90a4ae"/><path d="M20,140 L380,140" stroke="#90a4ae"/><path d="M20,170 L380,170" stroke="#90a4ae"/><path d="M20,200 L380,200" stroke="#90a4ae"/>
+  <circle cx="200" cy="110" r="60" fill="none" stroke="#c62828" stroke-width="4"/>
+  <rect x="80" y="160" width="240" height="25" fill="url(#g)"/>
+  <rect x="50" y="40" width="60" height="40" rx="8" fill="#2e7d32"/>
+</svg>

@@ -517,3 +517,31 @@ def test_layers_become_beamer_overlays():
     assert "\\only" not in tikz(body)
     _, warnings = tikz_warn('<rect width="5" height="5"/>', overlays="single")
     assert any("no Inkscape layers" in w for w in warnings)
+
+
+def test_distortions():
+    from py_svg2tikz.distort import Distortion, split
+    from py_svg2tikz.geometry import Cubic, Line, SubPath
+
+    box = (0, 0, 4, 2)
+    # Perspectiva: las esquinas de abajo quedan, las de arriba se acercan; una recta sigue recta
+    p = Distortion(box, perspective=0.5)
+    assert p((0, 0)) == pytest.approx((0, 0)) and p((4, 2)) == pytest.approx((3, 2))
+    assert isinstance(p.subpath(SubPath((0, 0), [Line((4, 2))], False)).segments[0], Line)
+    # Onda: los bordes del lienzo, en su sitio a lo ancho, movidos en altura
+    w = Distortion(box, wave=(0.1, 1.0))
+    assert w((2, 1))[0] == pytest.approx(2) and w((1, 1))[1] == pytest.approx(1 + 0.2)
+    # Abombado: el centro y el borde quedan; dentro, hacia fuera
+    b = Distortion(box, bulge=0.5)
+    assert b((2, 1)) == pytest.approx((2, 1)) and b((4, 1)) == pytest.approx((4, 1))
+    assert b((2.5, 1))[0] > 2.5
+    # Una recta pasa a cúbicas en trozos cortos, que siguen la deformación
+    bent = w.subpath(SubPath((0, 1), [Line((4, 1))], False))
+    assert len(bent.segments) >= 20 and all(isinstance(s, Cubic) for s in bent.segments)
+    assert bent.segments[-1].end == pytest.approx(w((4, 1)))
+    parts = split((0, 0), Cubic((1, 1), (2, 1), (3, 0)), 3)
+    assert len(parts) == 3 and parts[-1].end == (3, 0)
+    out = tikz('<circle cx="50" cy="50" r="30"/>', wave=0.1)
+    assert "circle[" not in out and ".. controls" in out
+    with pytest.raises(ValueError):
+        Options(bulge=2).validate()

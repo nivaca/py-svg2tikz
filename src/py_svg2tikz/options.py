@@ -76,6 +76,15 @@ class Options:
     stretch_x: float = 1.0
     stretch_y: float = 1.0
     transform: str = ""  # una lista de transformaciones de SVG
+    # Deformaciones que no son afines (distort.py), después de las de arriba
+    perspective: float = 0.0  # de -0.95 a 0.95: cuánto se estrecha el borde de arriba (negativo: el de abajo)
+    wave: float = 0.0  # amplitud de la onda, en partes de la altura del lienzo
+    wave_length: float = 1.0  # su largo, en partes del ancho del lienzo
+    bulge: float = 0.0  # de -0.95 a 0.95: hacia fuera desde el centro (negativo: hacia dentro)
+
+    @property
+    def distorted(self) -> bool:
+        return bool(self.perspective or self.wave or self.bulge)
 
     def __post_init__(self):
         # Por omisión el dibujo se recorta a lo que tiene; keep_canvas conserva el lienzo del SVG
@@ -119,6 +128,11 @@ class Options:
         for name in ("skew_x", "skew_y"):
             if not -89 <= getattr(self, name) <= 89:
                 raise ValueError(f"{name} must be between -89 and 89 degrees")
+        for name in ("perspective", "bulge"):
+            if not -0.95 <= getattr(self, name) <= 0.95:
+                raise ValueError(f"{name} must be between -0.95 and 0.95")
+        if not -1 <= self.wave <= 1 or not self.wave_length > 0:
+            raise ValueError("wave must be between -1 and 1, and its length greater than 0")
         from .colors import parse_replacements
 
         parse_replacements(self.replace_colors)

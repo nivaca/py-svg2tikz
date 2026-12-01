@@ -53,6 +53,12 @@ source packages, ZIPs and RPMs, are on
   Convert a folder converts every SVG of a folder with the settings in use,
   each to a `.tex` beside it. The preview knows the libraries of patterns
   and text on paths, and shows every layer of `--overlays`.
+- Distortions that are not affine, after the other transformations:
+  `--perspective F` narrows the top edge (or the bottom one), `--wave A[,L]`
+  bends the drawing in a wave, `--bulge F` swells or pinches its middle.
+  Each segment is cut into short pieces whose ends follow the distortion
+  and whose control points follow its derivative, so tangents are kept;
+  under perspective, lines stay lines.
 
 ## 0.3.0 (2026-11-30)
 

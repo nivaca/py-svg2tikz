@@ -59,6 +59,12 @@ fuente, ZIP y RPM, están en
   carpeta con los ajustes en uso, cada uno en un `.tex` a su lado. La vista
   previa conoce las bibliotecas de los patrones y del texto sobre
   trazados, y muestra todas las capas de `--overlays`.
+- Deformaciones que no son afines, después de las demás transformaciones:
+  `--perspective F` estrecha el borde de arriba (o el de abajo), `--wave
+  A[,L]` curva el dibujo en una onda, `--bulge F` agranda o encoge su
+  centro. Cada segmento se corta en trozos cortos cuyos extremos siguen la
+  deformación y cuyos puntos de control siguen su derivada, así que las
+  tangentes se conservan; con la perspectiva, las rectas siguen rectas.
 
 ## 0.3.0 (2026-11-30)
 

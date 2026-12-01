@@ -235,6 +235,13 @@ def parser() -> argparse.ArgumentParser:
                     help="flip the drawing left to right, upside down, or both (default none)")
     gt.add_argument("--rotate", type=float, default=0.0, metavar="DEGREES",
                     help="turn the drawing counter-clockwise by DEGREES")
+    gt.add_argument("--perspective", type=float, default=0.0, metavar="F",
+                    help="narrow the top edge by F (0 to 0.95; negative: the bottom edge), as seen in perspective")
+    gt.add_argument("--wave", type=str, default="", metavar="A[,L]",
+                    help="bend the drawing in a wave A times the height of the canvas high, L times its width long "
+                         "(default 1)")
+    gt.add_argument("--bulge", type=float, default=0.0, metavar="F",
+                    help="swell the middle by F (0 to 0.95; negative: pinch it)")
     gt.add_argument("--skew-x", type=float, default=0.0, metavar="DEGREES", help="slant it along x (as SVG's skewX)")
     gt.add_argument("--skew-y", type=float, default=0.0, metavar="DEGREES", help="slant it along y (as SVG's skewY)")
     gt.add_argument("--stretch-x", type=float, default=1.0, metavar="F", help="stretch it along x by F")
@@ -270,6 +277,20 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 
+def wave_args(text: str) -> tuple[float, float]:
+    """(amplitude, length) from --wave A[,L]."""
+    text = (text or "").strip()
+    if not text:
+        return 0.0, 1.0
+    parts = [p.strip() for p in text.split(",")]
+    try:
+        amp = float(parts[0])
+        length = float(parts[1]) if len(parts) > 1 and parts[1] else 1.0
+    except ValueError:
+        raise ValueError(f"--wave takes A or A,L (numbers), not {text!r}") from None
+    return amp, length
+
+
 def options_from(args) -> Options:
     o = Options(
         unit=args.unit, precision=args.precision, scale=args.scale, origin=args.origin, bbox=args.bbox,
@@ -289,6 +310,8 @@ def options_from(args) -> Options:
         contrast=args.contrast, saturation=args.saturation, hue=args.hue, replace_colors=tuple(args.replace_color),
         mirror=args.mirror, rotate=args.rotate, skew_x=args.skew_x, skew_y=args.skew_y, stretch_x=args.stretch_x,
         stretch_y=args.stretch_y, transform=args.transform.strip(),
+        perspective=args.perspective, wave=wave_args(args.wave)[0], wave_length=wave_args(args.wave)[1],
+        bulge=args.bulge,
     )
     for name in ("width", "height"):
         value = getattr(args, name)

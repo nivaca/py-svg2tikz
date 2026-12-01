@@ -196,6 +196,16 @@ class Reader:
             items = []
             for child in self.root:
                 items.extend(self.render(child, root_ctm, style, chain))
+        if o.distorted:
+            from .distort import Distortion
+
+            d = Distortion(self.drawing.canvas, o.perspective, (o.wave, o.wave_length), o.bulge)
+            items = d.items(items, self.warn)
+            # (el lienzo: la caja de sus esquinas deformadas, y de sus bordes, que la onda curva)
+            c = self.drawing.canvas
+            edge = [(c[0] + (c[2] - c[0]) * t / 20, y) for t in range(21) for y in (c[1], c[3])]
+            edge += [(x, c[1] + (c[3] - c[1]) * t / 20) for t in range(21) for x in (c[0], c[2])]
+            self.drawing.canvas = bbox([d(p) for p in edge])
         self.drawing.items = items
         if o.origin == "drawing" or (o.only_id and o.origin == "canvas"):
             box = union_bbox(i.bbox() for i in items)
@@ -971,7 +981,7 @@ class Reader:
                 h = h or vb[3]
                 full = full @ viewbox_matrix(vb, w, h, target.get("preserveAspectRatio"))
         # El contenido hereda el estilo del <use>
-        if self.o.pics and self.use_count.get(ident, 0) >= 2:
+        if self.o.pics and not self.o.distorted and self.use_count.get(ident, 0) >= 2:
             signature = tuple(sorted((k, str(v)) for k, v in style.items() if k in INHERITED or k == "_font_px"))
             key = (ident, signature, round(full.a, 9), round(full.b, 9), round(full.c, 9), round(full.d, 9))
             if key not in self.pic_keys:
