@@ -5,7 +5,7 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.4.1 (2026-12-01)
 
 - Los programas de fuera se hallan donde los hallaría una terminal.
   Abierta desde el menú del escritorio, la ventana recibía el PATH de la

@@ -5,7 +5,7 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
+## 0.4.1 (2026-12-01)
 
 - Outside programs are found where a terminal would find them. Opened from
   the desktop's menu, the window got the session's PATH, without what the

@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-svg2tikz
-Version:        0.4.0
+Version:        0.4.1
 Release:        1%{?dist}
 Summary:        Convert SVG drawings into clean TikZ code for LaTeX
 
@@ -81,6 +81,11 @@ export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.4.1-1
+- Version 0.4.1: outside programs (LuaLaTeX, Inkscape...) are found where a
+  terminal finds them, also when the window is opened from the desktop's menu;
+  Settings > Programs shows where each one is and lets another be chosen
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.4.0-1
 - Version 0.4.0: patterns, masks, markers along paths, text on paths, flowed
   text, shadows and blurs are converted; Inkscape layers as Beamer overlays;
