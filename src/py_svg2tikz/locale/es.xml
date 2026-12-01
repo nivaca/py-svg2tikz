@@ -72,6 +72,10 @@
     <tr>auto: los que pida el tamaño del dibujo</tr>
   </text>
   <text>
+    <en>Back to the converted code</en>
+    <tr>Volver al código convertido</tr>
+  </text>
+  <text>
     <en>Back to the usual values</en>
     <tr>Volver a los valores habituales</tr>
   </text>
@@ -94,6 +98,10 @@
   <text>
     <en>By default the picture is cropped to what is drawn</en>
     <tr>Por omisión, el dibujo se recorta a lo dibujado</tr>
+  </text>
+  <text>
+    <en>Click an element to convert only it; the wheel zooms, a drag moves, a double click fits</en>
+    <tr>Un clic en un elemento convierte solo ese; la rueda acerca y aleja, arrastrar mueve, un doble clic ajusta</tr>
   </text>
   <text>
     <en>cmyk for print (a plain conversion, without a colour profile)</en>
@@ -128,8 +136,36 @@
     <tr>Contraste</tr>
   </text>
   <text>
+    <en>Convert a folder</en>
+    <tr>Convertir una carpeta</tr>
+  </text>
+  <text>
+    <en>Convert a folder…</en>
+    <tr>Convertir una carpeta…</tr>
+  </text>
+  <text>
+    <en>Convert the whole drawing</en>
+    <tr>Convertir el dibujo entero</tr>
+  </text>
+  <text>
+    <en>Converted {good} of {total} files; {warned} with warnings.</en>
+    <tr>Se convirtieron {good} de {total} archivos; {warned} con avisos.</tr>
+  </text>
+  <text>
     <en>Converted.</en>
     <tr>Convertido.</tr>
+  </text>
+  <text>
+    <en>Converting only #{id} (Esc: the whole drawing).</en>
+    <tr>Se convierte solo #{id} (Esc: el dibujo entero).</tr>
+  </text>
+  <text>
+    <en>Converting {name} ({done} of {total})…</en>
+    <tr>Convirtiendo {name} ({done} de {total})…</tr>
+  </text>
+  <text>
+    <en>Converting {total} files…</en>
+    <tr>Convirtiendo {total} archivos…</tr>
   </text>
   <text>
     <en>Converting…</en>
@@ -188,6 +224,14 @@
     <tr>Cada capa de Inkscape en sus propias diapositivas: desde la k en adelante, o solo en la k</tr>
   </text>
   <text>
+    <en>Edited by hand: the preview shows your code; a new conversion replaces it.</en>
+    <tr>Editado a mano: la vista previa muestra su código; una conversión nueva lo reemplaza.</tr>
+  </text>
+  <text>
+    <en>Empty: the whole drawing. A click on the SVG picks one</en>
+    <tr>Vacío: el dibujo entero. Un clic en el SVG elige uno</tr>
+  </text>
+  <text>
     <en>fade: a TikZ fading made of the mask</en>
     <tr>fade: una atenuación (fading) de TikZ hecha con la máscara</tr>
   </text>
@@ -198,6 +242,10 @@
   <text>
     <en>Fit curves when simplifying</en>
     <tr>Ajustar curvas al simplificar</tr>
+  </text>
+  <text>
+    <en>Fit the drawings</en>
+    <tr>Ajustar los dibujos</tr>
   </text>
   <text>
     <en>Font families</en>
@@ -314,6 +362,18 @@
   <text>
     <en>No warnings.</en>
     <tr>Sin avisos.</tr>
+  </text>
+  <text>
+    <en>Not converted:</en>
+    <tr>Sin convertir:</tr>
+  </text>
+  <text>
+    <en>Nothing with an id there: the whole drawing is converted.</en>
+    <tr>Ahí no hay nada con id: se convierte el dibujo entero.</tr>
+  </text>
+  <text>
+    <en>Only the element with id</en>
+    <tr>Solo el elemento con el id</tr>
   </text>
   <text>
     <en>Open an SVG file</en>
@@ -480,6 +540,10 @@
     <tr>Caracteres especiales</tr>
   </text>
   <text>
+    <en>Stop</en>
+    <tr>Detener</tr>
+  </text>
+  <text>
     <en>Stretch along x</en>
     <tr>Estirar en x</tr>
   </text>
@@ -518,6 +582,14 @@
   <text>
     <en>The SVG could not be converted: {error}</en>
     <tr>El SVG no se pudo convertir: {error}</tr>
+  </text>
+  <text>
+    <en>The wheel zooms, a drag moves, a double click fits</en>
+    <tr>La rueda acerca y aleja, arrastrar mueve, un doble clic ajusta</tr>
+  </text>
+  <text>
+    <en>There are no SVG files in {path}.</en>
+    <tr>No hay archivos SVG en {path}.</tr>
   </text>
   <text>
     <en>There is already a preset called {name}. Replace it?</en>
@@ -606,6 +678,10 @@
   <text>
     <en>Your saved defaults are forgotten.</en>
     <tr>Sus valores guardados quedaron olvidados.</tr>
+  </text>
+  <text>
+    <en>{count} of the {total} files already have a .tex beside them. Replace them?</en>
+    <tr>{count} de los {total} archivos ya tienen un .tex al lado. ¿Reemplazarlos?</tr>
   </text>
   <text>
     <en>{lines} lines, {chars} characters</en>

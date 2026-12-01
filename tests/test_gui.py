@@ -193,3 +193,75 @@ def test_presets_in_the_window(app, window, monkeypatch):
     window.save_defaults()
     window.forget_defaults()
     assert "unit" not in settings.read() and window.values["unit"] == "cm"
+
+
+FLOWCHART = ROOT / "examples" / "03-flowchart.svg"
+
+
+def test_a_click_converts_one_element(app, window):
+    from py_svg2tikz.pick import pick
+
+    data = FLOWCHART.read_bytes()
+    ident, box = pick(data, 0.5, 0.1)
+    assert ident == "start" and 0.3 < box[0] < 0.5 < box[2] < 0.7
+    assert pick(data, 0.01, 0.99) is None
+    window.load(FLOWCHART)
+    whole = converted(app, window)
+    window.pick(0.5, 0.1)
+    assert window.values["id"] == "start" and window.controls["id"].text() == "start"
+    one = converted(app, window, whole)
+    assert len(one) < len(whole) / 3
+    # Esc: otra vez el dibujo entero; y lo elegido nunca se guarda
+    window.pick(0.5, 0.1)
+    from py_svg2tikz.gui import options as opt
+
+    assert "id" not in opt.to_config(window.values)
+    window.whole_drawing()
+    assert window.values["id"] == ""
+
+
+def test_the_code_can_be_edited(app, window, tmp_path):
+    window.load(SHOWCASE)
+    code = converted(app, window)
+    window.code_view.setPlainText(code + "% mine\n")
+    assert window.edited and window.revert_button.isEnabled()
+    assert window.current_code().endswith("% mine\n")
+    target = tmp_path / "edited.tex"
+    window.write(target)
+    assert target.read_text().endswith("% mine\n")
+    window.revert_code()
+    assert not window.edited and window.current_code() == code
+
+
+def test_convert_a_folder(app, window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    shown = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: shown.append(a))
+    for name in ("a.svg", "b.svg"):
+        shutil.copy(SHOWCASE, tmp_path / name)
+    (tmp_path / "bad.svg").write_text("<svg")
+    results = []
+    window.worker.signals.batch_done.connect(results.append)
+    from py_svg2tikz.gui import options as opt
+
+    window.worker.convert_batch(sorted(tmp_path.glob("*.svg")), opt.options(window.values))
+    assert wait(app, lambda: results)
+    done = {name: error for name, _w, error in results[0]}
+    assert done["a.svg"] == "" and done["b.svg"] == "" and done["bad.svg"]
+    assert (tmp_path / "a.tex").read_text().startswith("%") and not (tmp_path / "bad.tex").exists()
+    # (y la ventana lo dice: dos de tres)
+    assert wait(app, lambda: shown) and "2 of 3" in shown[0][2]
+
+
+def test_views_zoom_and_fit(app, window):
+    from PySide6.QtGui import QImage
+
+    image = QImage(200, 100, QImage.Format.Format_RGB32)
+    window.tikz_view.show_image(image)
+    window.tikz_view.zoom(2)
+    assert not window.tikz_view.fitted
+    window.fit_views()
+    assert window.tikz_view.fitted
+    window.tikz_view.show_message("hello")
+    assert window.tikz_view.text() == "hello" and window.tikz_view.image.isNull()

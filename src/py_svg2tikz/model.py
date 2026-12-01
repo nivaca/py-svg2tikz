@@ -99,6 +99,7 @@ class Style:
 class Item:
     comment: str = ""
     classes: tuple[str, ...] = ()
+    source: str = ""  # el id del elemento más interno que lo dibuja (para elegirlo en la ventana)
 
     def translated(self, dx: float, dy: float):
         raise NotImplementedError

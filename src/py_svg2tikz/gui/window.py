@@ -4,7 +4,8 @@ debajo el código y los avisos.
 Cada cambio de un ajuste vuelve a convertir (tras una pausa breve) y, si la vista previa está encendida, a
 compilar con LaTeX. El SVG abierto se vigila: si otro programa lo guarda (Inkscape, por ejemplo), se vuelve a leer.
 Los ajustes pueden guardarse como los de siempre, en el archivo de configuración que también lee la línea de
-órdenes.
+órdenes. Las vistas se acercan con la rueda y se arrastran; un clic en el SVG elige el elemento que se convierte
+(--id). El código se puede editar, y la vista previa sigue lo editado. Una carpeta entera se convierte de una vez.
 """
 
 from __future__ import annotations
@@ -12,14 +13,14 @@ from __future__ import annotations
 import webbrowser
 from pathlib import Path
 
-from PySide6.QtCore import QFileSystemWatcher, QRectF, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import (QAction, QDesktopServices, QFontDatabase, QGuiApplication, QIcon, QImage, QKeySequence,
-                           QPainter, QPixmap)
+from PySide6.QtCore import QFileSystemWatcher, QRectF, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QFontDatabase, QGuiApplication, QIcon, QImage,
+                           QKeySequence, QPainter, QPen, QPixmap)
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox,
-                               QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                               QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter,
-                               QTabWidget, QToolBar, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGraphicsScene,
+                               QGraphicsView, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
+                               QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QScrollArea, QSizePolicy,
+                               QSpinBox, QSplitter, QTabWidget, QToolBar, QVBoxLayout, QWidget)
 
 from .. import __version__, interface, settings
 from ..interface import tr
@@ -49,8 +50,12 @@ def qt_svg(data: bytes, width: int) -> QImage:
     return image
 
 
-class ImageView(QLabel):
-    """The TikZ as LaTeX draws it (an image of the PDF), kept in proportion, or a message."""
+class ImageView(QGraphicsView):
+    """A drawing (the SVG, or the TikZ as LaTeX draws it), or a message. The wheel zooms in and out around the
+    pointer, a drag moves the drawing, a double click fits it again; a click (without dragging) gives the point,
+    as parts of the width and the height, by clicked."""
+
+    clicked = Signal(float, float)
 
     def __init__(self):
         super().__init__()
@@ -58,30 +63,98 @@ class ImageView(QLabel):
         self.setMinimumSize(160, 120)
         # (la imagen no debe agrandar su panel: el panel manda, la imagen se ajusta)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setStyleSheet("background: white; color: #555;")
-        self.setWordWrap(True)
+        self.setScene(QGraphicsScene(self))
+        self.setBackgroundBrush(QBrush(Qt.GlobalColor.white))
+        self.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.pixmap = self.scene().addPixmap(QPixmap())
+        pen = QPen(QColor("#e53935"), 2)
+        pen.setCosmetic(True)
+        self.mark = self.scene().addRect(QRectF(), pen)
+        self.mark.setVisible(False)
+        self.note = QLabel(self)
+        self.note.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.note.setWordWrap(True)
+        self.note.setStyleSheet("background: white; color: #555;")
+        self.fitted = True  # (ajustada a la vista, hasta que se acerque o se aleje)
+        self.press = None
+
+    def text(self) -> str:
+        return self.note.text() if self.note.isVisible() or self.image.isNull() else ""
 
     def show_image(self, image: QImage):
         self.image = image
-        self.setText("")
-        self.fit()
+        self.note.hide()
+        self.pixmap.setPixmap(QPixmap.fromImage(image))
+        self.scene().setSceneRect(self.pixmap.boundingRect())
+        if self.fitted:
+            self.fit()
 
     def show_message(self, text: str):
         self.image = QImage()
-        self.setPixmap(QPixmap())
-        self.setText(text)
+        self.pixmap.setPixmap(QPixmap())
+        self.mark.setVisible(False)
+        self.note.setText(text)
+        self.note.setGeometry(self.rect())
+        self.note.show()
+
+    def set_mark(self, box):
+        """A frame around BOX (x0, y0, x1, y1, parts of the drawing), or none."""
+        if box is None or self.image.isNull():
+            self.mark.setVisible(False)
+            return
+        w, h = self.image.width(), self.image.height()
+        self.mark.setRect(QRectF(box[0] * w, box[1] * h, (box[2] - box[0]) * w, (box[3] - box[1]) * h))
+        self.mark.setVisible(True)
 
     def fit(self):
+        self.fitted = True
+        if not self.image.isNull():
+            self.fitInView(self.pixmap.boundingRect().adjusted(-8, -8, 8, 8), Qt.AspectRatioMode.KeepAspectRatio)
+
+    def zoom(self, factor: float):
+        self.fitted = False
+        self.scale(factor, factor)
+
+    def wheelEvent(self, event):
         if self.image.isNull():
             return
-        box = self.size() - QSize(16, 16)
-        self.setPixmap(QPixmap.fromImage(self.image).scaled(box, Qt.AspectRatioMode.KeepAspectRatio,
-                                                            Qt.TransformationMode.SmoothTransformation))
+        self.zoom(1.2 ** (event.angleDelta().y() / 120))
+
+    def mouseDoubleClickEvent(self, event):
+        self.fit()
+
+    def mousePressEvent(self, event):
+        self.press = event.position()
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        if self.press is None or self.image.isNull():
+            return
+        moved = (event.position() - self.press).manhattanLength()
+        self.press = None
+        if moved < 4 and event.button() == Qt.MouseButton.LeftButton:
+            p = self.mapToScene(event.position().toPoint())
+            self.clicked.emit(p.x() / self.image.width(), p.y() / self.image.height())
+
+    def keyPressEvent(self, event):
+        key = event.key()
+        if key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal):
+            self.zoom(1.25)
+        elif key == Qt.Key.Key_Minus:
+            self.zoom(0.8)
+        elif key == Qt.Key.Key_0:
+            self.fit()
+        else:
+            super().keyPressEvent(event)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.fit()
+        self.note.setGeometry(self.rect())
+        if self.fitted:
+            self.fit()
 
 
 class Window(QMainWindow):
@@ -91,7 +164,9 @@ class Window(QMainWindow):
         self.setAcceptDrops(True)
         self.path: Path | None = None
         self.saved_to: Path | None = None
-        self.code = ""
+        self.code = ""  # el código convertido
+        self.edited = False  # si el código de la vista se editó a mano
+        self.filling = False  # (mientras la ventana pone el código: no es una edición)
         self.warnings: list[str] = []
         self.number = 0  # el último pedido de conversión
         config = settings.read()
@@ -112,6 +187,10 @@ class Window(QMainWindow):
         # Pausas: varios cambios seguidos dan una sola conversión
         self.timer = QTimer(self, singleShot=True, interval=250, timeout=self.convert_now)
         self.reload_timer = QTimer(self, singleShot=True, interval=400, timeout=self.reload)
+        self.edit_timer = QTimer(self, singleShot=True, interval=700, timeout=self.preview_now)
+        self.worker.signals.progress.connect(self.on_batch_progress)
+        self.worker.signals.batch_done.connect(self.on_batch_done)
+        self.batch_dialog: QProgressDialog | None = None
         self.build()
         self.resize(1280, 820)
         if path:
@@ -151,19 +230,35 @@ class Window(QMainWindow):
         scroll.setWidgetResizable(True)
         scroll.setMinimumWidth(330)
         self.svg_view = ImageView()
+        self.svg_view.setToolTip(tr("Click an element to convert only it; the wheel zooms, a drag moves, a "
+                                    "double click fits"))
+        self.svg_view.clicked.connect(self.pick)
         self.tikz_view = ImageView()
+        self.tikz_view.setToolTip(tr("The wheel zooms, a drag moves, a double click fits"))
         views = QSplitter(Qt.Orientation.Horizontal)
         self.svg_title = QLabel()
         views.addWidget(self.boxed(self.svg_title, self.svg_view))
         views.addWidget(self.boxed(QLabel(f"<b>{tr('TikZ, drawn by LaTeX')}</b>"), self.tikz_view))
         views.setSizes([1, 1])
         self.svg_title.setText(f"<b>{tr('SVG')}</b>")
-        self.code_view = QPlainTextEdit(readOnly=True)
+        self.code_view = QPlainTextEdit()
         self.code_view.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         self.code_view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        self.code_view.textChanged.connect(self.on_code_edited)
         self.warnings_view = QPlainTextEdit(readOnly=True)
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.code_view, tr("TikZ code"))
+        code_box = QWidget()
+        code_lay = QVBoxLayout(code_box)
+        code_lay.setContentsMargins(0, 0, 0, 0)
+        code_lay.addWidget(self.code_view, 1)
+        edit_row = QHBoxLayout()
+        self.edited_label = QLabel()
+        edit_row.addWidget(self.edited_label, 1)
+        self.revert_button = QPushButton(tr("Back to the converted code"))
+        self.revert_button.clicked.connect(self.revert_code)
+        edit_row.addWidget(self.revert_button)
+        code_lay.addLayout(edit_row)
+        self.tabs.addTab(code_box, tr("TikZ code"))
         self.tabs.addTab(self.warnings_view, tr("Warnings"))
         right = QSplitter(Qt.Orientation.Vertical)
         right.addWidget(views)
@@ -207,6 +302,9 @@ class Window(QMainWindow):
         self.a_reload = act(tr("Reload"), self.reload, QKeySequence.StandardKey.Refresh, "view-refresh")
         self.a_save = act(tr("Save TikZ"), self.save, QKeySequence.StandardKey.Save, "document-save")
         self.a_save_as = act(tr("Save TikZ as…"), self.save_as, QKeySequence.StandardKey.SaveAs, "document-save-as")
+        self.a_folder = act(tr("Convert a folder…"), self.convert_folder, None, "folder")
+        self.a_whole = act(tr("Convert the whole drawing"), self.whole_drawing, "Esc")
+        self.a_fit = act(tr("Fit the drawings"), self.fit_views, "Ctrl+0", "zoom-fit-best")
         self.a_copy = act(tr("Copy the code"), self.copy, "Ctrl+Shift+C", "edit-copy")
         self.a_preview = act(tr("Draw the preview"), self.preview_now, "F5", "view-preview")
         self.a_quit = act(tr("Quit"), self.close, QKeySequence.StandardKey.Quit, "application-exit")
@@ -228,10 +326,14 @@ class Window(QMainWindow):
         m.addAction(self.a_save)
         m.addAction(self.a_save_as)
         m.addSeparator()
+        m.addAction(self.a_folder)
+        m.addSeparator()
         m.addAction(self.a_quit)
         m = self.menuBar().addMenu(tr("&Edit"))
         m.addAction(self.a_copy)
         m.addAction(self.a_preview)
+        m.addAction(self.a_whole)
+        m.addAction(self.a_fit)
         m = self.menuBar().addMenu(tr("&Settings"))
         m.addAction(self.a_defaults)
         m.addAction(self.a_forget)
@@ -478,6 +580,10 @@ class Window(QMainWindow):
         self.svg_title.setText(f"<b>{tr('SVG')}</b> <small>({tr('drawn by Qt, simplified')})</small>")
         self.svg_number += 1
         self.worker.draw_svg(self.svg_number, path, width)
+        if self.values.get("id") and path != getattr(self, "loaded", None):
+            # (otro archivo: el elemento elegido era del anterior)
+            self.set_value("id", "")
+        self.loaded = path
         self.recent = [str(path)] + [r for r in self.recent if r != str(path)][: RECENT - 1]
         self.fill_recent()
         self.store_gui(recent=self.recent)
@@ -536,21 +642,34 @@ class Window(QMainWindow):
             self.tikz_view.show_message(tr("Press F5 to draw the preview."))
 
     def show_result(self):
-        self.code_view.setPlainText(self.code)
+        self.filling = True
+        try:
+            self.code_view.setPlainText(self.code)
+        finally:
+            self.filling = False
+        self.edited = False
+        self.show_edited()
         self.warnings_view.setPlainText("\n".join(self.warnings) if self.warnings else tr("No warnings."))
         self.tabs.setTabText(1, tr("Warnings ({count})", count=len(self.warnings)))
         lines = self.code.count("\n")
         self.size_label.setText(tr("{lines} lines, {chars} characters", lines=lines, chars=len(self.code))
                                 if self.code else "")
 
+    def current_code(self) -> str:
+        """The code as it is shown: the converted one, or the one edited by hand."""
+        return self.code_view.toPlainText() if self.edited else self.code
+
     def preview_now(self):
-        if not self.code:
+        code = self.current_code()
+        if not code.strip():
             return
-        code = self.code
         if not code.lstrip().startswith("\\documentclass"):
-            # Para dibujarlo: un documento entero (con las bibliotecas que el código pueda pedir)
+            # Para dibujarlo: un documento entero, con las bibliotecas que el código pueda pedir, y \only de Beamer
+            # (las capas con --overlays) que muestra todo
             code = ("\\documentclass[tikz,border=2pt]{standalone}\n"
-                    "\\usetikzlibrary{arrows.meta,bending,fadings}\n\\begin{document}\n" + code + "\\end{document}\n")
+                    "\\usetikzlibrary{arrows.meta,bending,fadings,patterns.meta,decorations.text}\n"
+                    "\\providecommand\\only{}\\def\\only<#1>#2{#2}\n"
+                    "\\begin{document}\n" + code + "\\end{document}\n")
         width = max(400, int(self.tikz_view.width() * self.devicePixelRatioF() * 1.5))
         self.tikz_view.show_message(tr("Compiling with {engine}…", engine=self.engine))
         self.worker.compile(self.number, code, self.engine, width)
@@ -572,8 +691,8 @@ class Window(QMainWindow):
     # ----------------------------------------------------------------- guardar y copiar
 
     def copy(self):
-        if self.code:
-            QGuiApplication.clipboard().setText(self.code)
+        if self.current_code():
+            QGuiApplication.clipboard().setText(self.current_code())
             self.statusBar().showMessage(tr("The code is on the clipboard."), 3000)
 
     def save(self):
@@ -596,12 +715,130 @@ class Window(QMainWindow):
 
         try:
             convert_file(self.path, opt.options(self.values), output=target)
+            if self.edited:
+                # (lo editado, en lugar de lo convertido; las imágenes que escribió la conversión quedan)
+                target.write_text(self.code_view.toPlainText(), encoding="utf-8")
         except (OSError, ValueError) as e:
             QMessageBox.warning(self, tr("Save TikZ"), tr("{path} could not be written: {error}",
                                                           path=str(target), error=str(e)))
             return
         self.saved_to = target
         self.statusBar().showMessage(tr("Saved {path}", path=str(target)), 5000)
+
+    # ----------------------------------------------------------------- el código, editado
+
+    def on_code_edited(self):
+        if self.filling or self.code_view.toPlainText() == self.code:
+            if not self.filling and self.edited:
+                self.edited = False
+                self.show_edited()
+            return
+        self.edited = True
+        self.show_edited()
+        if self.auto_preview:
+            self.edit_timer.start()
+
+    def show_edited(self):
+        self.edited_label.setText(tr("Edited by hand: the preview shows your code; a new conversion replaces it.")
+                                  if self.edited else "")
+        self.revert_button.setEnabled(self.edited)
+
+    def revert_code(self):
+        self.show_result()
+        if self.auto_preview:
+            self.preview_now()
+
+    # ----------------------------------------------------------------- elegir un elemento
+
+    def set_value(self, key: str, value):
+        """Sets a setting and its control (without converting)."""
+        self.values[key] = value
+        w = self.controls.get(key)
+        if isinstance(w, QLineEdit):
+            w.setText(str(value))
+
+    def pick(self, fx: float, fy: float):
+        """A click on the SVG: the element there is converted alone (--id), framed in red."""
+        if not self.path:
+            return
+        from ..document import SVGError, read_file
+        from ..pick import pick
+
+        try:
+            found = pick(read_file(self.path), fx, fy)
+        except (OSError, SVGError, ValueError):
+            found = None
+        if found is None:
+            self.statusBar().showMessage(tr("Nothing with an id there: the whole drawing is converted."), 5000)
+            self.whole_drawing()
+            return
+        ident, box = found
+        self.svg_view.set_mark(box)
+        self.set_value("id", ident)
+        self.statusBar().showMessage(tr("Converting only #{id} (Esc: the whole drawing).", id=ident), 8000)
+        self.timer.start()
+
+    def whole_drawing(self):
+        self.svg_view.set_mark(None)
+        if self.values.get("id"):
+            self.set_value("id", "")
+            self.timer.start()
+
+    def fit_views(self):
+        self.svg_view.fit()
+        self.tikz_view.fit()
+
+    # ----------------------------------------------------------------- una carpeta entera
+
+    def convert_folder(self):
+        start = str(self.path.parent) if self.path else str(Path.home())
+        folder = QFileDialog.getExistingDirectory(self, tr("Convert a folder"), start)
+        if not folder:
+            return
+        files = sorted(p for p in Path(folder).iterdir() if p.suffix.lower() in (".svg", ".svgz") and p.is_file())
+        if not files:
+            QMessageBox.information(self, tr("Convert a folder"), tr("There are no SVG files in {path}.",
+                                                                      path=folder))
+            return
+        try:
+            values = dict(self.values, id="")
+            options = opt.options(values)
+        except ValueError as e:
+            QMessageBox.warning(self, tr("Convert a folder"), tr("A setting is wrong: {error}", error=str(e)))
+            return
+        existing = [p for p in files if p.with_suffix(".tex").exists()]
+        if existing:
+            answer = QMessageBox.question(self, tr("Convert a folder"), tr(
+                "{count} of the {total} files already have a .tex beside them. Replace them?",
+                count=len(existing), total=len(files)))
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self.batch_dialog = QProgressDialog(tr("Converting {total} files…", total=len(files)), tr("Stop"), 0,
+                                            len(files), self)
+        self.batch_dialog.setWindowTitle(tr("Convert a folder"))
+        self.batch_dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        self.batch_dialog.canceled.connect(self.worker.stop_batch)
+        self.batch_dialog.show()
+        self.worker.convert_batch(files, options)
+
+    def on_batch_progress(self, done: int, total: int, name: str):
+        if self.batch_dialog is not None:
+            self.batch_dialog.setValue(done)
+            self.batch_dialog.setLabelText(tr("Converting {name} ({done} of {total})…", name=name,
+                                              done=done + 1, total=total))
+
+    def on_batch_done(self, results: list):
+        if self.batch_dialog is not None:
+            self.batch_dialog.close()
+            self.batch_dialog = None
+        good = [r for r in results if not r[2]]
+        bad = [r for r in results if r[2]]
+        warned = sum(1 for r in good if r[1])
+        text = tr("Converted {good} of {total} files; {warned} with warnings.", good=len(good),
+                  total=len(results), warned=warned)
+        if bad:
+            text += "\n\n" + tr("Not converted:") + "\n" + "\n".join(f"{n}: {e}" for n, _w, e in bad)
+        QMessageBox.information(self, tr("Convert a folder"), text)
 
     # ----------------------------------------------------------------- ayuda
 

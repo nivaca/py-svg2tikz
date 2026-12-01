@@ -115,12 +115,15 @@ GROUPS: list[tuple[str, list[Setting]]] = [
         Setting("picture-options", "text", N_("More picture options"), default="",
                 tip=N_("For example: scale=0.5, transform shape")),
         Setting("images", "choice", N_("Images"), ("include", "ignore"), default="include"),
+        Setting("id", "text", N_("Only the element with id"), default="",
+                tip=N_("Empty: the whole drawing. A click on the SVG picks one")),
         Setting("overlays", "choice", N_("Beamer overlays"), ("none", "accumulate", "single"), default="none",
                 tip=N_("Each Inkscape layer on its own slides: from slide k on, or on slide k only")),
     ]),
 ]
 
 SETTINGS: dict[str, Setting] = {s.key: s for _, group in GROUPS for s in group}
+TRANSIENT = {"id"}  # ajustes que no se guardan con los valores propios ni en los conjuntos
 ENGINES = ("lualatex", "pdflatex", "xelatex")
 
 
@@ -156,7 +159,8 @@ def to_config(values: dict) -> dict:
     out = {}
     for key, value in values.items():
         s = SETTINGS[key]
-        if value == s.default:
+        # (el elemento elegido es de un archivo: no se guarda)
+        if value == s.default or key in TRANSIENT:
             continue
         out[key] = int(value) if key == "precision" and value != "auto" else value
     return out

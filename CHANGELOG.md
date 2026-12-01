@@ -44,6 +44,15 @@ source packages, ZIPs and RPMs, are on
   (`\only<k->`); a layer named like `Arrows <3->` keeps its own slides. The
   picture keeps the size of all its layers, so it doesn't move from slide
   to slide.
+- The window: the two drawings zoom with the wheel (or +, - and 0), move
+  when dragged and fit again with a double click; a click on the SVG
+  converts only the element there (framed in red; Esc for the whole
+  drawing), through the new setting "Only the element with id"; the code
+  can be edited, and the preview follows the edits (saving and copying
+  take them too, and a button goes back to the converted code); File >
+  Convert a folder converts every SVG of a folder with the settings in use,
+  each to a `.tex` beside it. The preview knows the libraries of patterns
+  and text on paths, and shows every layer of `--overlays`.
 
 ## 0.3.0 (2026-11-30)
 

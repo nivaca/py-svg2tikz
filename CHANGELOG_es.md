@@ -49,6 +49,16 @@ fuente, ZIP y RPM, están en
   o solo en la k (`\only<k->`); una capa con un nombre como `Flechas <3->`
   conserva sus diapositivas. El dibujo tiene el tamaño de todas sus capas,
   así que no se mueve de una diapositiva a otra.
+- La ventana: los dos dibujos se acercan y alejan con la rueda (o con +, -
+  y 0), se mueven arrastrándolos y vuelven a ajustarse con un doble clic;
+  un clic en el SVG convierte solo el elemento que hay ahí (enmarcado en
+  rojo; Esc, el dibujo entero), con el ajuste nuevo "Solo el elemento con
+  el id"; el código se puede editar, y la vista previa sigue lo editado
+  (guardar y copiar también lo toman, y un botón vuelve al código
+  convertido); Archivo > Convertir una carpeta convierte cada SVG de una
+  carpeta con los ajustes en uso, cada uno en un `.tex` a su lado. La vista
+  previa conoce las bibliotecas de los patrones y del texto sobre
+  trazados, y muestra todas las capas de `--overlays`.
 
 ## 0.3.0 (2026-11-30)
 

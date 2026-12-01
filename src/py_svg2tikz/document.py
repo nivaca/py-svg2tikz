@@ -365,6 +365,10 @@ class Reader:
         """Group opacity, clipping, comments and layer names around the items of EL."""
         if not items:
             return items
+        if el.get("id") and el is not self.root:
+            for it in items:
+                if not it.source:
+                    it.source = el.get("id")
         mask = None
         if style.get("mask", "none") != "none" and self.o.masks == "fade":
             mask = self.mask(url_id(style.get("mask")), m, items)

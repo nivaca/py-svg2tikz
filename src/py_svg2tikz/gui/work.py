@@ -24,6 +24,8 @@ class Signals(QObject):
     converted = Signal(int, str, list, str)  # pedido, código, avisos, error
     compiled = Signal(int, QImage, str)  # pedido, imagen, error
     svg_drawn = Signal(int, QImage, str)  # pedido, imagen, quién la dibujó
+    progress = Signal(int, int, str)  # una carpeta: hechos, cuántos, el que sigue
+    batch_done = Signal(list)  # una carpeta: (nombre, avisos, error) de cada archivo
 
 
 class _Job(QRunnable):
@@ -49,6 +51,7 @@ class Worker:
         self.number = 0
         self.process: subprocess.Popen | None = None
         self.folder = Path(tempfile.mkdtemp(prefix="py-svg2tikz-gui-"))
+        self.batch_stopped = False
 
     def draw_svg(self, number: int, path: Path, width: int):
         """The SVG drawn by a full renderer (rsvg-convert or Inkscape), if there is one; by signals.svg_drawn."""
@@ -85,6 +88,32 @@ class Worker:
 
         self.pool.start(_Job(job))
         return number
+
+    # ------------------------------------------------------------- una carpeta
+
+    def stop_batch(self):
+        self.batch_stopped = True
+
+    def convert_batch(self, files: list[Path], options):
+        """Converts FILES with OPTIONS, each to a .tex beside it; progress and the end come by signals."""
+        from .. import convert_file
+
+        self.batch_stopped = False
+
+        def job():
+            results = []
+            for i, path in enumerate(files):
+                if self.batch_stopped:
+                    break
+                self.signals.progress.emit(i, len(files), path.name)
+                try:
+                    _code, warnings = convert_file(path, options, output=path.with_suffix(".tex"))
+                    results.append((path.name, list(warnings), ""))
+                except (OSError, SVGError, ValueError) as e:
+                    results.append((path.name, [], str(e)))
+            self.signals.batch_done.emit(results)
+
+        self.slow.start(_Job(job))
 
     # ------------------------------------------------------------- compilar
 
