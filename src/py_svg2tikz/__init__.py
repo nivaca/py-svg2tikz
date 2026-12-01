@@ -4,7 +4,7 @@ La función convert() hace la conversión entera: lee el SVG (document.py), lo p
 como TikZ (tikz.py). La línea de órdenes está en cli.py.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = ["Options", "convert", "convert_file", "__version__"]
 

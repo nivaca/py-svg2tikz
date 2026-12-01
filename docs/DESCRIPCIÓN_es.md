@@ -64,7 +64,7 @@ centro y una matriz 2×2, de modo que cualquier transformación afín lo conserv
 ## Implementación
 
 Python 3.14, solo con la biblioteca estándar; fontTools, fc-match y PySide6 (la ventana) son opcionales. El paquete
-tiene unas 8.600 líneas, con la ventana; con pruebas y herramientas, unas 14.500.
+tiene unas 8.400 líneas, con la ventana; con pruebas y herramientas, unas 14.700.
 
 ### Arcos
 
@@ -121,7 +121,7 @@ originales que toca.
 
 ## Validación
 
-Hay 330 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+Hay 338 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en un minuto y medio. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
@@ -154,8 +154,8 @@ usa internet.
 Fue desarrollado en Fedora 45, con Python 3.14, uv, pytest, ruff, TeX Live 2026, Inkscape 1.4 e ImageMagick.
 
 El código está en Codeberg (https://codeberg.org/nivaca/py-svg2tikz) y en GitHub
-(https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP y RPM,
-firmados. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz), el paquete en PyPI y cada versión en Zenodo.
+(https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP, RPM,
+AppImage e instaladores para Windows y macOS (que hace GitHub tras cada etiqueta), todos firmados. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz) y cada versión en Zenodo.
 
 La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con el RPM). Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o
 `pipx install py-svg2tikz` (con `[text]` para fontTools). Desde el código: `uv run py-svg2tikz dibujo.svg`.

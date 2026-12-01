@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in eighteen stages.
+Here I explain how it was made, in nineteen stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -493,10 +493,32 @@ infinite derivative at the centre, and the grid near it folded; the one
 used now magnifies the centre by a finite amount, grows everywhere, and
 meets the untouched outside with the same slope.
 
+19. An AppImage and installers
+------------------------------
+
+Until now the program reached Fedora through Copr and everyone else
+through Python. I took the AppImage maker of py-redact and the installers
+of py-slowdown, and fitted them to this program. The AppImage carries a
+Python of its own with the program, PySide6 and fontTools in the versions
+of `uv.lock`, without the parts of Qt the window doesn't use; with no
+arguments, or one SVG, it opens the window, and with others it is the
+command line, so one file serves both. Before it is published, the
+release script runs it with an empty home folder, as a user with nothing
+installed would.
+
+The installers for Windows (made with Inno Setup) and macOS (a disk image
+with the application) can only be built on those systems, so GitHub
+builds them after each tag. Each is installed there, asked for its
+version, made to convert a drawing, and removed; then `tools/release.py
+--installers` downloads them, signs them with my key, checks the
+signatures with only the published key, and adds them to both releases.
+They are not signed by Microsoft or Apple, which needs certificates I
+don't have.
+
 Testing
 -------
 
-The program has 287 tests. They run with `uv run python tools/test.py`,
+The program has 338 tests. They run with `uv run python tools/test.py`,
 each test file in a process of its own, all at once, in about a
 minute. They check the geometry (matrices, arcs and their angles after
 transforms), the reading of path data, colours and CSS, each element and
@@ -509,10 +531,11 @@ made for the test. Every SVG of `tests/data/` (the svg2tikz drawings and
 drawings of my own) and of `examples/` is converted with three levels of
 simplification, and, when LuaLaTeX is installed, compiled with five sets
 of options. The simplification is also tested by how far each shape moves
-from its original. Besides the tests, `tools/compare.py` draws an SVG with
-Inkscape and its TikZ with LuaLaTeX side by side; I went through every
-test drawing with it, and the problems with markers described above were
-found that way. The program has 87 files of its own (besides the test
-drawings and the examples), around 17,000 lines with the documentation; of
-them, the Python code is around 11,600 lines, 7,000 of them in the program
-itself (the window included).
+from its original, and every drawing by how far its picture moves from
+the SVG's (`tools/visual.py`, stage 16). Besides the tests,
+`tools/compare.py` draws an SVG with Inkscape and its TikZ with LuaLaTeX
+side by side; I went through every test drawing with it, and the problems
+with markers described above were found that way. The program has 91
+files of its own (besides the test drawings and the examples), around
+21,000 lines with the documentation; of them, the Python code is around
+14,700 lines, 8,400 of them in the program itself (the window included).

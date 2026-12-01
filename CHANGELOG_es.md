@@ -5,7 +5,7 @@ fuente, ZIP y RPM, están en
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.4.0 (2026-11-30)
 
 - Comprobaciones visuales en las pruebas (`tools/visual.py`,
   `tests/test_visual.py`): cada dibujo de `examples/` y `tests/data/`, y

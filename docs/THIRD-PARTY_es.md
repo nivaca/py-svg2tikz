@@ -43,7 +43,17 @@ Qué se tomó de otros proyectos
 
 - **py-redact**, del mismo autor (GPL-3.0-or-later): su módulo de la lengua
   de la interfaz (`interface.py`, con los archivos `locale/es.xml`) se
-  copió y se adaptó.
+  copió y se adaptó, y también su constructor de AppImages
+  (`tools/bundle-appimage.py`).
+- **py-slowdown**, del mismo autor (GPL-3.0-or-later): su constructor de
+  los instaladores para Windows y macOS (`tools/bundle-installer.py`, el
+  guion de Inno Setup, el flujo de GitHub) y el paso de `tools/release.py`
+  que los firma se copiaron y se adaptaron.
+
+La AppImage y los instaladores llevan, además del programa, un CPython
+(PSF-2.0), PySide6 y Qt (LGPL-3.0-only; sus propias bibliotecas, sin
+cambios, que pueden reemplazarse) y fontTools (MIT), cada uno con su
+licencia.
 
 Métodos tomados de trabajos publicados
 --------------------------------------
@@ -55,6 +65,9 @@ Métodos tomados de trabajos publicados
   mínimos cuadrados, como en Philip J. Schneider, «An Algorithm for
   Automatically Fitting Digitized Curves», *Graphics Gems* (1990).
 - La reducción de poligonales es el algoritmo de Ramer–Douglas–Peucker.
+- La perspectiva (`--perspective`) es la homografía que lleva las cuatro
+  esquinas del lienzo a las de un trapecio, resuelta con los cuatro pares
+  de puntos, como en cualquier texto de geometría proyectiva.
 
 Con qué se prueba y se publica
 ------------------------------
@@ -63,8 +76,12 @@ Con qué se prueba y se publica
 |---|---|---|
 | [pytest](https://pytest.org/) | Las pruebas | MIT |
 | [uv](https://docs.astral.sh/uv/) | El entorno, la rueda y el paquete fuente; la subida a PyPI | MIT o Apache-2.0 |
-| [Inkscape](https://inkscape.org/), pdftoppm ([Poppler](https://poppler.freedesktop.org/)), [ImageMagick](https://imagemagick.org/) | `tools/compare.py`: las imágenes lado a lado | GPL-2.0-or-later; GPL-2.0-or-later; licencia de ImageMagick |
+| [Inkscape](https://inkscape.org/), pdftoppm ([Poppler](https://poppler.freedesktop.org/)), [ImageMagick](https://imagemagick.org/) | `tools/compare.py`: las imágenes lado a lado; `tools/visual.py`: las pruebas visuales | GPL-2.0-or-later; GPL-2.0-or-later; licencia de ImageMagick |
 | [GnuPG](https://gnupg.org/) | Firma los archivos de cada versión y la etiqueta, y comprueba las firmas | GPL-3.0-or-later |
 | [RPM](https://rpm.org/) (rpm-build, rpm-sign) | Hace y firma el RPM, y comprueba su firma | GPL-2.0-or-later |
 | [copr-cli](https://github.com/fedora-copr/copr) | Manda el RPM a Copr | GPL-2.0-or-later |
 | [GitHub CLI](https://cli.github.com/) | Hace las publicaciones en GitHub | MIT |
+| [python-appimage](https://github.com/niess/python-appimage), de Valentin Niess | El Python reubicable dentro de la AppImage | GPL-3.0 |
+| [appimagetool](https://github.com/AppImage/appimagetool), del proyecto AppImage | Empaqueta la AppImage; su arranque va dentro de ella | MIT |
+| [python-build-standalone](https://github.com/astral-sh/python-build-standalone), de Astral (antes de Gregory Szorc) | El Python dentro de los instaladores para Windows y macOS | MPL-2.0 (los guiones de construcción); el CPython que trae, PSF-2.0 |
+| [Inno Setup](https://jrsoftware.org/isinfo.php), de Jordan Russell y Martijn Laan | Hace el instalador para Windows; su programa de instalación va dentro | Licencia de Inno Setup (permisiva) |

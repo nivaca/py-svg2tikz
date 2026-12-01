@@ -182,6 +182,20 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
   pipx install "py-svg2tikz[text]"    # with fontTools, for --text path
   ```
 
+* **An AppImage** for Linux, with its own Python, the window and
+  fontTools: download `py-svg2tikz-VERSION-x86_64.AppImage` from the
+  releases, make it executable, and run it. With no arguments (or one SVG)
+  it opens the window; with others it is the command line
+  (`./py-svg2tikz-0.4.0-x86_64.AppImage drawing.svg -o drawing.tex`).
+
+* **Installers for Windows and macOS**, also with their own Python:
+  `py-svg2tikz-VERSION-windows-x64-setup.exe` (no administrator rights
+  needed; it puts the window in the Start menu and `py-svg2tikz` in the
+  PATH), and `py-svg2tikz-VERSION-macos-arm64.dmg` or `-macos-x86_64.dmg`
+  (macOS 14 or later; the application is dragged to Applications). They
+  are not signed by Microsoft or Apple, so the system asks before the
+  first run.
+
 * **From the source**, with [uv](https://docs.astral.sh/uv/):
 
   ```bash
@@ -193,8 +207,8 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
 Every version is in the releases on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): the wheel, the
-source package, a ZIP of the source, the RPM and the two manuals, each
-signed (see "Signatures").
+source package, a ZIP of the source, the RPM, the AppImage, the
+installers and the two manuals, each signed (see "Signatures").
 
 Use
 ---
@@ -366,7 +380,7 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 330 tests, each test file in a process of its own, all at once.
+runs the 338 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
 element and option of the conversion, the command line, the window, and
 the release tools; every SVG of `tests/data/` is converted with three

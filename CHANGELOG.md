@@ -5,7 +5,7 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
+## 0.4.0 (2026-11-30)
 
 - Visual checks in the tests (`tools/visual.py`, `tests/test_visual.py`): each
   drawing of `examples/` and `tests/data/`, and some simplified, is drawn by
