@@ -560,3 +560,15 @@ def test_markers_auto_keeps_tips_only_where_they_have_the_shape():
                 '<path d="M0,0 L50,0" stroke="green" marker-end="url(#t)"/>')
     assert "Triangle" in tikz(triangle)
     assert "Triangle" not in tikz(triangle, markers="shapes")
+
+
+def test_gray_and_cmyk_define_every_colour():
+    body = ('<rect width="10" height="10" fill="blue" stroke="purple"/>'
+            '<text x="0" y="20" fill="teal">a<tspan fill="red">b</tspan></text>')
+    for model in ("gray", "cmyk"):
+        out = tikz(body, color_model=model)
+        # (ningún nombre de base de xcolor sin \definecolor: quedaría de color)
+        for name in ("blue", "purple", "teal", "red"):
+            assert f"\\definecolor{{svg{name}}}{{{model}}}" in out
+            assert re.search(rf"[=\[{{]{name}[,\]}}]", out) is None
+    assert "fill=blue" in tikz(body)

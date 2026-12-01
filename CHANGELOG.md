@@ -20,6 +20,10 @@ source packages, ZIPs and RPMs, are on
   shapes` draws every marker exactly.
 - The window: changing the preset or the language no longer leaves the
   SVG's drawing empty; both drawings are put back.
+- `--color-model gray` (and `cmyk`) left xcolor's base colours (`blue`,
+  `purple`, `teal`...) in colour, since they were written by name, without
+  `\definecolor`; in those models every colour is now defined, with a
+  prefix where the name is xcolor's (`svgblue`).
 - The window's groups of settings open and close with a click on their
   title, and stay as they were left (in the configuration file); all start
   closed.

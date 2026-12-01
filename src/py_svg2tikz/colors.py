@@ -254,7 +254,9 @@ class ColorNames:
         if self.mode == "inline":
             # Sin \\definecolor: el color escrito en la opción misma
             return inline(color, self.model)
-        if self.mode == "smart" and h in XCOLOR_BASE:
+        # Los nombres de base de xcolor (blue, purple...) valen solo en RGB: no pasan por \definecolor, así que en
+        # gris o en CMYK quedarían de color; ahí cada color se define con el modelo pedido
+        if self.mode == "smart" and h in XCOLOR_BASE and self.model not in ("gray", "cmyk"):
             return XCOLOR_BASE[h]
         name = None
         if self.mode == "smart" and h in _CSS_BY_HEX:
