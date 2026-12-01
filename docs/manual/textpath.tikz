@@ -1,0 +1,24 @@
+\definecolor{cBBBBBB}{HTML}{BBBBBB}
+\definecolor{c1565C0}{HTML}{1565C0}
+\definecolor{cC62828}{HTML}{C62828}
+\definecolor{cFAFAFA}{HTML}{FAFAFA}
+\definecolor{c263238}{HTML}{263238}
+\begin{tikzpicture}[
+    line width=0.75pt,
+    miter limit=4,
+    every node/.style={inner sep=0pt, outer sep=0pt},
+  ]
+  \useasboundingbox (0,0) rectangle (11.642,5.292);
+  % arc
+  \draw[cBBBBBB] (0.529,0.794) arc[start angle=180, end angle=0, radius=2.646];
+  \path[decorate, decoration={text along path, text align={left, left indent=0.265cm}, text color=c1565C0, text={|\fontsize{12.8}{15.36}\selectfont\sffamily|Around the arch, 50{\%} {\&} more}}] (0.529,0.794) arc[start angle=180, end angle=0, radius=2.646];
+  % wave
+  \draw[cBBBBBB] (0.529,4.233)
+      .. controls (1.587,5.292) and (2.646,3.175) .. (3.704,4.233)
+      .. controls (4.763,5.292) and (5.292,4.763) .. (5.821,4.233);
+  \path[decorate, decoration={text along path, text align={center, left indent=0cm, right indent=0cm}, text color=cC62828, text={|\fontsize{11.29}{13.55}\selectfont\rmfamily|a wave of letters}}] (0.529,4.233)
+      .. controls (1.587,5.292) and (2.646,3.175) .. (3.704,4.233)
+      .. controls (4.763,5.292) and (5.292,4.763) .. (5.821,4.233);
+  \filldraw[draw=cBBBBBB, fill=cFAFAFA] (6.482,0.529) rectangle (11.245,4.763);
+  \node[anchor=north west, text=c263238, text width=4.498cm, align=left, font={\fontsize{10.54}{12.65}\selectfont\sffamily}] at (6.615,4.63) {Flowed text is set by LaTeX in a box as wide as its frame.\par A second \textcolor{cC62828}{{\bfseries paragraph}} follows.};
+\end{tikzpicture}

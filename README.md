@@ -86,7 +86,9 @@ What it converts
   colour, size and superscripts inside a line are written with LaTeX
   commands. LaTeX's special characters are escaped, but `$...$` is kept as
   mathematics. With `--text path` the letters are drawn as outlines, with
-  fontTools.
+  fontTools. Text on a path (`textPath`) follows its path, with
+  `decorations.text`; Inkscape's flowed text (`flowRoot`) becomes a node as
+  wide as its frame, where LaTeX breaks the lines.
 * **Gradients.** Linear and radial gradients become PGF shadings, declared
   once, with the stops in their places and the angle of the gradient. When
   the box of a shape can't hold its gradient exactly (a radial gradient off
@@ -94,9 +96,23 @@ What it converts
   rectangle with the gradient's own proportions, which is shaded instead.
   Stops of different opacity become a PGF fading, so what lies behind
   shows through.
+* **Patterns.** A pattern fill becomes a TikZ pattern (`patterns.meta`)
+  whose tile is the pattern's own content, converted like the rest, with
+  its size, its transform and where its first tile starts.
 * **Markers.** Arrow heads become arrows.meta tips (`Latex`, `Stealth`,
   `Triangle`, `Straight Barb`, `Circle`, `Square`, `Bar`, `Kite`), with the
-  size, direction, colour and overhang of the marker.
+  size, direction, colour and overhang of the marker. Markers in the middle
+  of a path (`marker-mid`), and those of closed paths, are drawn as shapes
+  at each vertex, turned as the path goes, with `context-stroke`.
+* **Masks.** A mask becomes a TikZ fading: its content, in the grey of each
+  colour's luminance, fades the masked element (a hole punched in a shape,
+  a gradient that fades it out).
+* **Shadows and blurs.** `feDropShadow`, and the shadow that Inkscape
+  writes (flood, blur, offset), become a shadow under the shape; a
+  Gaussian blur, the shape blurred. TikZ has no blur, so both are drawn as
+  layers of growing outline whose opacities follow a Gaussian's tail: an
+  approximation, close at the sizes shadows usually have. Other filters
+  are left out, with a warning.
 * **Clipping and groups.** `clip-path` becomes a scope with `\clip`; group
   opacity a `transparency group`. Groups without either are not written
   as scopes (their transforms are already in the coordinates); Inkscape's
@@ -106,10 +122,17 @@ What it converts
 * **Images.** PNG and JPEG images, embedded or not, become
   `\includegraphics` nodes; embedded ones are written beside the output.
 
-Masks, filters, patterns, `textPath` and flowed text are not converted:
-the program says so in a warning, and draws what it can (a pattern as a
-plain colour, text on a path on a straight line). A gradient on a stroke
-is drawn in one colour.
+* **Slides.** With `--overlays`, each Inkscape layer is shown on slides of
+  its own in Beamer (`\only<2->`), from the bottom layer up; a layer named
+  like `Arrows <3->` says its own slides.
+* **Distortions.** Besides mirroring, turning, slanting and stretching the
+  whole drawing, `--perspective`, `--wave` and `--bulge` distort it: each
+  segment is cut into short Béziers that follow the distortion, with their
+  tangents.
+
+Filters other than shadows and blurs are left out, with a warning, and so
+is `foreignObject`. A gradient or a pattern on a stroke is drawn in one
+colour.
 
 The window
 ----------
@@ -124,6 +147,14 @@ watched here. The code can be copied or saved; **Settings > Save as my
 defaults** keeps the settings in the configuration file that the command
 line reads too. The window is in English or Spanish (**Settings >
 Language**).
+
+The two drawings zoom in and out with the wheel, move when dragged, and
+fit again with a double click. A click on the SVG converts only the
+element there (it is framed in red; **Esc** goes back to the whole
+drawing). The code can be edited by hand, and the preview follows the
+edits; saving and copying take them too. **File > Convert a folder**
+converts every SVG of a folder with the settings in use, each to a `.tex`
+beside it.
 
 ![The window](docs/img/window_en.png)
 
@@ -207,7 +238,9 @@ them all):
   `--no-shapes`,
   `--tolerance`, `--no-styles`, `--style-threshold N`, `--no-hoist`,
   `--colors smart|inline`, `--gradients shade|flat|ignore`, `--markers
-  arrows|ignore`, `--no-pics`.
+  arrows|ignore`, `--patterns tile|flat`, `--masks fade|ignore`,
+  `--filters approximate|ignore`, `--no-pics`, `--overlays
+  none|accumulate|single` (Inkscape layers as Beamer slides).
 * **Colours**: `--color-model HTML|rgb|RGB|cmyk|gray`, `--color-filter
   none|grayscale|sepia|invert|monochrome`, `--brightness`, `--contrast`,
   `--saturation`, `--hue DEGREES`, `--replace-color FROM=TO` (every colour
@@ -215,7 +248,10 @@ them all):
 * **Transformations** (of the whole drawing, before shapes are
   recognised): `--mirror horizontal|vertical|both`, `--rotate DEGREES`,
   `--skew-x`, `--skew-y`, `--stretch-x`, `--stretch-y`, `--transform LIST`
-  (any SVG transform list).
+  (any SVG transform list); and, after those, `--perspective F` (the top
+  edge narrowed by F; negative, the bottom one), `--wave A[,L]` (a wave A
+  times the height high, L times the width long) and `--bulge F` (the
+  middle swollen; negative, pinched).
 * **Text**: `--unicode latex|keep` (Greek letters and symbols as LaTeX
   commands, or as they are), `--text node|path|ignore`, `--texmode math|escape|raw`,
   `--texmode-attribute NAME` (an attribute, such as `data-texmode`, that
@@ -330,11 +366,16 @@ Testing
 uv run python tools/test.py
 ```
 
-runs the 287 tests, each test file in a process of its own, all at once.
+runs the 330 tests, each test file in a process of its own, all at once.
 They check the geometry, the reading of paths, colours and CSS, each
-element and option of the conversion, the command line, and the release
-tools; every SVG of `tests/data/` is converted with three levels of
-simplification and, if LuaLaTeX is installed, compiled.
+element and option of the conversion, the command line, the window, and
+the release tools; every SVG of `tests/data/` is converted with three
+levels of simplification and, if LuaLaTeX is installed, compiled. If
+Inkscape (or rsvg-convert), LuaLaTeX and ImageMagick are installed, each
+drawing of `examples/` and `tests/data/` is also drawn twice, as SVG and
+as TikZ, and the difference between the two pictures must not grow beyond
+the value recorded in `tests/data/visual-baseline.toml`
+(`tools/visual.py`).
 
 Signatures
 ----------

@@ -1,0 +1,47 @@
+\definecolor{c1565C0}{HTML}{1565C0}
+\definecolor{cFFF8E1}{HTML}{FFF8E1}
+\definecolor{cE65100}{HTML}{E65100}
+\definecolor{c37474F}{HTML}{37474F}
+\definecolor{cC62828}{HTML}{C62828}
+\definecolor{c2E7D32}{HTML}{2E7D32}
+\tikzdeclarepattern{name=svgpattern1, type=colored,
+  bounding box={(0cm,-0.212cm) and (0.212cm,0cm)}, tile size={(0.212cm,0.212cm)},
+  tile transformation={cm={1,0,0,1,(0cm,4.233cm)}},
+  code={
+    \draw[c1565C0, line width=1.13pt] (0,-0.212) -- (0.212,0);
+  }}
+\tikzdeclarepattern{name=svgpattern2, type=colored,
+  bounding box={(0cm,-0.318cm) and (0.318cm,0cm)}, tile size={(0.318cm,0.318cm)},
+  tile transformation={cm={1,0,0,1,(0cm,4.233cm)}},
+  code={
+    \fill[cFFF8E1] (0,-0.318) rectangle (0.318,0);
+    \fill[cE65100] (0.159,-0.159) circle[radius=0.079];
+  }}
+\tikzdeclarepattern{name=svgpattern3, type=colored,
+  bounding box={(0cm,-0.529cm) and (0.529cm,0cm)}, tile size={(0.529cm,0.529cm)},
+  tile transformation={cm={1,0,0,1,(0cm,4.233cm)}},
+  code={
+    \fill[c37474F] (0,-0.265) rectangle (0.265,0);
+    \fill[c37474F] (0.265,-0.529) rectangle (0.529,-0.265);
+  }}
+\tikzdeclarepattern{name=svgpattern4, type=colored,
+  bounding box={(0cm,-0.529cm) and (0.529cm,0cm)}, tile size={(0.529cm,0.529cm)},
+  tile transformation={cm={0.866025,-0.5,0.5,0.866025,(0cm,4.233cm)}},
+  code={
+    \fill[c37474F] (0,-0.265) rectangle (0.265,0);
+    \fill[c37474F] (0.265,-0.529) rectangle (0.529,-0.265);
+  }}
+\tikzdeclarepattern{name=svgpattern5, type=colored,
+  bounding box={(0cm,-0.656cm) and (0.82cm,0cm)}, tile size={(0.82cm,0.656cm)},
+  tile transformation={cm={1,0,0,1,(8.017cm,3.757cm)}},
+  code={
+    \fill[cC62828] (0,-0.591) rectangle (0.787,0);
+  }}
+\begin{tikzpicture}[miter limit=4]
+  \useasboundingbox (0,0) rectangle (11.642,4.233);
+  \draw[pattern=svgpattern1, line width=0.75pt] (0.265,0.265) rectangle (2.646,3.969);
+  \path[pattern=svgpattern2] (2.91,0.265) rectangle (5.292,3.969);
+  \path[pattern=svgpattern3] (5.556,2.249) rectangle (7.938,3.969);
+  \path[pattern=svgpattern4] (5.556,0.265) rectangle (7.938,1.984);
+  \draw[c2E7D32, pattern=svgpattern5, line width=3.01pt] (9.657,2.117) circle[radius=1.64];
+\end{tikzpicture}

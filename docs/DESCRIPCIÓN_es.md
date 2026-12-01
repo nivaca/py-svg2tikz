@@ -1,4 +1,4 @@
-# py-svg2tikz 0.3.0: descripción
+# py-svg2tikz 0.4.0: descripción
 
 ## Análisis
 
@@ -22,6 +22,12 @@ con nombre, una manera de volver a los valores habituales, una galería de ejemp
 más útil. Llegaron también otros dos pedidos: recortar el dibujo, por omisión, a lo que tiene (el lienzo de un SVG
 suele traer márgenes en blanco), y no perder los degradados de opacidad variable.
 
+La versión 0.4.0 convierte lo que antes solo se avisaba: patrones, máscaras, marcadores en medio de los trazados,
+texto sobre un trazado, texto fluido de Inkscape, sombras y desenfoques. Añade las capas de Inkscape como
+diapositivas de Beamer, deformaciones que no son afines (perspectiva, onda, abombado), una ventana en la que se
+acerca el dibujo, se elige con un clic el elemento que se convierte y se edita el código, y comprobaciones visuales
+hechas por las pruebas mismas. Se distribuye también como AppImage y con instaladores para Windows y macOS.
+
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
 letras como contornos), leer SVG y SVGZ, convertir muchos archivos de una vez, y poder comprobar el resultado
 compilándolo. Ya existía svg2tikz, de xyz2tex, pero funciona como extensión de Inkscape y depende de su biblioteca;
@@ -39,13 +45,18 @@ TikZ. Así el código se lee sin esfuerzo y, sobre todo, una figura se reconoce 
 grupos haya pasado. Los grupos solo se conservan como scope cuando hacen falta: para un recorte o para la opacidad
 de grupo.
 
-La ventana (`gui/`) es una capa más, opcional: no interpreta las opciones por su cuenta, sino que arma con sus
-valores los argumentos de la línea de órdenes y los lee con el mismo analizador. Sus valores propios se guardan en
-el mismo archivo de configuración, con una tabla `[gui]` que la línea de órdenes pasa por alto.
-
 Los módulos menores: `geometry.py` (matrices, segmentos, arcos), `pathdata.py` (los atributos d y transform),
 `css.py` (hojas de estilo), `colors.py` (colores y sus nombres para xcolor), `text.py` (texto y escapes de LaTeX),
-`fonts.py` (contornos de letras con fontTools), `options.py` y `cli.py` (la línea de órdenes).
+`fonts.py` (contornos de letras con fontTools), `filters.py` (sombras y desenfoques), `distort.py` (deformaciones),
+`pick.py` (qué elemento hay en un punto), `options.py` y `cli.py` (la línea de órdenes).
+
+### La ventana
+
+`gui/` es una capa opcional, en PySide6: no interpreta las opciones por su cuenta, sino que arma con sus valores
+los argumentos de la línea de órdenes y los lee con el mismo analizador; sus valores propios van en el mismo archivo
+de configuración, en una tabla `[gui]`. Las conversiones y las compilaciones corren en hilos, cada pedido con su
+número, y una respuesta vieja se descarta. El SVG lo dibuja rsvg-convert o Inkscape (Qt es el último recurso). Los
+textos están en inglés y, por `locale/es.xml`, en español.
 
 Los trazados se reducen a tres clases de segmento: rectas, cúbicas y arcos elípticos. Un arco se guarda como un
 centro y una matriz 2×2, de modo que cualquier transformación afín lo conserva exacto.
@@ -53,7 +64,7 @@ centro y una matriz 2×2, de modo que cualquier transformación afín lo conserv
 ## Implementación
 
 Python 3.14, solo con la biblioteca estándar; fontTools, fc-match y PySide6 (la ventana) son opcionales. El paquete
-tiene unas 7.000 líneas, con la ventana; con pruebas y herramientas, unas 11.600.
+tiene unas 8.600 líneas, con la ventana; con pruebas y herramientas, unas 14.500.
 
 ### Arcos
 
@@ -75,26 +86,24 @@ valores distintos al mismo nombre.
 
 ### Degradados y marcadores
 
-Los degradados pasan a sombreados de PGF, calculados en el cuadrado normalizado de 50bp que PGF ajusta a la caja del
-trazado: para los degradados en unidades de la caja, el resultado es exacto. Si la caja no puede contener el
-degradado (uno radial fuera del centro, uno en unidades de usuario y en diagonal), el trazado recorta un rectángulo
-con las proporciones del degradado, que es el que se sombrea. Las opacidades distintas de las paradas pasan a un desvanecido
-de PGF (*fading*), una imagen gris con las mismas posiciones y el mismo ángulo que el sombreado. Los marcadores pasan a puntas de
-arrows.meta, con forma, tamaño, color y dirección leídos de su geometría; el trazado se alarga lo que el marcador
-sobresale, y la biblioteca `bending` endereza las puntas en las curvas.
+Los degradados pasan a sombreados de PGF en el cuadrado de 50bp que PGF ajusta a la caja del trazado; si la caja no
+puede contener el degradado, el trazado recorta un rectángulo con sus proporciones. Las opacidades de las paradas
+pasan a un desvanecido (*fading*). Las puntas de flecha pasan a arrows.meta; los demás marcadores se dibujan como
+figuras en cada vértice, girados por la bisectriz de las direcciones.
 
-### Velocidad y precisión
+### Patrones, máscaras, sombras y texto
 
-Las reglas de CSS se indexan por la última parte de su selector (un archivo de 15.000 trazados y 400 clases pasó de
-3,6 a 1,6 segundos). Las cajas de curvas y arcos se calculan exactas. Los decimales dependen del tamaño del dibujo
-(`--precision auto`), y los ángulos de los arcos llevan los que pide su radio.
+El contenido de un patrón o de una máscara lo lee el mismo lector que el dibujo. Un patrón pasa a `patterns.meta`;
+una máscara, a una atenuación declarada dentro del `tikzpicture` (fuera, `standalone[tikz]` haría de ella una
+página), en el gris de la luminancia de cada color. TikZ no desenfoca: una sombra o un desenfoque se dibujan en
+capas de contorno creciente cuyas opacidades siguen la cola de una gaussiana. El texto sobre un trazado usa
+`decorations.text`, con cada orden de LaTeX entre llaves (sin ellas, la decoración no acaba).
 
-### La ventana
+### Deformaciones
 
-PySide6. Las conversiones y las compilaciones corren en hilos, cada pedido con su número; una respuesta que llega
-después de un pedido más nuevo se descarta, y las conversiones tienen un hilo propio para no esperar detrás de
-LaTeX. El SVG lo dibuja rsvg-convert o Inkscape (el dibujo de Qt, SVG Tiny, es el último recurso). Los textos están
-en inglés y, por `locale/es.xml`, en español, con el módulo de lengua de py-redact.
+Cada segmento se corta en trozos cortos: sus extremos pasan por la deformación y sus puntos de control por su
+derivada, así que se conservan las tangentes. La perspectiva es una homografía; el abombado, r·(1 + F·(1 − r)²),
+crece siempre y empalma suave con el resto.
 
 ### Colores y transformaciones
 
@@ -106,15 +115,14 @@ figuras; el texto reflejado se escribe para leerse hacia adelante.
 
 ### Simplificación
 
-Curvas ajustadas a los tramos lisos (método de Schneider), Ramer–Douglas–Peucker para las poligonales que no lo son,
-esquinas distinguidas del ruido y de las crestas lisas (giran igual de cerca y de un poco más lejos), esquinas de los
-polígonos donde se cruzan sus lados ajustados, y órdenes iguales juntadas. Cada paso comprueba todos los puntos
-originales que toca, para que los movimientos pequeños no se sumen.
+Curvas ajustadas a los tramos lisos (método de Schneider), Ramer–Douglas–Peucker para las poligonales, esquinas
+distinguidas del ruido y de las crestas lisas, y órdenes iguales juntadas; cada paso comprueba todos los puntos
+originales que toca.
 
 ## Validación
 
-Hay 287 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
-en unos treinta segundos. Comprueban la geometría (matrices, arcos y
+Hay 330 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
+en un minuto y medio. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
 conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
 textos en español, la
@@ -127,17 +135,19 @@ compila con cinco juegos de opciones; la simplificación se prueba además por c
 original. Esos dibujos son, casi todos, los de las pruebas de svg2tikz (GPL 2 o posterior), copiados con
 su crédito, más uno propio con la mayor parte de las funciones.
 
-Fuera de las pruebas, `tools/compare.py` dibuja un SVG con Inkscape y su TikZ con LuaLaTeX, lado a lado. Con él se
-revisaron todos los dibujos de prueba, y así se hallaron tres fallas de los marcadores: puntas torcidas en las
-curvas, puntas que no sobresalían como en SVG y puntas que debían mirar hacia dentro.
+`tools/visual.py` dibuja cada SVG con Inkscape y su TikZ con LuaLaTeX, sin texto, y mide cuánto difieren las dos
+imágenes; una prueba falla si la diferencia de un dibujo crece más allá de la guardada en
+`tests/data/visual-baseline.toml`. Los errores corregidos en 0.3.0 la habrían hecho fallar, cada uno.
+`tools/compare.py` pone los dos dibujos lado a lado, para mirarlos.
 
 ## Plataforma
 
 Funciona donde funcione Python 3.14 o posterior: Linux, Windows y macOS. No necesita nada más para convertir. Para
 `--text path` hacen falta fontTools y `fc-match` (de fontconfig); para `--check`, una instalación de LaTeX con TikZ
 (LuaLaTeX por omisión). La ventana necesita PySide6 (el `python3-pyside6` de Fedora, o el extra `gui`) y, para
-dibujar bien el SVG, rsvg-convert o Inkscape. El código que produce necesita TikZ y, si hay flechas o desvanecidos,
-las bibliotecas `arrows.meta`, `bending` y `fadings`. No usa internet.
+dibujar bien el SVG, rsvg-convert o Inkscape. El código que produce necesita TikZ y, según lo que haya, las
+bibliotecas `arrows.meta`, `bending`, `fadings`, `patterns.meta` y `decorations.text`; las diapositivas, Beamer. No
+usa internet.
 
 ## Ambiente
 

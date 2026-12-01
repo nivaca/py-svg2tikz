@@ -1,0 +1,71 @@
+\definecolor{cEF6C00}{HTML}{EF6C00}
+\definecolor{cFFF8E1}{HTML}{FFF8E1}
+\definecolor{c1565C0}{HTML}{1565C0}
+\definecolor{cE3F2FD}{HTML}{E3F2FD}
+\definecolor{cC62828}{HTML}{C62828}
+\definecolor{c2E7D32}{HTML}{2E7D32}
+\begin{tikzpicture}[
+    line width=1.51pt,
+    line cap=round,
+    line join=round,
+    miter limit=4,
+    shape1/.style={draw=c1565C0, fill=c1565C0},
+    shape2/.style={draw=cC62828, fill=cC62828},
+  ]
+  \useasboundingbox (0,0) rectangle (11.642,3.969);
+  \begin{scope}[transparency group, opacity=0.45]
+    \filldraw[fill=black, draw opacity=0.019, fill opacity=0.019, line width=12.8pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.024, fill opacity=0.024, line width=11.39pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.045, fill opacity=0.045, line width=9.97pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.081, fill opacity=0.081, line width=8.56pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.136, fill opacity=0.136, line width=7.15pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.221, fill opacity=0.221, line width=5.74pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.362, fill opacity=0.362, line width=4.33pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, draw opacity=0.656, fill opacity=0.656, line width=2.92pt, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+    \filldraw[fill=black, rounded corners=0.212cm] (0.661,0.794) rectangle (3.307,3.175);
+  \end{scope}
+  \filldraw[draw=cEF6C00, fill=cFFF8E1, line cap=butt, line join=miter, rounded corners=0.212cm] (0.529,0.926) rectangle (3.175,3.307);
+  \begin{scope}[transparency group, opacity=0.6]
+    \filldraw[shape1, draw opacity=0.019, fill opacity=0.019, line width=12.8pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.024, fill opacity=0.024, line width=11.39pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.045, fill opacity=0.045, line width=9.97pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.081, fill opacity=0.081, line width=8.56pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.136, fill opacity=0.136, line width=7.15pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.221, fill opacity=0.221, line width=5.74pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.362, fill opacity=0.362, line width=4.33pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1, draw opacity=0.656, fill opacity=0.656, line width=2.92pt] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+    \filldraw[shape1] (3.836,0.794) -- (5.159,3.175) -- (6.482,0.794) -- cycle;
+  \end{scope}
+  \filldraw[draw=c1565C0, fill=cE3F2FD, line cap=butt, line join=miter] (3.969,0.926) -- (5.292,3.307) -- (6.615,0.926) -- cycle;
+  \begin{scope}[transparency group, opacity=0.999]
+    \filldraw[shape2, draw opacity=0.019, fill opacity=0.019, line width=22.58pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.024, fill opacity=0.024, line width=19.76pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.045, fill opacity=0.045, line width=16.94pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.081, fill opacity=0.081, line width=14.12pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.136, fill opacity=0.136, line width=11.29pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.221, fill opacity=0.221, line width=8.47pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.362, fill opacity=0.362, line width=5.65pt] (8.202,2.117) circle[radius=0.926];
+    \filldraw[shape2, draw opacity=0.656, fill opacity=0.656, line width=2.82pt] (8.202,2.117) circle[radius=0.926];
+    \fill[cC62828] (8.202,2.117) circle[radius=0.926];
+  \end{scope}
+  \begin{scope}[transparency group, opacity=0.999]
+    \draw[c2E7D32, draw opacity=0.019, line width=11.29pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.024, line width=10.35pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.045, line width=9.41pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.081, line width=8.47pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.136, line width=7.53pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.221, line width=6.59pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.362, line width=5.65pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, draw opacity=0.656, line width=4.71pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+    \draw[c2E7D32, line width=3.76pt] (9.525,3.043)
+        .. controls (10.231,1.279) and (10.848,1.279) .. (11.377,3.043);
+  \end{scope}
+\end{tikzpicture}

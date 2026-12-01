@@ -238,6 +238,24 @@ sección~\ref{sec:text}, las opciones.
 
 \VerbatimInput{manual/text.tikz}
 
+\index{texto sobre un trazado}\index{textPath@\texttt{textPath}}\index{texto fluido}%
+El texto sobre un trazado (\verb|textPath|) sigue su trazado, con la
+biblioteca \texttt{decorations.text}: dónde empieza (\verb|startOffset|,
+una longitud o un porcentaje) y cómo se ancla (\verb|text-anchor|) pasan a
+las sangrías y la alineación de la decoración. Esa biblioteca pone las
+letras una por una, y una orden de \LaTeX{} entre ellas tiene que ir entre
+llaves, o la decoración no acaba nunca; el programa las pone. El texto
+fluido de Inkscape (\verb|flowRoot|) pasa a un nodo del ancho de su marco
+(\verb|text width|), colgado de la esquina de arriba a la izquierda del
+marco, con sus párrafos, sus tramos y su alineación (\verb|text-align|);
+\LaTeX{} corta las líneas, así que rara vez las corta donde las cortó
+Inkscape (figura~\ref{fig:textpath}). El texto fluido más nuevo de Inkscape
+(SVG~2, \verb|shape-inside|) ya trae colocada cada línea, y se convierte
+línea por línea.
+
+\example{textpath}{SVG (Inkscape)}{TikZ (\LaTeX)}{Texto a lo largo de un
+  arco, texto centrado sobre una onda y texto fluido en un marco.}
+
 \subsection{Degradados}
 
 \index{degradados}\index{sombreado}%
@@ -292,6 +310,71 @@ de lado.
   un punto y una punta abierta, y un triángulo al final de una curva.}
 
 \VerbatimInput{manual/arrows.tikz}
+
+\index{marker-mid@\texttt{marker-mid}}%
+Una punta va solo en un extremo de un trazado abierto. Los demás
+marcadores (los de en medio, \verb|marker-mid|, y los de trazados
+cerrados, de varias partes o sin trazo) se dibujan como figuras: el
+contenido del marcador se pone en cada vértice, con su punto de
+referencia allí, girado según la dirección del trazado (a medio camino
+entre la de llegada y la de salida, como dice SVG; \verb|orient| puede
+dar un ángulo fijo), y con el color de la línea donde el marcador dice
+\verb|context-stroke| (figura~\ref{fig:markers}).
+
+\example{markers}{SVG (Inkscape)}{TikZ (\LaTeX)}{Marcadores a lo largo de
+  trazados: puntos en cada vértice, galones que giran con una curva,
+  cuadrados en las esquinas de un polígono y una punta al final.}
+
+\subsection{Patrones, máscaras, sombras y desenfoques}
+
+\index{patrones}\index{patterns.meta}%
+Un relleno con patrón pasa a un patrón de la biblioteca
+\texttt{patterns.meta}, declarado una vez antes del dibujo: su mosaico es
+el contenido del patrón del SVG, convertido como el resto del dibujo, con
+el tamaño del mosaico, la transformación del patrón
+(\verb|patternTransform|, que puede girarlo o inclinarlo) y el punto donde
+empieza el primer mosaico, de modo que los mosaicos caen donde caen en el
+SVG (figura~\ref{fig:patterns}). También se leen los patrones en unidades
+de la caja, los que toman su contenido de otro (\verb|href|) y los que
+tienen \verb|viewBox|. \opt{patterns flat} rellena con un solo color.
+
+\example{patterns}{SVG (Inkscape)}{TikZ (\LaTeX)}{Patrones: rayado,
+  puntos, un tablero, el mismo girado, y un patrón en unidades de la caja
+  sobre un círculo.}
+
+\index{mascaras@máscaras}\index{fadings}%
+Una máscara pasa a una atenuación (\textit{fading}) de PGF, hecha con un
+dibujo del contenido de la máscara en gris: cada color pasa al gris de su
+luminancia, así que el blanco conserva lo enmascarado y el negro lo
+oculta, y un degradado en la máscara lo desvanece. La atenuación cubre la
+región de la máscara (\verb|maskUnits|), y su contenido puede estar en
+unidades de la caja (\verb|maskContentUnits|) (figura~\ref{fig:masks}).
+El dibujo de la atenuación se declara dentro del \verb|tikzpicture|:
+antes, la clase \texttt{standalone} con su opción \texttt{tikz} haría de
+él una página. \opt{masks ignore} deja las máscaras de lado.
+
+\example{masks}{SVG (Inkscape)}{TikZ (\LaTeX)}{Máscaras: un agujero en un
+  cuadrado, una atenuación hecha con un degradado, una máscara gris que
+  vuelve translúcido un círculo, y una máscara en unidades de la caja
+  sobre un grupo.}
+
+\index{sombras}\index{desenfoque}\index{filtros}%
+De los filtros de SVG se dibujan los que hacen una sombra o un
+desenfoque: \verb|feDropShadow|, y la cadena que escribe Inkscape para sus
+sombras (un relleno, un desenfoque, un desplazamiento y la figura otra vez
+encima), pasan a una sombra bajo la figura, con su color y su opacidad; un
+desenfoque gaussiano solo, a la figura desenfocada. TikZ no desenfoca; el
+programa dibuja cada figura en varias capas de contorno creciente, de la
+ancha y tenue a la estrecha y densa, cuyas opacidades son las de la cola
+de una gaussiana, en un \verb|transparency group|
+(figura~\ref{fig:filters}). Es una aproximación: cercana en las sombras,
+más suave en el borde de una figura desenfocada que dentro de ella. Los
+demás filtros se dejan de lado, con un aviso, y \opt{filters ignore} los
+deja todos.
+
+\example{filters}{SVG (Inkscape)}{TikZ (\LaTeX)}{Sombras y desenfoques: la
+  sombra de Inkscape en una tarjeta, una azul hacia la izquierda, un
+  círculo desenfocado y una línea desenfocada.}
 
 \subsection{Grupos, recortes, repeticiones e imágenes}
 
@@ -348,6 +431,23 @@ línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
 \item[El SVG se vigila:] cuando otro programa lo guarda (Inkscape, por
   ejemplo), la ventana lo vuelve a leer; así un dibujo puede cambiarse allí
   y su TikZ mirarse aquí.
+\item[Acercar y mover] \index{acercar}los dos dibujos: la rueda (o \key{+}
+  y \key{-}) acerca y aleja alrededor del puntero, arrastrar mueve el
+  dibujo, y un doble clic (o \key{0}) lo vuelve a ajustar.
+\item[Un clic en el SVG] \index{id@\opt{id}}convierte solo el elemento que
+  hay ahí: el más interno que tenga id, enmarcado en rojo, con el ajuste
+  \menu{Solo el elemento con el id} (el \opt{id} de la línea de órdenes).
+  \key{Esc}, o un clic donde no hay nada, vuelve al dibujo entero. El
+  elemento elegido nunca se guarda con los valores propios ni en los
+  conjuntos de ajustes.
+\item[El código se puede editar] \index{editar el codigo@editar el código}a
+  mano: la vista previa dibuja entonces lo escrito, y guardar y copiar
+  también lo toman. Una conversión nueva (un ajuste cambiado) lo
+  reemplaza; \menu{Volver al código convertido} lo hace en el acto.
+\item[\menu{Archivo\then Convertir una carpeta}] \index{carpetas}convierte
+  cada SVG de una carpeta con los ajustes en uso, cada uno en un
+  \texttt{.tex} a su lado, y dice después cuántos se convirtieron y cuáles
+  no pudieron.
 \item[\menu{Ajustes\then Guardar como mis valores}] \index{archivo de configuracion@archivo de configuración}guarda
   los ajustes en el archivo de configuración (sección~\ref{sec:config}),
   que lee también la línea de órdenes; \menu{Volver a los valores
@@ -451,6 +551,64 @@ figura~\ref{fig:cmyk}, uno en CMYK con los tonos girados media vuelta.
   girados.}
 
 \VerbatimInput[lastline=8]{manual/cmyk.tikz}
+
+\index{deformaciones}\index{perspectiva}\index{onda}\index{abombado}%
+Las transformaciones de arriba dejan rectas las rectas. Otras tres no, y
+vienen después de ellas: \opt{perspective} \textit{F} estrecha el borde de
+arriba del lienzo en la parte \textit{F} (de 0 a 0.95; un valor negativo
+estrecha el de abajo), como un dibujo en el suelo visto de frente;
+\opt{wave} \textit{A},\textit{L} curva el dibujo en una onda de
+\textit{A} veces la altura del lienzo de alto y \textit{L} veces su ancho
+de largo (\textit{L} es 1 si no se da); \opt{bulge} \textit{F} agranda el
+centro del dibujo (un valor negativo lo encoge), más en el centro y nada
+en el borde de la elipse que cabe en el lienzo. Cada segmento se corta en
+trozos cortos (a lo sumo un cuadragésimo de la diagonal del lienzo); los
+extremos de cada trozo pasan por la deformación, y sus puntos de control
+por su derivada, así que las curvas conservan sus tangentes y no se
+quiebran en las uniones (figura~\ref{fig:distortions}). La perspectiva
+deja rectas las rectas, y las deja como rectas; las otras las vuelven
+curvas, así que los círculos y los rectángulos ya no se reconocen. El
+texto se mueve y se gira con el dibujo, pero sus letras no se deforman;
+las imágenes solo se mueven.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.32\linewidth}
+    \centering\resizebox{\linewidth}{!}{\input{manual/perspective.tikz}}\\[2pt]
+    \footnotesize\opt{perspective 0.4}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.32\linewidth}
+    \centering\resizebox{\linewidth}{!}{\input{manual/wave.tikz}}\\[2pt]
+    \footnotesize\opt{wave 0.06,0.5}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.32\linewidth}
+    \centering\resizebox{\linewidth}{!}{\input{manual/bulge.tikz}}\\[2pt]
+    \footnotesize\opt{bulge 0.6}
+  \end{minipage}
+  \caption{Una cuadrícula con un círculo, un rectángulo redondeado y un
+    degradado, deformada de tres maneras.}
+  \label{fig:distortions}
+\end{figure}
+
+\section{Diapositivas con Beamer}
+\label{sec:beamer}
+
+\index{Beamer}\index{superposiciones}\index{capas}%
+Un dibujo hecho en Inkscape con capas puede mostrarse capa a capa en las
+diapositivas de Beamer: con \opt{overlays accumulate}, la capa de abajo
+está en todas las diapositivas, la segunda desde la segunda en adelante,
+y así (\verb|\only<2->{...}|); con \opt{overlays single}, cada capa está
+solo en su diapositiva (\verb|\only<2>|). Una capa cuyo nombre termina en
+diapositivas de Beamer entre ángulos, como \texttt{Flechas <3->}, conserva
+esas. El dibujo recibe la caja de todas sus capas
+(\verb|\useasboundingbox|), así que no se mueve de una diapositiva a la
+siguiente. En un marco:
+
+\begin{Verbatim}
+\begin{frame}{Cómo funciona}
+  \input{figura.tex}   % py-svg2tikz figura.svg --overlays accumulate
+\end{frame}
+\end{Verbatim}
 
 \section{Simplificar}
 \label{sec:simplify}
@@ -682,18 +840,17 @@ codigo, avisos = convert(bytes_del_svg, opciones)
 Lo que no se puede convertir se dice en un aviso, en la salida de errores
 (\texttt{-q} los calla), y el programa dibuja lo que puede:
 \begin{itemize}
-\item las máscaras y los filtros (desenfoques, sombras) se dejan de lado,
-  y lo que afectan se dibuja sin ellos;
-\item un relleno con patrón pasa a un color, el del patrón;
-\item el texto sobre un trazado (\verb|textPath|) va en línea recta, y el
-  texto fluido de Inkscape (\verb|flowRoot|) debe convertirse antes en
-  texto en Inkscape;
-\item un degradado en un trazo se dibuja de un solo color (y opaco, si su
-  opacidad cambia);
+\item los filtros que no son sombras ni desenfoques (turbulencia, luces,
+  desplazamiento, matrices de color solas\dots) se dejan de lado, y lo que
+  afectan se dibuja sin ellos;
+\item las sombras y los desenfoques son aproximaciones
+  (figura~\ref{fig:filters});
+\item un degradado o un patrón en un trazo se dibuja de un solo color (y
+  opaco, si su opacidad cambia);
 \item el texto o una imagen inclinados, o reflejados, se dibujan sin la
-  inclinación o el reflejo;
-\item los marcadores en medio de un trazado (\verb|marker-mid|) se dejan
-  de lado.
+  inclinación o el reflejo, y las deformaciones mueven el texto y las
+  imágenes sin deformarlos;
+\item \verb|foreignObject| (HTML dentro de SVG) se deja de lado.
 \end{itemize}
 
 \section{Problemas}

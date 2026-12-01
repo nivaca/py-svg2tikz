@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="160" viewBox="0 0 440 160">
+  <title>Masks: a hole punched in a square, a fading by a gradient, a grey mask, a mask in box units on a group</title>
+  <defs>
+    <mask id="hole">
+      <rect x="10" y="10" width="120" height="140" fill="white"/>
+      <circle cx="70" cy="80" r="35" fill="black"/>
+    </mask>
+    <linearGradient id="fade"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+    <mask id="fadeout" maskUnits="userSpaceOnUse" x="150" y="10" width="130" height="140">
+      <rect x="150" y="10" width="130" height="140" fill="url(#fade)"/>
+    </mask>
+    <mask id="grey"><rect x="0" y="0" width="440" height="160" fill="#777"/></mask>
+    <mask id="stripes" maskContentUnits="objectBoundingBox">
+      <rect x="0" y="0" width="1" height="0.33" fill="white"/>
+      <rect x="0" y="0.66" width="1" height="0.34" fill="white"/>
+    </mask>
+  </defs>
+  <rect x="10" y="10" width="120" height="140" fill="#1565c0" mask="url(#hole)"/>
+  <rect x="150" y="10" width="130" height="140" fill="#c62828" mask="url(#fadeout)"/>
+  <circle cx="230" cy="80" r="30" fill="#2e7d32" mask="url(#grey)"/>
+  <g mask="url(#stripes)">
+    <rect x="300" y="10" width="130" height="140" fill="#ef6c00"/>
+    <circle cx="365" cy="80" r="50" fill="#6a1b9a"/>
+  </g>
+</svg>

@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in fifteen stages.
+Here I explain how it was made, in eighteen stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -395,6 +395,103 @@ first merging re-wrapped the growing path at each step, which took a heavy
 file from three seconds to twenty-four; it now wraps once, and keeps each
 merged command under twenty thousand characters, so that TeX's memory
 holds it.
+
+16. Checking by sight, by machine
+--------------------------------
+
+Every bug of the last two stages had been found by looking: a drawing
+beside its TikZ, and something missing or solid that should not be. I
+wanted the tests to look too. `tools/visual.py` draws each SVG with
+Inkscape (or rsvg-convert) and its TikZ with LuaLaTeX, both at the same
+size and framing, and measures how much the two pictures differ. Text is
+taken out of both first, because LaTeX's letters are not the SVG's, and
+that is not an error; both pictures are blurred a little, since each
+program smooths edges its own way. The value of each drawing is kept in
+`tests/data/visual-baseline.toml`, and a test fails when one grows by more
+than two fifths plus a small constant. Before trusting the margin I
+measured version 0.2.0 on the same drawings: each bug fixed in 0.3.0 gave
+a value above it.
+
+It failed at once in a way I had not foreseen. The test runner gives each
+test a home folder of its own, and the `inkscape` on my path is a small
+script that looks for the AppImage in the home folder; so the script now
+finds the AppImage through the account's real home. Drawing with Inkscape
+is the slow part, so its pictures are kept in a cache, keyed by the SVG.
+
+17. What was left out
+---------------------
+
+The warnings of the gallery were a list of what the program could not
+do, and I took them one by one.
+
+Pattern fills became patterns of `patterns.meta`. The pattern's content is
+read by the same reader as the rest of the drawing, so a tile can hold
+anything a drawing holds; the tile is written in the scale of the output,
+and the pattern's transform and its starting point go to the tile's
+transformation. The colours had to be defined before the patterns, since
+a pattern's code uses them; and when the picture is cropped, the start of
+the tiles must move with it, or the tiles shift.
+
+Masks became fadings: the mask's content drawn in grey, the grey of each
+colour's luminance, on black. Two things went wrong before it worked. A
+scope fading did nothing when given to the scope itself; it must be set by
+a path inside the scope. And the fading picture, declared before the
+`tikzpicture` as shadings are, broke every document made with
+`standalone` and its option `tikz`, which makes a page of every
+`tikzpicture`, the hidden one of the fading included. It is now declared
+inside the picture, where `standalone` doesn't look, and kept out of the
+picture's bounding box.
+
+Markers in the middle of paths, and markers on closed paths, are now drawn
+as shapes: the marker's content placed at each vertex and turned halfway
+between the direction in and the direction out, as SVG says, with
+`context-stroke` taking the colour of the line. Tips at the ends of open
+paths stay arrow tips, which are shorter code and scale with the line.
+
+Text on a path uses `decorations.text`. My first test of it never ended:
+that library sets the letters one by one, and a LaTeX command among them
+(`\&`, `\%`, an accent) sends it into a loop. Each command in braces
+works, so the text is escaped letter by letter and every command is put
+in braces. Inkscape's old flowed text (`flowRoot`) became a node as wide
+as its frame, where LaTeX breaks the lines; its newer flowed text already
+places each line, and needed nothing.
+
+For shadows and blurs I first tried the library `shadows.blur`, but its
+shadow is always black, and SVG's are of any colour. So the program draws
+them itself: each shape as layers of growing outline, from wide and faint
+to narrow and dense, in a transparency group. With the same opacity for
+every layer the edge showed steps; each layer now has the opacity that
+makes the stack follow the tail of a Gaussian, and the steps are gone.
+It is an approximation, and the manual says so.
+
+Then Beamer: with `--overlays`, each Inkscape layer goes in `\only<k->`,
+from the bottom layer up, or in the slides a layer's name gives between
+angle brackets; the picture keeps the box of all its layers, so it doesn't
+jump from slide to slide.
+
+18. The window, and distortions
+-------------------------------
+
+The previews of the window became views that zoom and move. A click on
+the SVG now converts only the element there: the reader remembers, for
+each thing it draws, the innermost element with an id that drew it, and
+`pick.py` finds the topmost shape under the pointer with the program's own
+geometry, inside its fill or near its stroke. The element chosen is a
+setting like the others, so the command line's `--id` does the work, but
+it is never saved with the defaults. The code can be edited, with the
+preview following the edits, and a whole folder can be converted at once.
+The first test of the folder never ended either: the message at its end
+waited for a click on a screen that the tests don't have.
+
+Last came the distortions that are not affine: perspective, a wave and a
+bulge. An affine transform takes Béziers to Béziers; these don't, so each
+segment is cut into short pieces whose ends go through the distortion and
+whose control points go through its derivative, which keeps the tangents.
+Perspective is a homography and keeps lines straight, so lines stay
+lines. My first bulge, a power of the distance to the centre, had an
+infinite derivative at the centre, and the grid near it folded; the one
+used now magnifies the centre by a finite amount, grows everywhere, and
+meets the untouched outside with the same slope.
 
 Testing
 -------

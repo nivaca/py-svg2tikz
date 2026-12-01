@@ -1,0 +1,55 @@
+\definecolor{c1565C0}{HTML}{1565C0}
+\definecolor{cC62828}{HTML}{C62828}
+\definecolor{c2E7D32}{HTML}{2E7D32}
+\definecolor{c777777}{HTML}{777777}
+\definecolor{cEF6C00}{HTML}{EF6C00}
+\definecolor{c6A1B9A}{HTML}{6A1B9A}
+\pgfdeclareverticalshading{svgshade2}{100bp}{rgb(0bp)=(1,1,1); rgb(25bp)=(1,1,1); rgb(75bp)=(0,0,0); rgb(100bp)=(0,0,0)}
+\begin{tikzpicture}
+\begin{pgfinterruptboundingbox}
+\begin{tikzfadingfrompicture}[name=svgmask1]
+  \path[use as bounding box] (-0.053,-0.106) rectangle (3.757,4.339);
+  \clip (-0.053,-0.106) rectangle (3.757,4.339);
+  \fill[black] (-0.053,-0.106) rectangle (3.757,4.339);
+    \fill[white] (0.265,0.265) rectangle (3.44,3.969);
+    \fill (1.852,2.117) circle[radius=0.926];
+\end{tikzfadingfrompicture}
+\begin{tikzfadingfrompicture}[name=svgmask2]
+  \path[use as bounding box] (3.969,0.265) rectangle (7.408,3.969);
+  \clip (3.969,0.265) rectangle (7.408,3.969);
+  \fill[black] (3.969,0.265) rectangle (7.408,3.969);
+    \shade[shading=svgshade2, shading angle=-90] (3.969,0.265) rectangle (7.408,3.969);
+\end{tikzfadingfrompicture}
+\begin{tikzfadingfrompicture}[name=svgmask3]
+  \path[use as bounding box] (5.133,1.164) rectangle (7.038,3.069);
+  \clip (5.133,1.164) rectangle (7.038,3.069);
+  \fill[black] (5.133,1.164) rectangle (7.038,3.069);
+    \fill[c777777] (0,0) rectangle (11.642,4.233);
+\end{tikzfadingfrompicture}
+\begin{tikzfadingfrompicture}[name=svgmask4]
+  \path[use as bounding box] (7.594,-0.106) rectangle (11.721,4.339);
+  \clip (7.594,-0.106) rectangle (11.721,4.339);
+  \fill[black] (7.594,-0.106) rectangle (11.721,4.339);
+    \fill[white] (7.938,2.746) rectangle (11.377,3.969);
+    \fill[white] (7.938,0.265) rectangle (11.377,1.524);
+\end{tikzfadingfrompicture}
+\end{pgfinterruptboundingbox}
+  \useasboundingbox (0,0) rectangle (11.642,4.233);
+  \begin{scope}
+    \path[overlay, scope fading=svgmask1, fit fading=false, fading transform={shift={(1.852cm,2.117cm)}}] (0,0);
+    \fill[c1565C0] (0.265,0.265) rectangle (3.44,3.969);
+  \end{scope}
+  \begin{scope}
+    \path[overlay, scope fading=svgmask2, fit fading=false, fading transform={shift={(5.689cm,2.117cm)}}] (0,0);
+    \fill[cC62828] (3.969,0.265) rectangle (7.408,3.969);
+  \end{scope}
+  \begin{scope}
+    \path[overlay, scope fading=svgmask3, fit fading=false, fading transform={shift={(6.085cm,2.117cm)}}] (0,0);
+    \fill[c2E7D32] (6.085,2.117) circle[radius=0.794];
+  \end{scope}
+  \begin{scope}
+    \path[overlay, scope fading=svgmask4, fit fading=false, fading transform={shift={(9.657cm,2.117cm)}}] (0,0);
+    \fill[cEF6C00] (7.938,0.265) rectangle (11.377,3.969);
+    \fill[c6A1B9A] (9.657,2.117) circle[radius=1.323];
+  \end{scope}
+\end{tikzpicture}

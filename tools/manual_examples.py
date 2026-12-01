@@ -34,6 +34,15 @@ EXAMPLES = {
     # (un ejemplo hecho con el SVG de otro: NOMBRE=SVG)
     "transformed=shapes": ["--keep-canvas", "--rotate", "15", "--mirror", "horizontal", "--color-filter", "sepia"],
     "cmyk=styles": ["--keep-canvas", "--color-model", "cmyk", "--hue", "180"],
+    "patterns": ["--keep-canvas"],
+    "masks": ["--keep-canvas"],
+    "markers": ["--keep-canvas"],
+    "filters": ["--keep-canvas"],
+    "textpath": ["--keep-canvas"],
+    # (las deformaciones: el mismo SVG, deformado; sin --keep-canvas, el dibujo deformado entero)
+    "perspective=grid": ["--perspective", "0.4"],
+    "wave=grid": ["--wave", "0.06,0.5"],
+    "bulge=grid": ["--bulge", "0.6"],
 }
 
 

@@ -230,6 +230,23 @@ Figure~\ref{fig:text} shows them, and section~\ref{sec:text} the options.
 
 \VerbatimInput{manual/text.tikz}
 
+\index{text on a path}\index{textPath@\texttt{textPath}}\index{flowed text}%
+Text on a path (\verb|textPath|) follows its path, with the library
+\texttt{decorations.text}: where it starts (\verb|startOffset|, a length
+or a percentage) and how it is anchored (\verb|text-anchor|) become the
+indents and the alignment of the decoration. That library sets the letters
+one by one, and a LaTeX command among them must go in braces, or the
+decoration never ends; the program puts them there. Inkscape's flowed text
+(\verb|flowRoot|) becomes a node as wide as its frame (\verb|text width|),
+hung from the frame's top left corner, with its paragraphs, its spans and
+its alignment (\verb|text-align|); \LaTeX{} breaks the lines, so they
+seldom break where Inkscape broke them (figure~\ref{fig:textpath}).
+Inkscape's newer flowed text (SVG~2, \verb|shape-inside|) already places
+each of its lines, and is converted line by line.
+
+\example{textpath}{SVG (Inkscape)}{TikZ (\LaTeX)}{Text along an arc,
+  text centred on a wave, and flowed text in a frame.}
+
 \subsection{Gradients}
 
 \index{gradients}\index{shading}%
@@ -279,6 +296,69 @@ on curves use the library \texttt{bending}, so that they follow the curve
   and an open barb, and a triangle at the end of a curve.}
 
 \VerbatimInput{manual/arrows.tikz}
+
+\index{marker-mid@\texttt{marker-mid}}%
+A tip goes only at an end of an open path. The other markers (those in
+the middle of a path, \verb|marker-mid|, and those of closed paths, of
+paths of several parts, or of paths without a stroke) are drawn as shapes:
+the marker's content is placed at each vertex, with its reference point
+there, turned by the direction of the path (halfway between the direction
+in and the direction out, as SVG says; \verb|orient| may give a fixed
+angle instead), and in the colour of the line where the marker says
+\verb|context-stroke| (figure~\ref{fig:markers}).
+
+\example{markers}{SVG (Inkscape)}{TikZ (\LaTeX)}{Markers along paths: dots
+  at every vertex, chevrons that turn with a curve, squares on the corners
+  of a polygon, and a tip at the end.}
+
+\subsection{Patterns, masks, shadows and blurs}
+
+\index{patterns}\index{patterns.meta}%
+A pattern fill becomes a pattern of the library \texttt{patterns.meta},
+declared once before the picture: its tile is the content of the SVG's
+pattern, converted as the rest of the drawing is, with the size of the
+tile, the pattern's transform (\verb|patternTransform|, which may turn or
+slant it) and the point where the first tile starts, so the tiles fall
+where they fall in the SVG (figure~\ref{fig:patterns}). Patterns in the
+units of the box, patterns that take their content from another
+(\verb|href|) and patterns with a \verb|viewBox| are read too.
+\opt{patterns flat} fills with one colour instead.
+
+\example{patterns}{SVG (Inkscape)}{TikZ (\LaTeX)}{Patterns: hatching,
+  dots, a checkerboard, the same one turned, and a pattern in the units of
+  the box on a circle.}
+
+\index{masks}\index{fadings}%
+A mask becomes a fading of PGF, made from a picture of the mask's content
+in grey: each colour becomes the grey of its luminance, so white keeps
+what is masked and black hides it, and a gradient in the mask fades it
+out. The fading covers the mask's region (\verb|maskUnits|), and its
+content may be in the units of the box (\verb|maskContentUnits|)
+(figure~\ref{fig:masks}). The fading picture is declared inside the
+\verb|tikzpicture|: before it, the class \texttt{standalone} with its
+option \texttt{tikz} would make a page of it. \opt{masks ignore} leaves
+masks out.
+
+\example{masks}{SVG (Inkscape)}{TikZ (\LaTeX)}{Masks: a hole punched in a
+  square, a fading made by a gradient, a grey mask that makes a circle
+  translucent, and a mask in the units of the box on a group.}
+
+\index{shadows}\index{blur}\index{filters}%
+Of SVG's filters, those that make a shadow or a blur are drawn:
+\verb|feDropShadow|, and the chain Inkscape writes for its drop shadows
+(a flood, a blur, an offset, and the shape again on top), become a shadow
+under the shape, in its colour and opacity; a Gaussian blur alone becomes
+the shape blurred. TikZ doesn't blur; the program draws each shape as
+several layers of growing outline, from wide and faint to narrow and
+dense, whose opacities are those of the tail of a Gaussian, in a
+\verb|transparency group| (figure~\ref{fig:filters}). It is an
+approximation: close for shadows, softer at the edge of a blurred shape
+than inside it. Other filters are left out, with a warning, and
+\opt{filters ignore} leaves out all of them.
+
+\example{filters}{SVG (Inkscape)}{TikZ (\LaTeX)}{Shadows and blurs:
+  Inkscape's drop shadow on a card, a blue one to the left, a blurred
+  circle and a blurred line.}
 
 \subsection{Groups, clipping, repetitions and images}
 
@@ -333,6 +413,21 @@ command line (\texttt{py-svg2tikz-gui drawing.svg}).
 \item[The SVG is watched:] when another program saves it (Inkscape, for
   instance), the window reads it again, so a drawing can be changed there
   and its TikZ watched here.
+\item[Zoom and move] \index{zoom}both drawings: the wheel (or \key{+}
+  and \key{-}) zooms in and out around the pointer, a drag moves the
+  drawing, and a double click (or \key{0}) fits it again.
+\item[A click on the SVG] \index{id@\opt{id}}converts only the element
+  there: the innermost one with an id, framed in red, through the setting
+  \menu{Only the element with id} (the command line's \opt{id}).
+  \key{Esc}, or a click where nothing is, goes back to the whole drawing.
+  The element chosen is never kept with the defaults or the presets.
+\item[The code can be edited] \index{editing the code}by hand: the
+  preview then draws what was written, and saving and copying take it too.
+  A new conversion (a setting changed) replaces it; \menu{Back to the
+  converted code} does so at once.
+\item[\menu{File\then Convert a folder}] \index{folders}converts every SVG
+  of a folder with the settings in use, each to a \texttt{.tex} beside it,
+  and then says how many were converted and which could not be.
 \item[\menu{Settings\then Save as my defaults}] \index{configuration file}keeps the
   settings in the configuration file (section~\ref{sec:config}), which the
   command line reads too; \menu{Back to the usual values} forgets them in
@@ -435,6 +530,63 @@ circle.
   turned.}
 
 \VerbatimInput[lastline=8]{manual/cmyk.tikz}
+
+\index{distortions}\index{perspective}\index{wave}\index{bulge}%
+The transformations above keep straight lines straight. Three more don't,
+and come after them: \opt{perspective} \textit{F} narrows the top edge of
+the canvas by the part \textit{F} (from 0 to 0.95; a negative value
+narrows the bottom edge), as a drawing on the floor seen from in front;
+\opt{wave} \textit{A},\textit{L} bends the drawing in a wave
+\textit{A} times the height of the canvas high and \textit{L} times its
+width long (\textit{L} is 1 if left out); \opt{bulge} \textit{F}
+swells the middle of the drawing (a negative value pinches it), most at
+the centre and nothing at the edge of the ellipse that fits in the
+canvas. Each segment is cut into short pieces (at most a fortieth of the
+canvas's diagonal); the ends of each piece go through the distortion, and
+its control points through its derivative, so the curves keep their
+tangents and don't break at the joins (figure~\ref{fig:distortions}).
+Perspective keeps lines straight, and leaves them as lines; the others
+turn them into curves, so circles and rectangles are no longer recognised.
+Text is moved and turned with the drawing, but its letters are not
+distorted; images are only moved.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.32\linewidth}
+    \centering\resizebox{\linewidth}{!}{\input{manual/perspective.tikz}}\\[2pt]
+    \footnotesize\opt{perspective 0.4}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.32\linewidth}
+    \centering\resizebox{\linewidth}{!}{\input{manual/wave.tikz}}\\[2pt]
+    \footnotesize\opt{wave 0.06,0.5}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.32\linewidth}
+    \centering\resizebox{\linewidth}{!}{\input{manual/bulge.tikz}}\\[2pt]
+    \footnotesize\opt{bulge 0.6}
+  \end{minipage}
+  \caption{A grid with a circle, a rounded rectangle and a gradient,
+    distorted three ways.}
+  \label{fig:distortions}
+\end{figure}
+
+\section{Slides with Beamer}
+\label{sec:beamer}
+
+\index{Beamer}\index{overlays}\index{layers}%
+A drawing made in Inkscape with layers can be shown a layer at a time on
+Beamer's slides: with \opt{overlays accumulate}, the bottom layer is on
+every slide, the second from the second slide on, and so on
+(\verb|\only<2->{...}|); with \opt{overlays single}, each layer is on its
+own slide only (\verb|\only<2>|). A layer whose name ends in Beamer's
+slides between angle brackets, as \texttt{Arrows <3->}, keeps those. The
+picture is given the box of all its layers (\verb|\useasboundingbox|), so
+it doesn't move from one slide to the next. In a frame:
+
+\begin{Verbatim}
+\begin{frame}{How it works}
+  \input{figure.tex}   % py-svg2tikz figure.svg --overlays accumulate
+\end{frame}
+\end{Verbatim}
 
 \section{Simplifying}
 \label{sec:simplify}
@@ -661,17 +813,16 @@ code, warnings = convert(svg_bytes, options)
 What can't be converted is said in a warning, on the standard error
 (\texttt{-q} silences them), and the program draws what it can:
 \begin{itemize}
-\item masks and filters (blurs, shadows) are left out, and what they
-  affect is drawn without them;
-\item a pattern fill becomes a plain colour, that of the pattern;
-\item text on a path (\verb|textPath|) is set on a straight line, and
-  Inkscape's flowed text (\verb|flowRoot|) must first be converted to text
-  in Inkscape;
-\item a gradient on a stroke is drawn in one colour (and opaque, if its
-  opacity changes);
+\item filters other than shadows and blurs (turbulence, lighting,
+  displacement, colour matrices on their own\dots) are left out, and what
+  they affect is drawn without them;
+\item shadows and blurs are approximations (figure~\ref{fig:filters});
+\item a gradient or a pattern on a stroke is drawn in one colour (and
+  opaque, if its opacity changes);
 \item text or an image under a skew, or mirrored, is drawn without the
-  skew or the mirror;
-\item markers in the middle of a path (\verb|marker-mid|) are left out.
+  skew or the mirror, and the distortions move text and images without
+  distorting them;
+\item \verb|foreignObject| (HTML inside SVG) is left out.
 \end{itemize}
 
 \section{Troubleshooting}

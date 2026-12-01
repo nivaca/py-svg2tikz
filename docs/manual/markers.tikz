@@ -1,0 +1,37 @@
+\definecolor{c555555}{HTML}{555555}
+\definecolor{cC62828}{HTML}{C62828}
+\definecolor{c2E7D32}{HTML}{2E7D32}
+\definecolor{c333333}{HTML}{333333}
+\definecolor{c6A1B9A}{HTML}{6A1B9A}
+\definecolor{c1565C0}{HTML}{1565C0}
+\definecolor{cFFF3E0}{HTML}{FFF3E0}
+\begin{tikzpicture}[
+    line width=0.9pt,
+    miter limit=4,
+    shape1/.style={draw=c1565C0, fill=white},
+  ]
+  \useasboundingbox (0,0) rectangle (11.642,4.498);
+  \draw[c555555, {Circle[length=6.02pt, width=6pt, color=cC62828, fill=cC62828]}-{Circle[length=6.02pt, width=6pt, color=cC62828, fill=cC62828]}, shorten <=-3.01pt, shorten >=-3.01pt, line width=1.51pt] (0.529,0.794) -- (1.587,3.44) -- (2.646,1.323) -- (3.704,3.704)
+      -- (4.763,1.587);
+  \fill[cC62828] (1.587,3.44) circle[radius=0.106];
+  \fill[cC62828] (2.646,1.323) circle[radius=0.106];
+  \fill[cC62828] (3.704,3.704) circle[radius=0.106];
+  \draw[c2E7D32, -{Triangle[length=9.41pt, width=9.41pt, color=c333333, fill=c333333]}, shorten >=-0.94pt, line width=1.88pt] (5.292,0.794)
+      .. controls (5.821,3.969) and (7.938,3.969) .. (7.938,2.117)
+      .. controls (7.938,0.265) and (9.525,0.265) .. (10.583,3.44);
+  \draw[c2E7D32, line width=1.51pt] (8.043,2.196) -- (7.938,2.037) -- (7.832,2.196);
+  \draw[c6A1B9A, line width=1.51pt] (5.821,0.529) -- (6.879,0.529) -- (6.879,1.323);
+  \draw[c6A1B9A, line width=1.2pt] (6.774,0.544) -- (6.924,0.574) -- (6.894,0.424);
+  \filldraw[draw=c1565C0, fill=cFFF3E0, line width=1.51pt] (8.467,0.529) -- (9.525,1.587) -- (11.113,1.058) -- (10.583,0.265)
+      -- cycle;
+  \filldraw[shape1] (8.427,0.448) -- (8.386,0.569) -- (8.506,0.61) -- (8.547,0.49)
+      -- cycle;
+  \filldraw[shape1] (9.449,1.635) -- (9.572,1.664) -- (9.601,1.54) -- (9.478,1.511)
+      -- cycle;
+  \filldraw[shape1] (11.152,1.139) -- (11.193,1.019) -- (11.073,0.978) --
+      (11.032,1.098) -- cycle;
+  \filldraw[shape1] (10.667,0.233) -- (10.552,0.18) -- (10.499,0.296) --
+      (10.615,0.349) -- cycle;
+  \filldraw[shape1] (8.427,0.448) -- (8.386,0.569) -- (8.506,0.61) -- (8.547,0.49)
+      -- cycle;
+\end{tikzpicture}

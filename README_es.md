@@ -65,7 +65,10 @@ Qué convierte
   color, el tamaño y los superíndices dentro de una línea se escriben con
   órdenes de LaTeX. Los caracteres especiales de LaTeX se escapan, pero
   `$...$` queda como matemáticas. Con `--text path` las letras se dibujan
-  como contornos, con fontTools.
+  como contornos, con fontTools. El texto sobre un trazado (`textPath`)
+  sigue su trazado, con `decorations.text`; el texto fluido de Inkscape
+  (`flowRoot`) pasa a un nodo del ancho de su marco, donde LaTeX corta las
+  líneas.
 * **Degradados.** Los lineales y los radiales pasan a sombreados de PGF,
   declarados una vez, con las paradas en su lugar y el ángulo del
   degradado. Cuando la caja de una figura no puede contener su degradado
@@ -73,10 +76,26 @@ Qué convierte
   en diagonal), la figura recorta un rectángulo con las proporciones del
   degradado, y es ese rectángulo el que se sombrea. Las paradas de
   opacidad distinta pasan a un desvanecido de PGF, y lo de detrás se ve.
+* **Patrones.** Un relleno con patrón pasa a un patrón de TikZ
+  (`patterns.meta`) cuyo mosaico es el contenido del patrón, convertido
+  como lo demás, con su tamaño, su transformación y el lugar donde empieza
+  el primer mosaico.
 * **Marcadores.** Las puntas de flecha pasan a puntas de arrows.meta
   (`Latex`, `Stealth`, `Triangle`, `Straight Barb`, `Circle`, `Square`,
   `Bar`, `Kite`), con el tamaño, la dirección, el color y lo que
-  sobresalen del trazado.
+  sobresalen del trazado. Los marcadores en medio de un trazado
+  (`marker-mid`), y los de trazados cerrados, se dibujan como figuras en
+  cada vértice, girados como va el trazado, con `context-stroke`.
+* **Máscaras.** Una máscara pasa a una atenuación (fading) de TikZ: su
+  contenido, en el gris de la luminancia de cada color, atenúa el elemento
+  enmascarado (un agujero en una figura, un degradado que la desvanece).
+* **Sombras y desenfoques.** `feDropShadow`, y la sombra que escribe
+  Inkscape (relleno, desenfoque, desplazamiento), pasan a una sombra bajo
+  la figura; un desenfoque gaussiano, a la figura desenfocada. TikZ no
+  desenfoca, así que las dos se dibujan en capas de contorno creciente
+  cuyas opacidades siguen la cola de una gaussiana: una aproximación,
+  cercana en los tamaños que suelen tener las sombras. Los demás filtros
+  se dejan fuera, con un aviso.
 * **Recortes y grupos.** `clip-path` pasa a un scope con `\clip`; la
   opacidad de un grupo, a un `transparency group`. Los grupos sin una ni
   otra no se escriben como scope (sus transformaciones ya están en las
@@ -87,10 +106,17 @@ Qué convierte
 * **Imágenes.** Las PNG y JPEG, incrustadas o no, pasan a nodos con
   `\includegraphics`; las incrustadas se escriben junto a la salida.
 
-Las máscaras, los filtros, los patrones, `textPath` y el texto fluido de
-Inkscape no se convierten: el programa lo avisa y dibuja lo que puede (un
-patrón como un color, el texto sobre un trazado en línea recta). Un
-degradado en un trazo se dibuja de un solo color.
+* **Diapositivas.** Con `--overlays`, cada capa de Inkscape se ve en sus
+  propias diapositivas de Beamer (`\only<2->`), desde la capa de abajo;
+  una capa con un nombre como `Flechas <3->` dice sus diapositivas.
+* **Deformaciones.** Además de reflejar, girar, inclinar y estirar el
+  dibujo entero, `--perspective`, `--wave` y `--bulge` lo deforman: cada
+  segmento se corta en Béziers cortas que siguen la deformación, con sus
+  tangentes.
+
+Los filtros que no son sombras ni desenfoques se dejan fuera, con un
+aviso, y también `foreignObject`. Un degradado o un patrón en un trazo se
+dibuja de un solo color.
 
 La ventana
 ----------
@@ -105,6 +131,14 @@ corregirse en Inkscape y mirarse aquí. El código puede copiarse o
 guardarse; **Ajustes > Guardar como mis valores** guarda los ajustes en el
 archivo de configuración que lee también la línea de órdenes. La ventana
 está en inglés o en español (**Ajustes > Idioma**).
+
+Los dos dibujos se acercan y alejan con la rueda, se mueven
+arrastrándolos y vuelven a ajustarse con un doble clic. Un clic en el SVG
+convierte solo el elemento que hay ahí (queda enmarcado en rojo; **Esc**
+vuelve al dibujo entero). El código se puede editar a mano, y la vista
+previa sigue lo editado; guardar y copiar también lo toman. **Archivo >
+Convertir una carpeta** convierte cada SVG de una carpeta con los ajustes
+en uso, cada uno en un `.tex` a su lado.
 
 ![La ventana](docs/img/window_es.png)
 
@@ -188,7 +222,10 @@ py-svg2tikz`):
   `--no-shapes`, `--tolerance`,
   `--no-styles`, `--style-threshold N`, `--no-hoist`, `--colors
   smart|inline`, `--gradients shade|flat|ignore`, `--markers
-  arrows|ignore`, `--no-pics`.
+  arrows|ignore`, `--patterns tile|flat`, `--masks fade|ignore`,
+  `--filters approximate|ignore`, `--no-pics`, `--overlays
+  none|accumulate|single` (las capas de Inkscape como diapositivas de
+  Beamer).
 * **Colores**: `--color-model HTML|rgb|RGB|cmyk|gray`, `--color-filter
   none|grayscale|sepia|invert|monochrome`, `--brightness`, `--contrast`,
   `--saturation`, `--hue GRADOS`, `--replace-color DE=A` (todos los colores
@@ -196,7 +233,10 @@ py-svg2tikz`):
 * **Transformaciones** (del dibujo entero, antes de reconocer figuras):
   `--mirror horizontal|vertical|both`, `--rotate GRADOS`, `--skew-x`,
   `--skew-y`, `--stretch-x`, `--stretch-y`, `--transform LISTA` (cualquier
-  lista de transformaciones de SVG).
+  lista de transformaciones de SVG); y, después de esas, `--perspective F`
+  (el borde de arriba, estrechado en F; negativo, el de abajo), `--wave
+  A[,L]` (una onda de A veces la altura de alto y L veces el ancho de
+  largo) y `--bulge F` (el centro, agrandado; negativo, encogido).
 * **Texto**: `--unicode latex|keep` (letras griegas y símbolos como
   órdenes de LaTeX, o como están), `--text node|path|ignore`, `--texmode math|escape|raw`,
   `--texmode-attribute NOMBRE` (un atributo, como `data-texmode`, que fija
@@ -312,11 +352,15 @@ Pruebas
 uv run python tools/test.py
 ```
 
-corre las 287 pruebas, cada archivo en un proceso propio, todos a la vez.
+corre las 330 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
-elemento y opción de la conversión, la línea de órdenes y las herramientas
-de publicación; cada SVG de `tests/data/` se convierte con tres niveles de
-simplificación y, si está LuaLaTeX, se compila.
+elemento y opción de la conversión, la línea de órdenes, la ventana y las
+herramientas de publicación; cada SVG de `tests/data/` se convierte con
+tres niveles de simplificación y, si está LuaLaTeX, se compila. Si están
+Inkscape (o rsvg-convert), LuaLaTeX e ImageMagick, cada dibujo de
+`examples/` y `tests/data/` se dibuja además dos veces, como SVG y como
+TikZ, y la diferencia entre las dos imágenes no puede crecer más allá del
+valor guardado en `tests/data/visual-baseline.toml` (`tools/visual.py`).
 
 Firmas
 ------
