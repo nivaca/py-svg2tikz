@@ -36,6 +36,7 @@ INHERITED = {
     "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "font-family", "font-size",
     "font-weight", "font-style", "text-anchor", "dominant-baseline", "visibility", "color", "marker-start",
     "marker-mid", "marker-end", "clip-rule", "letter-spacing", "xml:space", "white-space", "text-decoration",
+    "text-align",
 }
 PROPERTIES = INHERITED | {
     "opacity", "clip-path", "mask", "filter", "display", "stop-color", "stop-opacity", "baseline-shift",
@@ -351,8 +352,7 @@ class Reader:
                 for child in el:
                     items.extend(self.render(child, m, style, here))
             elif tag == "flowRoot":
-                self.warn("Inkscape flowed text (flowRoot) is not supported: convert it to text first")
-                items = []
+                items = self.render_flow(el, m, style, here)
             else:
                 if tag and not force:
                     self.warn(f"element <{tag}> not supported, left out")
@@ -996,6 +996,35 @@ class Reader:
         from .text import TextBuilder
 
         return TextBuilder(self, el, m, style, chain).items()
+
+    def render_flow(self, el, m: Matrix, style: dict, chain: list) -> list[Item]:
+        """Inkscape's flowed text (flowRoot): a node as wide as its region, with its paragraphs."""
+        if self.o.text == "ignore":
+            return []
+        from .text import TextBuilder
+
+        region = None
+        for reg in el:
+            if local(reg.tag) != "flowRegion":
+                continue
+            for shape in reg.iter():
+                tag = local(shape.tag)
+                if tag in SHAPES:
+                    subs = transform_subpaths(self.shape_subpaths(shape, tag),
+                                              pathdata.parse_transform(shape.get("transform")))
+                    region = subpaths_bbox(subs)
+                    break
+            break
+        if region is None:
+            self.warn("flowed text without a region is left out")
+            return []
+        paras = []
+        for c in el:
+            if local(c.tag) == "flowPara":
+                paras.append(c)
+            elif local(c.tag) == "flowDiv":
+                paras.extend(p for p in c if local(p.tag) == "flowPara")
+        return TextBuilder(self, el, m, style, chain).flow(region, paras)
 
     # ----------------------------------------------------------------- imágenes
 

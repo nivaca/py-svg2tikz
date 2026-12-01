@@ -98,6 +98,9 @@ def is_italic(style: dict) -> bool:
     return style.get("font-style", "normal").strip().lower() in ("italic", "oblique")
 
 
+PAR = "\u2029"  # separa los párrafos del texto fluido
+
+
 class TextBuilder:
     """Turns one <text> element into items."""
 
@@ -126,6 +129,22 @@ class TextBuilder:
             out.extend(self.chunk_items(chunk))
         return out
 
+    def flow(self, region, paras) -> list:
+        """Flowed text: one chunk, at the top left corner of REGION (user space), as wide as it, with PARAS."""
+        x0, y0, x1, y1 = region
+        self.chunks = [{"pos": (x0, y0), "style": self.style, "runs": [], "flow": (x1 - x0)}]
+        chain = self.chain + [self.r.chain_entry(self.el)]
+        first = True
+        for para in paras:
+            cs = self.r.compute_style(para, self.style, chain)
+            if not "".join(para.itertext()).strip():
+                continue
+            if not first:
+                self.chunks[-1]["runs"].append((PAR, cs))
+            first = False
+            self.walk(para, cs, chain + [self.r.chain_entry(para)])
+        return self.chunk_items(self.chunks[0])
+
     def new_chunk(self, style: dict):
         self.chunks.append({"pos": (self.x, self.y), "style": style, "runs": []})
 
@@ -138,7 +157,7 @@ class TextBuilder:
                     self.chunks[-1]["runs"].append((child.tail, style))
                 continue
             tag = child.tag.rsplit("}", 1)[-1]
-            if tag in ("tspan", "a", "textPath"):
+            if tag in ("tspan", "a", "textPath", "flowSpan"):
                 cs = self.r.compute_style(child, style, chain)
                 if cs.get("display") == "none":
                     pass
@@ -200,8 +219,8 @@ class TextBuilder:
         color, opacity = self.color(base)
         if color is None:
             return []
-        if o.text == "path" and chunk.get("path"):
-            r.warn("text on a path is set as text, not as outlines")
+        if o.text == "path" and (chunk.get("path") or chunk.get("flow")):
+            r.warn("text on a path, or flowed, is set as text, not as outlines")
         elif o.text == "path":
             from . import fonts
 
@@ -227,6 +246,14 @@ class TextBuilder:
                         bold=is_bold(base), italic=is_italic(base), color=color,
                         opacity=opacity * float_or(base.get("fill-opacity"), 1.0))
         item.mode = self.mode()
+        if chunk.get("flow"):
+            # Texto fluido: un nodo del ancho de la región, colgado de su esquina de arriba a la izquierda
+            item.width = chunk["flow"] * m.scale
+            item.baseline, item.anchor = "top", "start"
+            item.rotation = rotation if abs(rotation) > 0.005 else 0.0
+            align = base.get("text-align", "") or {"middle": "center", "end": "end"}.get(anchor, "start")
+            item.align = {"center": "center", "end": "right", "right": "right",
+                          "justify": "justify"}.get(align, "left")
         if chunk.get("path"):
             from .geometry import sample, transform_subpaths
 
@@ -247,6 +274,14 @@ class TextBuilder:
         elif baseline in ("hanging", "text-before-edge", "text-top"):
             item.baseline = "top"
         for text, st in runs:
+            if PAR in text:
+                # (los saltos de párrafo, aparte)
+                for k, piece in enumerate(text.split(PAR)):
+                    if k:
+                        item.runs.append(TextRun("", par=True))
+                    if piece:
+                        item.runs.append(TextRun(piece))
+                continue
             run = TextRun(text)
             if is_bold(st) != item.bold:
                 run.bold = is_bold(st)
@@ -327,7 +362,8 @@ class TextBuilder:
 
 
 def _same(a: TextRun, b: TextRun) -> bool:
-    return (a.bold, a.italic, a.size, a.color, a.shift) == (b.bold, b.italic, b.size, b.color, b.shift)
+    return (not a.par and not b.par
+            and (a.bold, a.italic, a.size, a.color, a.shift) == (b.bold, b.italic, b.size, b.color, b.shift))
 
 
 def float_or(text, default: float) -> float:

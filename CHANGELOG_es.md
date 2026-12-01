@@ -40,6 +40,10 @@ fuente, ZIP y RPM, están en
   desenfoca, así que un desenfoque se hace con capas de contorno creciente
   cuyas opacidades siguen la cola de una gaussiana. Los demás filtros se
   dejan fuera, con un aviso (`--filters ignore` los deja fuera todos).
+- El texto fluido de Inkscape (`flowRoot`) pasa a un nodo del ancho de su
+  región (`text width`), colgado de su esquina de arriba a la izquierda,
+  con sus párrafos, sus tramos y su alineación (`text-align`); LaTeX corta
+  las líneas.
 
 ## 0.3.0 (2026-11-30)
 

@@ -757,10 +757,15 @@ class Writer:
         extra = []
         if abs(t.rotation) > 0.005:
             extra.append(f"rotate={fmt(t.rotation, 2)}")
+        if t.width:
+            # Texto fluido: LaTeX corta las líneas, en el ancho de la región
+            opts += [f"text width={self.n(t.width)}{self.o.unit}", f"align={t.align}"]
         font = self.font(t.size, t.family, t.bold, t.italic)
         return Cmd("node", opts=opts, extra=extra, body=f"at {self.coord(t.pos)} {{{body}}};", font=font)
 
     def run(self, r: TextRun, t: TextItem) -> str:
+        if r.par:
+            return "\\par "
         text = latex_escape(r.text, t.mode or self.o.text_mode, self.o.unicode)
         if r.shift:
             if self.o.subsup == "math":

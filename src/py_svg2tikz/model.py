@@ -141,6 +141,7 @@ class TextRun:
     size: float | None = None  # pt, si difiere del nodo
     color: Color | None = None
     shift: str = ""  # "super" o "sub"
+    par: bool = False  # un salto de párrafo (texto fluido)
 
 
 @dataclass
@@ -159,6 +160,8 @@ class TextItem(Item):
     mode: str = ""  # modo del texto, si un atributo lo cambia (--texmode-attribute)
     path: list[SubPath] | None = None  # texto sobre un trazado (textPath), en el espacio de salida
     start: float = 0.0  # dónde empieza (o se centra, o acaba) sobre el trazado, en unidades de salida
+    width: float | None = None  # texto fluido: el ancho de su región, en unidades de salida
+    align: str = "left"  # texto fluido: left, center, right, justify
 
     def translated(self, dx, dy):
         self.pos = (self.pos[0] + dx, self.pos[1] + dy)

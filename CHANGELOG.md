@@ -36,6 +36,9 @@ source packages, ZIPs and RPMs, are on
   shape blurred. TikZ doesn't blur, so a blur is made of layers of growing
   outline whose opacities follow a Gaussian's tail. Other filters are left
   out, with a warning (`--filters ignore` leaves out all).
+- Inkscape's flowed text (`flowRoot`) becomes a node as wide as its region
+  (`text width`), hung from its top left corner, with its paragraphs, its
+  spans and its alignment (`text-align`); LaTeX breaks the lines.
 
 ## 0.3.0 (2026-11-30)
 

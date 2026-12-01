@@ -490,3 +490,13 @@ def test_shadows_and_blurs_become_layers():
              '<rect width="10" height="10" filter="url(#t)"/>')
     assert any("filters other than" in w for w in tikz_warn(other)[1])
     assert "transparency group" not in tikz(shadow, filters="ignore")
+
+
+def test_flowed_text_becomes_a_node_with_a_width():
+    body = ('<flowRoot style="font-size:12px;text-align:center"><flowRegion><rect x="10" y="20" width="100" '
+            'height="50"/></flowRegion><flowPara>One <flowSpan style="font-weight:bold">two</flowSpan></flowPara>'
+            '<flowPara/><flowPara>three</flowPara></flowRoot>')
+    out, warnings = tikz_warn(body)
+    assert "anchor=north west" in out and "text width=2.646cm, align=center" in out
+    assert "One {\\bfseries two}\\par three" in out
+    assert not warnings
