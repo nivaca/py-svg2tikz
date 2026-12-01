@@ -52,6 +52,7 @@
 "tests/data/svg2tikz/transforms/nodes_and_transform.svg" = 0.0020
 "tests/data/svg2tikz/transforms/transform.svg" = 0.0235
 "tests/data/svg2tikz/transforms/transform_composed.svg" = 0.0176
+"tests/data/textpath.svg" = 0.0019
 "examples/11-generative.svg --simplify high" = 0.0228
 "examples/12-traced.svg --simplify high --despeckle 1%" = 0.0286
 "docs/manual/simplify.svg --simplify medium" = 0.0076

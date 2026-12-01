@@ -144,7 +144,17 @@ class TextBuilder:
                     pass
                 else:
                     if tag == "textPath":
-                        self.r.warn("text on a path (textPath) is set on a straight line")
+                        path = self.text_path(child)
+                        if path is not None:
+                            # Un trozo aparte, sobre el trazado; lo que sigue, otro
+                            self.chunks.append({"pos": path[0].start, "style": cs, "runs": [], "path": path,
+                                                "offset": child.get("startOffset", "0")})
+                            self.walk(child, cs, chain + [self.r.chain_entry(child)])
+                            self.new_chunk(style)
+                            if child.tail:
+                                self.chunks[-1]["runs"].append((child.tail, style))
+                            continue
+                        self.r.warn("text on a path whose path is missing is set on a straight line")
                     xs, ys = numbers(child.get("x")), numbers(child.get("y"))
                     dx, dy = numbers(child.get("dx")), numbers(child.get("dy"))
                     if xs or ys:
@@ -157,6 +167,21 @@ class TextBuilder:
                     self.walk(child, cs, chain + [self.r.chain_entry(child)])
             if child.tail:
                 self.chunks[-1]["runs"].append((child.tail, style))
+
+    def text_path(self, el):
+        """The path a textPath follows, in the text's user space, or None."""
+        from . import pathdata
+        from .document import href, local, url_id
+        from .geometry import transform_subpaths
+
+        target = self.r.ids.get(url_id(href(el)) or "")
+        if target is None:
+            return None
+        tag = local(target.tag)
+        subs = self.r.shape_subpaths(target, tag)
+        if not subs:
+            return None
+        return transform_subpaths(subs, pathdata.parse_transform(target.get("transform")))
 
     # ------------------------------------------------------------- un trozo
 
@@ -175,7 +200,9 @@ class TextBuilder:
         color, opacity = self.color(base)
         if color is None:
             return []
-        if o.text == "path":
+        if o.text == "path" and chunk.get("path"):
+            r.warn("text on a path is set as text, not as outlines")
+        elif o.text == "path":
             from . import fonts
 
             item = fonts.outline_chunk(self, chunk["pos"], runs, base)
@@ -200,6 +227,20 @@ class TextBuilder:
                         bold=is_bold(base), italic=is_italic(base), color=color,
                         opacity=opacity * float_or(base.get("fill-opacity"), 1.0))
         item.mode = self.mode()
+        if chunk.get("path"):
+            from .geometry import sample, transform_subpaths
+
+            item.path = transform_subpaths(chunk["path"], m)
+            item.pos = item.path[0].start
+            total = sum(math.dist(a, b) for sp in item.path for pts in [sample(sp, 16)]
+                        for a, b in zip(pts, pts[1:]))
+            off = str(chunk.get("offset") or "0").strip()
+            if off.endswith("%"):
+                item.start = float_or(off[:-1], 0.0) / 100 * total
+            else:
+                from .units import length
+
+                item.start = (length(off, 0.0) or 0.0) * m.scale
         baseline = base.get("dominant-baseline") or base.get("alignment-baseline") or ""
         if baseline in ("middle", "central"):
             item.baseline = "mid"

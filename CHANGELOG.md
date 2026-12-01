@@ -26,6 +26,10 @@ source packages, ZIPs and RPMs, are on
   marker's content is placed at each vertex, turned as the path goes
   (`orient`, `auto-start-reverse`), with `context-stroke` and `context-fill`.
   Tips at the ends of open paths stay arrow tips.
+- Text on a path (`textPath`, with `href` or `xlink:href`, `startOffset`
+  and `text-anchor`) follows its path, with TikZ's `decorations.text`,
+  instead of being set on a straight line. Each LaTeX command in it goes
+  in braces, without which the decoration never ends.
 
 ## 0.3.0 (2026-11-30)
 

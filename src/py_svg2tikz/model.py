@@ -157,12 +157,18 @@ class TextItem(Item):
     opacity: float = 1.0
     baseline: str = "base"  # base, mid, top (dominant-baseline)
     mode: str = ""  # modo del texto, si un atributo lo cambia (--texmode-attribute)
+    path: list[SubPath] | None = None  # texto sobre un trazado (textPath), en el espacio de salida
+    start: float = 0.0  # dónde empieza (o se centra, o acaba) sobre el trazado, en unidades de salida
 
     def translated(self, dx, dy):
         self.pos = (self.pos[0] + dx, self.pos[1] + dy)
+        if self.path:
+            self.path = transform_subpaths(self.path, translate(dx, dy))
         return self
 
     def bbox(self):
+        if self.path:
+            return subpaths_bbox(self.path)
         # Solo el punto de anclaje: el tamaño del texto lo sabe LaTeX
         return (self.pos[0], self.pos[1], self.pos[0], self.pos[1])
 

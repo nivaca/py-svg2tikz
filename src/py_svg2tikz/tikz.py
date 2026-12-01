@@ -702,7 +702,41 @@ class Writer:
             parts.append(r"\itshape")
         return "".join(parts)
 
+    def text_path_cmd(self, t: TextItem) -> Cmd | None:
+        """Text on a path: decorations.text, with the letters one by one (a command in braces, or it loops)."""
+        from .geometry import sample
+
+        chars = []
+        for r in t.runs:
+            for ch in r.text:
+                e = latex_escape(ch, "escape", self.o.unicode)
+                chars.append(e if e == ch and ch != "~" else "{" + e + "}")
+        text = "".join(chars).strip()
+        if not text:
+            return None
+        u = self.o.unit
+        total = sum(math.dist(a, b) for sp in t.path for pts in [sample(sp, 16)] for a, b in zip(pts, pts[1:]))
+        s = max(0.0, min(t.start, total))
+        if t.anchor == "middle":
+            left, right = max(0.0, 2 * s - total), max(0.0, total - 2 * s)
+            align = f"center, left indent={self.n(left)}{u}, right indent={self.n(right)}{u}"
+        elif t.anchor == "end":
+            align = f"right, right indent={self.n(total - s)}{u}"
+        else:
+            align = f"left, left indent={self.n(s)}{u}"
+        font = self.font(t.size, t.family, t.bold, t.italic) if self.o.font_size != "none" or t.family else ""
+        deco = ["text along path", f"text align={{{align}}}"]
+        color = self.fx(t.color) if t.color is not None else None
+        if color is not None and color != BLACK:
+            deco.append(f"text color={self.color(color)}")
+        deco.append(f"text={{|{font}|{text}}}" if font else f"text={{{text}}}")
+        self.libraries.add("decorations.text")
+        body = self.path_body(t.path, None)
+        return Cmd("path", opts=["decorate", f"decoration={{{', '.join(deco)}}}"], body=body)
+
     def text_cmd(self, t: TextItem) -> Cmd | None:
+        if t.path:
+            return self.text_path_cmd(t)
         body = "".join(self.run(r, t) for r in t.runs)
         if not body.strip():
             return None

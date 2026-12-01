@@ -29,6 +29,10 @@ fuente, ZIP y RPM, están en
   (`orient`, `auto-start-reverse`), con `context-stroke` y `context-fill`.
   Las puntas en los extremos de los trazados abiertos siguen siendo puntas
   de flecha.
+- El texto sobre un trazado (`textPath`, con `href` o `xlink:href`,
+  `startOffset` y `text-anchor`) sigue su trazado, con `decorations.text`
+  de TikZ, en lugar de ponerse en una recta. Cada orden de LaTeX va entre
+  llaves, sin las cuales la decoración no acaba nunca.
 
 ## 0.3.0 (2026-11-30)
 

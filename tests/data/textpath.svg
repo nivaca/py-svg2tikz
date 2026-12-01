@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="440" height="200" viewBox="0 0 440 200">
+  <title>Text on paths: along an arc, centred on a wave, at the end of a line, with special characters</title>
+  <defs>
+    <path id="arc" d="M20,170 A110,110 0 0 1 240,170"/>
+    <path id="wave" d="M250,100 C290,40 330,160 370,100 S420,60 430,100"/>
+  </defs>
+  <use href="#arc" fill="none" stroke="#bbb"/>
+  <use href="#wave" fill="none" stroke="#bbb"/>
+  <text font-family="sans-serif" font-size="18" fill="#1565c0"><textPath href="#arc" startOffset="8">Around the arch, 50% &amp; more</textPath></text>
+  <text font-family="serif" font-size="16" fill="#c62828" text-anchor="middle"><textPath xlink:href="#wave" startOffset="50%">a wave of letters</textPath></text>
+  <path id="line" d="M260,180 L430,180" stroke="#bbb"/>
+  <text font-size="14" text-anchor="end"><textPath href="#line" startOffset="100%">{ends} here</textPath></text>
+</svg>

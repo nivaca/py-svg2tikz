@@ -454,3 +454,15 @@ def test_markers_turn_with_the_path_and_take_its_stroke():
             '<path d="M0,0 L4,2 L0,4" fill="none" stroke="context-stroke"/></marker></defs>'
             '<path d="M0,0 L50,0 L50,50" fill="none" stroke="blue" marker-mid="url(#c)"/>')
     assert tikz(body).count("blue") >= 2
+
+
+def test_text_on_a_path():
+    body = ('<defs><path id="p" d="M0,50 L100,50"/></defs>'
+            '<text font-size="10" text-anchor="middle"><textPath href="#p" startOffset="50%">a&amp;b {c}</textPath>'
+            '</text>')
+    out, warnings = tikz_warn(body)
+    assert "decoration={text along path" in out and "\\usetikzlibrary" not in out
+    # Centrado a la mitad: sin sangrías; las órdenes, entre llaves (sin ellas decorations.text no acaba)
+    assert "text align={center, left indent=0cm, right indent=0cm}" in out
+    assert "text={|\\fontsize" in out and "|a{\\&}b {\\{}c{\\}}}" in out
+    assert not any("textPath" in w or "straight line" in w for w in warnings)
