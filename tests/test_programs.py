@@ -43,7 +43,7 @@ def test_the_programs_table_doesnt_disturb_the_options(home, capsys):
     programs.save({"inkscape": "/opt/inkscape"})
     data = settings.read()
     assert data["unit"] == "mm" and data["gui"]["interface"] == "es" and data["programs"]["inkscape"] == "/opt/inkscape"
-    # La línea de órdenes no la toma por una opción, y olvidar los valores propios la conserva
+    # La línea de comandos no la toma por una opción, y olvidar los valores propios la conserva
     svg = home / "a.svg"
     svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><rect width="5" height="5"/></svg>')
     assert main([str(svg), "--no-header", "-q"]) == 0 and "x=1mm" in capsys.readouterr().out

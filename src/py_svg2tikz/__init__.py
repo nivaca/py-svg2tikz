@@ -1,7 +1,7 @@
 """py-svg2tikz: convierte dibujos SVG en código de TikZ para LaTeX.
 
 La función convert() hace la conversión entera: lee el SVG (document.py), lo pasa al modelo intermedio y lo escribe
-como TikZ (tikz.py). La línea de órdenes está en cli.py.
+como TikZ (tikz.py). La línea de comandos está en cli.py.
 """
 
 __version__ = "0.5.1"

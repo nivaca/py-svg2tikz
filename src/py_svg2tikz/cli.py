@@ -1,4 +1,4 @@
-"""La línea de órdenes de py-svg2tikz.
+"""La línea de comandos de py-svg2tikz.
 
 Convierte uno o varios SVG (o SVGZ) en TikZ: a la salida estándar, a un archivo (-o) o, con varios archivos, a un
 .tex junto a cada uno (o en la carpeta de -d). Los avisos (lo que no se pudo convertir del todo) van a la salida de

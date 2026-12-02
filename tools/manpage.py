@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hace la página de manual de py-svg2tikz con la ayuda de su línea de órdenes:
+"""Hace la página de manual de py-svg2tikz con la ayuda de su línea de comandos:
 
     uv run python tools/manpage.py [--check]
 

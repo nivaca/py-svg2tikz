@@ -2,7 +2,7 @@
 
 Cada fila muestra en gris dónde se halló el programa (en el PATH, completado por searchpath.py) o que no se halló; un
 campo vacío usa ese, y una ruta, la escrita. «Buscar otra vez» pregunta de nuevo a los intérpretes de órdenes por su
-PATH. Lo elegido va a la tabla [programs] del archivo de configuración, que también lee la línea de órdenes.
+PATH. Lo elegido va a la tabla [programs] del archivo de configuración, que también lee la línea de comandos.
 """
 
 from __future__ import annotations

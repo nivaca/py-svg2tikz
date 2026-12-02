@@ -41,7 +41,7 @@
 \noindent
 \index{tikz@TikZ}\index{svg@SVG}%
 \prog{} convierte dibujos SVG en código TikZ para \LaTeX. Funciona en la
-línea de órdenes, y tiene también una ventana (sección~\ref{sec:window}) y procura escribir el código que alguien escribiría a
+línea de comandos, y tiene también una ventana (sección~\ref{sec:window}) y procura escribir el código que alguien escribiría a
 mano: un rectángulo del SVG pasa a ser un \verb|rectangle|, un círculo un
 \verb|circle|, un arco un \verb|arc|, el texto un \verb|\node|, y las
 opciones que se repiten se vuelven estilos con nombre. El resultado puede
@@ -411,7 +411,7 @@ nodo. Una imagen incrustada en el SVG se escribe junto a la salida, como
 (figura~\ref{fig:window}). Necesita PySide6: el \texttt{python3-pyside6}
 de Fedora, o \texttt{pipx install "py-svg2tikz[gui]"}. Un SVG se abre con
 \menu{Archivo\then Abrir…}, soltándolo sobre la ventana o dándolo en la
-línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
+línea de comandos (\texttt{py-svg2tikz-gui dibujo.svg}).
 
 \begin{figure}[htbp]
   \centering
@@ -422,7 +422,7 @@ línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
 \end{figure}
 
 \begin{description}
-\item[Los ajustes] de la izquierda son las opciones de la línea de órdenes,
+\item[Los ajustes] de la izquierda son las opciones de la línea de comandos,
   agrupadas como en este manual, cada una con una explicación breve
   cuando el ratón se posa sobre ella. Cada cambio vuelve a convertir el
   SVG. Un clic en el título de un grupo lo abre o lo cierra, y la ventana
@@ -447,7 +447,7 @@ línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
   dibujo, y un doble clic (o \key{0}) lo vuelve a ajustar.
 \item[Un clic en el SVG] \index{id@\opt{id}}convierte solo el elemento que
   hay ahí: el más interno que tenga id, enmarcado en rojo, con el ajuste
-  \menu{Solo el elemento con el id} (el \opt{id} de la línea de órdenes).
+  \menu{Solo el elemento con el id} (el \opt{id} de la línea de comandos).
   \key{Esc}, o un clic donde no hay nada, vuelve al dibujo entero. El
   elemento elegido nunca se guarda con los valores propios ni en los
   conjuntos de ajustes.
@@ -472,7 +472,7 @@ línea de órdenes (\texttt{py-svg2tikz-gui dibujo.svg}).
   \opt{check}.
 \item[\menu{Ajustes\then Guardar como mis valores}] \index{archivo de configuracion@archivo de configuración}guarda
   los ajustes en el archivo de configuración (sección~\ref{sec:config}),
-  que lee también la línea de órdenes; \menu{Volver a los valores
+  que lee también la línea de comandos; \menu{Volver a los valores
   habituales} los olvida en la ventana. \menu{Ajustes\then Idioma} muestra
   la ventana en inglés o en español.
 \end{description}
@@ -836,7 +836,7 @@ font-size = "latex"
 no-comments = true
 picture-options = "font=\\small"
 \end{verbatim}
-Las opciones de la línea de órdenes van antes que las del archivo.
+Las opciones de la línea de comandos van antes que las del archivo.
 \opt{no-config} no lee ningún archivo. Una clave que no es una opción, o un
 valor que no le corresponde, detienen el programa con un mensaje que dice
 cuál.
@@ -858,7 +858,7 @@ como un archivo del mismo tipo en
 \nolinkurl{~/.config/py-svg2tikz/presets/}, cuya primera línea de
 comentario dice para qué sirve. Un conjunto toma el lugar de los valores
 guardados; las opciones que no nombra quedan con su valor habitual. Varios
-se aplican uno tras otro, y la línea de órdenes va por encima de todos:
+se aplican uno tras otro, y la línea de comandos va por encima de todos:
 \begin{verbatim}
 py-svg2tikz --save-preset diapos --unit mm --simplify low
 py-svg2tikz dibujo.svg --preset diapos

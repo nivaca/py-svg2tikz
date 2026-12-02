@@ -2,7 +2,7 @@
 
 ## Análisis
 
-py-svg2tikz convierte dibujos SVG en código TikZ para LaTeX. Es un programa de línea de órdenes, escrito por
+py-svg2tikz convierte dibujos SVG en código TikZ para LaTeX. Es un programa de línea de comandos, escrito por
 Nicolas Vaughan en noviembre de 2026, profesor asociado de Literatura en la Facultad de Artes y Humanidades de la
 Universidad de los Andes.
 
@@ -52,14 +52,14 @@ Los módulos menores: `geometry.py` (matrices, segmentos, arcos), `pathdata.py` 
 `css.py` (hojas de estilo), `colors.py` (colores y sus nombres para xcolor), `text.py` (texto y escapes de LaTeX),
 `fonts.py` (contornos de letras con fontTools), `filters.py` (sombras y desenfoques), `distort.py` (deformaciones),
 `pick.py` (qué elemento hay en un punto), `programs.py` y `searchpath.py` (dónde están los programas de fuera),
-`options.py` y `cli.py` (la línea de órdenes). `tikz2svg.py` hace la conversión al revés: TikZ es un lenguaje de
+`options.py` y `cli.py` (la línea de comandos). `tikz2svg.py` hace la conversión al revés: TikZ es un lenguaje de
 programación, así que no se analiza, sino que lo compila LaTeX con el controlador dvisvgm de PGF y dvisvgm escribe
 el SVG.
 
 ### La ventana
 
 `gui/` es una capa opcional, en PySide6: no interpreta las opciones por su cuenta, sino que arma con sus valores
-los argumentos de la línea de órdenes y los lee con el mismo analizador; sus valores propios van en el mismo archivo
+los argumentos de la línea de comandos y los lee con el mismo analizador; sus valores propios van en el mismo archivo
 de configuración, en una tabla `[gui]`. Las conversiones y las compilaciones corren en hilos, cada pedido con su
 número, y una respuesta vieja se descarta. El SVG lo dibuja rsvg-convert o Inkscape (Qt es el último recurso). Los
 textos están en inglés y, por `locale/es.xml`, en español.
@@ -130,7 +130,7 @@ originales que toca.
 Hay 359 pruebas, que corren con `uv run python tools/test.py`: cada archivo en un proceso propio, todos a la vez,
 en un minuto y medio. Comprueban la geometría (matrices, arcos y
 sus ángulos tras las transformaciones), la lectura de trazados, colores y CSS, cada elemento y opción de la
-conversión por el TikZ que produce, la línea de órdenes (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
+conversión por el TikZ que produce, la línea de comandos (también en paralelo y con archivo de configuración), la ventana (fuera de la pantalla) y sus
 textos en español, la
 página de manual, los ejemplos de los manuales y las herramientas de publicación (la firma, con una clave hecha
 para la prueba). Antes y después de la revisión se compararon, línea por línea, las salidas de los SVG más grandes del
@@ -169,7 +169,7 @@ La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con e
 Las opciones de siempre pueden guardarse en `~/.config/py-svg2tikz/config.toml` (o en otro archivo, con `--config`;
 `--reset-defaults` las olvida), y grupos de opciones con nombre, en `~/.config/py-svg2tikz/presets/` (`--preset`,
 `--save-preset`; cinco vienen con el programa); un conjunto toma el lugar de los valores guardados;
-las demás se dan en la línea de órdenes (`py-svg2tikz --help`, `man py-svg2tikz`). Los manuales de usuario son
+las demás se dan en la línea de comandos (`py-svg2tikz --help`, `man py-svg2tikz`). Los manuales de usuario son
 `docs/MANUAL_en.pdf` y `docs/MANUAL_es.pdf`, hechos con pdfLaTeX (`tools/manual_examples.py --build`); sus ejemplos
 los convierte el programa mismo.
 

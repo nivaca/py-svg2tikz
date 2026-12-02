@@ -1,7 +1,7 @@
-"""Los ajustes que la ventana muestra: cada uno es una opción de la línea de órdenes, con su rótulo y su control.
+"""Los ajustes que la ventana muestra: cada uno es una opción de la línea de comandos, con su rótulo y su control.
 
 La ventana guarda sus valores por el nombre largo de la opción (unit, keep-canvas...), como el archivo de
-configuración; para convertir arma con ellos los argumentos de la línea de órdenes y los lee con el mismo
+configuración; para convertir arma con ellos los argumentos de la línea de comandos y los lee con el mismo
 analizador (cli.parser), así que la ventana y py-svg2tikz no pueden entender una opción de dos maneras.
 """
 
@@ -19,7 +19,7 @@ class Setting:
     label: str  # en inglés: se traduce al mostrarlo
     choices: tuple = ()
     invert: bool = False  # casilla marcada = la opción --no-... sin dar
-    default: object = None  # el valor de la línea de órdenes sin la opción
+    default: object = None  # el valor de la línea de comandos sin la opción
     minimum: float = 0
     maximum: float = 1000
     tip: str = ""

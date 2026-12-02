@@ -1,8 +1,8 @@
-"""El archivo de configuración (config.toml), que comparten la línea de órdenes y la ventana.
+"""El archivo de configuración (config.toml), que comparten la línea de comandos y la ventana.
 
-Sus claves de primer nivel son los nombres largos de las opciones de la línea de órdenes (unit = "mm",
+Sus claves de primer nivel son los nombres largos de las opciones de la línea de comandos (unit = "mm",
 no-comments = true); la tabla [gui] guarda lo que es solo de la ventana (la lengua, el motor de LaTeX, la
-carpeta y los archivos recientes). La línea de órdenes no lee [gui]; la ventana lee y escribe las dos partes.
+carpeta y los archivos recientes). La línea de comandos no lee [gui]; la ventana lee y escribe las dos partes.
 """
 
 from __future__ import annotations

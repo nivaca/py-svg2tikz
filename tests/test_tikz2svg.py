@@ -1,4 +1,4 @@
-"""De TikZ a SVG: el documento que se arma para el código, las opciones y sus conjuntos, la línea de órdenes (que va
+"""De TikZ a SVG: el documento que se arma para el código, las opciones y sus conjuntos, la línea de comandos (que va
 sola a esta dirección con archivos de LaTeX) y, si están LaTeX y dvisvgm, la conversión misma y su ventana. Con una
 carpeta de configuración propia: nunca la del usuario."""
 

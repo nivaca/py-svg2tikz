@@ -1,6 +1,6 @@
 """La versión es la misma en pyproject.toml, __init__.py y el spec; release.py guarda en dist/ solo lo que debe, hace
 la AppImage y no publica los instaladores de Windows y macOS, que hacen tools/bundle-installer.py y, para
-comprobarlos, .github/workflows/installers.yml; los lanzadores eligen entre la ventana y la línea de órdenes."""
+comprobarlos, .github/workflows/installers.yml; los lanzadores eligen entre la ventana y la línea de comandos."""
 
 import argparse
 import importlib.util

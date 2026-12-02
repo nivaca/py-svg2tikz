@@ -191,7 +191,7 @@ fuente, ZIP y RPM, están en
   Vuelve a convertir con cada cambio, vuelve a leer el SVG cuando otro
   programa lo guarda, copia y guarda el código, guarda los ajustes como
   valores propios en el archivo de configuración (el mismo de la línea de
-  órdenes, que pasa por alto su tabla `[gui]`), y está en inglés o en
+  comandos, que pasa por alto su tabla `[gui]`), y está en inglés o en
   español. Con el RPM vienen una entrada para el menú y un ícono.
 
 - Por omisión el dibujo se recorta a lo dibujado: (0,0) en la esquina

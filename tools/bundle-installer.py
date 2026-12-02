@@ -12,11 +12,11 @@ uv.lock:
 * Windows: build/installers/py-svg2tikz-VERSIÓN-windows-x64-setup.exe, hecho con Inno Setup
   (packaging/installer/py-svg2tikz.iss): para el usuario (sin permisos de administrador) o para todos, con la
   ventana en el menú Inicio, un ícono en el escritorio si se pide, py-svg2tikz en «Abrir con» de los .svg y
-  los .svgz, la línea de órdenes (py-svg2tikz.cmd) en el PATH y el desinstalador en Configuración >
+  los .svgz, la línea de comandos (py-svg2tikz.cmd) en el PATH y el desinstalador en Configuración >
   Aplicaciones. Necesita ISCC, es decir, Windows.
 * macOS: build/installers/py-svg2tikz-VERSIÓN-macos-ARQ.dmg (arm64 o x86_64; PySide6 trae ruedas universal2
   para macOS 14 o posterior), una imagen de disco con py-svg2tikz.app, que se arrastra a Aplicaciones. Su
-  ejecutable abre la ventana sin argumentos (o con un solo SVG), y si no es la línea de órdenes:
+  ejecutable abre la ventana sin argumentos (o con un solo SVG), y si no es la línea de comandos:
   /Applications/py-svg2tikz.app/Contents/MacOS/py-svg2tikz dibujo.svg -o dibujo.tex. Necesita macOS (hdiutil
   y codesign, para una firma ad hoc).
 
@@ -108,7 +108,7 @@ fi
 exec "$here/python/bin/python3" -s -m py_svg2tikz "$@"
 """
 
-# En Windows: la línea de órdenes, que el instalador pone en el PATH
+# En Windows: la línea de comandos, que el instalador pone en el PATH
 WINDOWS_COMMAND = """@echo off
 rem py-svg2tikz, the command line, with the Python inside its folder (see tools/bundle-installer.py)
 setlocal

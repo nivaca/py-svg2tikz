@@ -4,7 +4,7 @@ debajo el código y los avisos.
 Cada cambio de un ajuste vuelve a convertir (tras una pausa breve) y, si la vista previa está encendida, a
 compilar con LaTeX. El SVG abierto se vigila: si otro programa lo guarda (Inkscape, por ejemplo), se vuelve a leer.
 Los ajustes pueden guardarse como los de siempre, en el archivo de configuración que también lee la línea de
-órdenes. Las vistas se acercan con la rueda y se arrastran; un clic en el SVG elige el elemento que se convierte
+comandos. Las vistas se acercan con la rueda y se arrastran; un clic en el SVG elige el elemento que se convierte
 (--id). El código se puede editar, y la vista previa sigue lo editado. Una carpeta entera se convierte de una vez.
 """
 

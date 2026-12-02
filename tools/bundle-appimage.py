@@ -10,11 +10,11 @@ https://github.com/niess/python-appimage), con py-svg2tikz y sus extras gui (PyS
 instalados en él, así que corre en cualquier Linux reciente (glibc 2.34 o posterior, como pide PySide6: Ubuntu
 22.04, Debian 12, Fedora 35 y posteriores) sin instalar nada.
 
-Sirve a la vez de ventana y de línea de órdenes: sin argumentos, o con uno solo que termine en .svg o .svgz, abre
-la ventana; con cualquier otra cosa, corre la línea de órdenes con esos argumentos.
+Sirve a la vez de ventana y de línea de comandos: sin argumentos, o con uno solo que termine en .svg o .svgz, abre
+la ventana; con cualquier otra cosa, corre la línea de comandos con esos argumentos.
 
     py-svg2tikz.AppImage [dibujo.svg]                  la ventana
-    py-svg2tikz.AppImage dibujo.svg -o dibujo.tex      la línea de órdenes
+    py-svg2tikz.AppImage dibujo.svg -o dibujo.tex      la línea de comandos
     py-svg2tikz.AppImage --version
 
 Lo que necesita se descarga la primera vez y se guarda en la carpeta de caché del usuario

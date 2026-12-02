@@ -1,4 +1,4 @@
-"""La línea de órdenes: salida estándar, -o, -d, --code-only, --check, avisos, errores y la entrada estándar."""
+"""La línea de comandos: salida estándar, -o, -d, --code-only, --check, avisos, errores y la entrada estándar."""
 
 import io
 import shutil
@@ -115,7 +115,7 @@ def test_config_file(tmp_path, capsys, monkeypatch):
     assert main([str(p), "--config", str(conf)]) == 0
     out = capsys.readouterr().out
     assert out.startswith("\\begin{tikzpicture}[x=1mm, y=1mm]")
-    # La línea de órdenes manda sobre el archivo
+    # La línea de comandos manda sobre el archivo
     main([str(p), "--config", str(conf), "-u", "pt"])
     assert "x=1pt" in capsys.readouterr().out
     # El de ~/.config, solo si existe; --no-config lo deja de lado

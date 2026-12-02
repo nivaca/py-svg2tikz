@@ -1,4 +1,4 @@
-"""Las opciones de una conversión, con sus valores por omisión (los mismos que da la línea de órdenes)."""
+"""Las opciones de una conversión, con sus valores por omisión (los mismos que da la línea de comandos)."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 """Los valores propios y los conjuntos de ajustes: olvidar los guardados sin tocar los de la ventana, los conjuntos
-del programa (todos válidos), guardar, usar, encadenar y borrar los del usuario, en la línea de órdenes. Con una
+del programa (todos válidos), guardar, usar, encadenar y borrar los del usuario, en la línea de comandos. Con una
 carpeta de configuración propia: nunca la del usuario."""
 
 import pytest
@@ -46,7 +46,7 @@ def test_save_use_and_delete(drawing, capsys):
     assert main([drawing, "--preset", "mine", "--no-header"]) == 0
     out = capsys.readouterr().out
     assert "x=1mm" in out and "\\fill[cyan]" in out
-    # La línea de órdenes va sobre el conjunto
+    # La línea de comandos va sobre el conjunto
     main([drawing, "--preset", "mine", "--unit", "pt", "--no-header"])
     assert "x=1pt" in capsys.readouterr().out
     main(["--list-presets"])

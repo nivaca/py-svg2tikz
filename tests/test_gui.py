@@ -1,5 +1,5 @@
 """La ventana, sin pantalla (QT_QPA_PLATFORM=offscreen): abrir un SVG, cambiar ajustes y ver cambiar el código,
-guardar el TikZ y los valores propios (que la línea de órdenes lee después), cambiar la lengua y, si hay LaTeX,
+guardar el TikZ y los valores propios (que la línea de comandos lee después), cambiar la lengua y, si hay LaTeX,
 dibujar la vista previa. Con una carpeta de configuración propia: nunca la del usuario."""
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def test_defaults_are_shared_with_the_command_line(app, window, tmp_path, capsys
     window.save_defaults()
     data = settings.read()
     assert data["unit"] == "pt" and data["no-comments"] is True and data["gui"]["engine"] == "lualatex"
-    # La línea de órdenes los toma, y no se queja de la tabla [gui]
+    # La línea de comandos los toma, y no se queja de la tabla [gui]
     assert main([str(SHOWCASE), "--no-header"]) == 0
     assert "x=1pt, y=1pt" in capsys.readouterr().out
     window.reset()

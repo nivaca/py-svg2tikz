@@ -4,7 +4,7 @@ py-svg2tikz
 *(English: [README.md](README.md))*
 
 py-svg2tikz convierte dibujos SVG en código TikZ para LaTeX. Es un programa
-de línea de órdenes, con ventana también (`py-svg2tikz-gui`), y procura escribir el código que alguien escribiría a
+de línea de comandos, con ventana también (`py-svg2tikz-gui`), y procura escribir el código que alguien escribiría a
 mano, no un montón de curvas de Bézier: un rectángulo del SVG pasa a ser
 un `rectangle`, un círculo un `circle`, un arco un `arc`, el texto un
 `\node`, y las opciones que se repiten se vuelven estilos con nombre.
@@ -129,7 +129,7 @@ dibujo de Qt, más simple, es el último recurso). Un SVG abierto en la
 ventana se vuelve a leer cuando otro programa lo guarda, así que puede
 corregirse en Inkscape y mirarse aquí. El código puede copiarse o
 guardarse; **Ajustes > Guardar como mis valores** guarda los ajustes en el
-archivo de configuración que lee también la línea de órdenes. La ventana
+archivo de configuración que lee también la línea de comandos. La ventana
 está en inglés o en español (**Ajustes > Idioma**).
 
 Los dos dibujos se acercan y alejan con la rueda, se mueven
@@ -182,7 +182,7 @@ muestra entonces el código, editable, junto al SVG, que sigue lo editado.
 Instalación
 -----------
 
-La línea de órdenes necesita Python 3.14 o posterior y nada más: solo usa
+La línea de comandos necesita Python 3.14 o posterior y nada más: solo usa
 la biblioteca estándar; la ventana necesita PySide6. `--text path` necesita además
 [fontTools](https://github.com/fonttools/fonttools) y `fc-match`, de
 fontconfig, y `--check` una instalación de LaTeX.
@@ -204,7 +204,7 @@ fontconfig, y `--check` una instalación de LaTeX.
 * **Una AppImage** para Linux, con su propio Python, la ventana y fontTools:
   se descarga `py-svg2tikz-VERSIÓN-x86_64.AppImage` de las versiones
   publicadas, se hace ejecutable y se corre. Sin argumentos (o con un SVG)
-  abre la ventana; con otros es la línea de órdenes
+  abre la ventana; con otros es la línea de comandos
   (`./py-svg2tikz-0.4.0-x86_64.AppImage dibujo.svg -o dibujo.tex`).
 
 * **Instaladores para Windows y macOS**, también con su propio Python. No
@@ -321,7 +321,7 @@ simplify = "low"
 no-comments = true
 ```
 
-La línea de órdenes va antes que el archivo; `--no-config` no lee ninguno, y
+La línea de comandos va antes que el archivo; `--no-config` no lee ninguno, y
 `--reset-defaults` olvida lo que guarda (en la ventana: **Ajustes > Olvidar
 mis valores guardados**; **Volver a los valores habituales** reinicia los
 ajustes de la ventana).
@@ -331,7 +331,7 @@ ajustes de la ventana).
 Un conjunto (*preset*) es un grupo de opciones con nombre, guardado como un
 archivo pequeño del mismo tipo en `~/.config/py-svg2tikz/presets/`. Toma el
 lugar de los valores guardados; varios se aplican uno tras otro, y la línea
-de órdenes va por encima de todos:
+de comandos va por encima de todos:
 
 ```bash
 py-svg2tikz --save-preset diapositivas --unit mm --simplify medium --color-model cmyk
@@ -415,7 +415,7 @@ uv run python tools/test.py
 
 corre las 359 pruebas, cada archivo en un proceso propio, todos a la vez.
 Comprueban la geometría, la lectura de trazados, colores y CSS, cada
-elemento y opción de la conversión, la línea de órdenes, la ventana y las
+elemento y opción de la conversión, la línea de comandos, la ventana y las
 herramientas de publicación; cada SVG de `tests/data/` se convierte con
 tres niveles de simplificación y, si está LuaLaTeX, se compila. Si están
 Inkscape (o rsvg-convert), LuaLaTeX e ImageMagick, cada dibujo de

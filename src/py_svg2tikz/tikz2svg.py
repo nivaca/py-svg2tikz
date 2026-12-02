@@ -303,7 +303,7 @@ def delete_preset(name: str) -> Path:
     return p
 
 
-# --------------------------------------------------------------------- la línea de órdenes
+# --------------------------------------------------------------------- la línea de comandos
 
 def parser() -> argparse.ArgumentParser:
     from . import __version__
