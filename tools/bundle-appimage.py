@@ -355,6 +355,8 @@ def check_imports(appdir: Path):
 def smoke_test(appimage: Path):
     """Run the AppImage as a user with nothing installed would: an empty home folder. --version, and a
     conversion to standard output (both by the command line)."""
+    # (absoluta: se corre desde otra carpeta, y una ruta relativa como la de --output no se hallaba)
+    appimage = appimage.resolve()
     with tempfile.TemporaryDirectory() as home:
         env = clean_env(HOME=home, XDG_CONFIG_HOME=f"{home}/.config", XDG_CACHE_HOME=f"{home}/.cache",
                         XDG_DATA_HOME=f"{home}/.local/share", APPIMAGE_EXTRACT_AND_RUN="1")
