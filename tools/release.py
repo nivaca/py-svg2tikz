@@ -24,12 +24,14 @@ Los pasos, en orden:
    (packaging/build-rpm.sh, que comprueba su firma con rpmkeys en un --dbpath temporal); después firma cada
    archivo y SHA256SUMS, y comprueba cada firma solo con la clave pública que se publica, en un GNUPGHOME
    temporal (tools/sign_release.py);
-4. marca HEAD con la etiqueta vVERSIÓN, firmada (git tag --sign), y la comprueba (git tag --verify); si la
+4. salvo con --no-rpm o --no-copr, manda el RPM fuente firmado a Copr (proyecto nivaca/py-svg2tikz) y espera
+   su resultado. Va primero: Copr vuelve a correr las pruebas en cada Fedora, y si falla, el script se
+   detiene antes de la etiqueta, sin haber publicado nada en las forjas;
+5. marca HEAD con la etiqueta vVERSIÓN, firmada (git tag --sign), y la comprueba (git tag --verify); si la
    etiqueta ya está en otro commit, se detiene, salvo con --redo;
-5. sube main y la etiqueta a origin (que empuja a GitHub y a Codeberg);
-6. en cada forja crea la versión, o completa la que haya, con los archivos (los del mismo nombre se reemplazan);
-   en Codeberg, por su API (https://codeberg.org/api/v1), nunca con tea;
-7. salvo con --no-rpm o --no-copr, manda el RPM fuente firmado a Copr (proyecto nivaca/py-svg2tikz);
+6. sube main y la etiqueta a origin (que empuja a GitHub y a Codeberg);
+7. en cada forja, primero GitHub y luego Codeberg, crea la versión, o completa la que haya, con los archivos
+   (los del mismo nombre se reemplazan); en Codeberg, por su API (https://codeberg.org/api/v1), nunca con tea;
 8. con --pypi, sube la rueda y el paquete fuente a PyPI (uv publish, token en $UV_PUBLISH_TOKEN);
 9. reúne el depósito de Zenodo en build/zenodo/ y, salvo con --no-zenodo, lo sube y lo publica.
 
@@ -348,13 +350,15 @@ class Release:
         self.tests()
         self.build()
         self.sign()
+        # Siempre en este orden: Copr, la etiqueta, GitHub, Codeberg. Copr vuelve a correr las pruebas en cada
+        # Fedora, y copr-cli espera su resultado: si falla, nada se ha publicado aún en las forjas.
+        if a.rpm and not a.no_copr:
+            self.plan(f"Copr: build the RPM (project {COPR_PROJECT})", "copr-cli", "build", COPR_PROJECT, srpm())
         self.tag()
         self.plan("Zenodo: collect the deposit in build/zenodo/", sys.executable, "tools/zenodo.py", "collect",
                   "--tag", TAG)
         for forge in self.forges:
             getattr(self, forge)(repos[forge])
-        if a.rpm and not a.no_copr:
-            self.plan(f"Copr: build the RPM (project {COPR_PROJECT})", "copr-cli", "build", COPR_PROJECT, srpm())
         if a.pypi:
             self.plan("PyPI: upload the wheel and the source package", "uv", "publish", "--check-url",
                       "https://pypi.org/simple/", WHEEL, SDIST)
