@@ -5,9 +5,11 @@ una clave hecha aquí, en un GNUPGHOME de la prueba: nunca la del usuario."""
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -17,6 +19,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 import sign_release  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not shutil.which("gpg") or sys.platform == "win32", reason="needs gpg")
+
+
+def short_home(name: str) -> Path:
+    """A folder for gpg under /tmp: pytest's tmp_path can be so long (in Copr's build root, in macOS) that the
+    path of gpg-agent's socket in it passes what the system allows, and gpg can't start its agent (no key made)."""
+    return Path(tempfile.mkdtemp(prefix=f"gpg-{name}-", dir="/tmp" if os.path.isdir("/tmp") else None)) / "home"
 
 
 def make_key(home: Path, name: str) -> tuple[str, Path]:
@@ -72,13 +80,14 @@ def test_every_file_signed_and_checked(tmp_path, keys):
 def test_another_key_does_not_check(tmp_path, keys):
     """The key published must be the one that signed: with another, nothing verifies, and the release stops."""
     fpr, _public = keys
-    _other_fpr, other = make_key(tmp_path / "other-home", "other")
+    _other_fpr, other = make_key(other_home := short_home("other"), "other")
     (tmp_path / "app.zip").write_bytes(b"zip")
     sums = tmp_path / "SHA256SUMS"
     args = ["--key", fpr, "--public", str(other), "--sums", str(sums), str(tmp_path / "app.zip")]
     assert sign_release.main(args) == 1
-    subprocess.run(["gpgconf", "--kill", "all"], env={"GNUPGHOME": str(tmp_path / "other-home"), "PATH": "/usr/bin:/bin"},
+    subprocess.run(["gpgconf", "--kill", "all"], env={"GNUPGHOME": str(other_home), "PATH": "/usr/bin:/bin"},
                    capture_output=True)
+    shutil.rmtree(other_home.parent, ignore_errors=True)
 
 
 def test_missing_files_are_said(tmp_path, keys, capsys):
