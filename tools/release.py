@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Publica una versión de py-svg2tikz en GitHub (con gh) y en Codeberg (por su API): la etiqueta vVERSIÓN (la
-versión de pyproject.toml), firmada, con la rueda, el paquete fuente (.tar.gz), un ZIP del código, la AppImage y
-el RPM firmado como adjuntos (el RPM, también en Copr), cada uno con su firma (ARCHIVO.asc), con SHA256SUMS y su
-firma, y con la clave pública que los comprueba todos; con --pypi, además la rueda y el paquete fuente en PyPI; y,
-al final, el depósito en Zenodo.
+"""Publica una versión de py-svg2tikz en GitHub (con gh): la etiqueta vVERSIÓN (la versión de pyproject.toml),
+firmada, con la rueda, el paquete fuente (.tar.gz), un ZIP del código, la AppImage y el RPM firmado como adjuntos (el
+RPM, también en Copr), cada uno con su firma (ARCHIVO.asc), con SHA256SUMS y su firma, y con la clave pública que los
+comprueba todos; con --pypi, además la rueda y el paquete fuente en PyPI; y, al final, el depósito en Zenodo.
 
     uv run python tools/release.py [--notes TEXT | --notes-file FILE] [--no-rpm | --no-copr] [--pypi]
-                                   [--no-build] [--no-appimage] [--no-tests] [--redo] [--only github|codeberg]
+                                   [--no-build] [--no-appimage] [--no-tests] [--redo]
                                    [--no-zenodo | --zenodo-draft] [--dry-run] [--yes]
 
 Los instaladores para Windows y macOS no se publican: quien quiera uno lo hace en su sistema con
@@ -16,8 +15,7 @@ Los pasos, en orden:
 
 1. comprueba que el repositorio esté en main, sin cambios por confirmar, que las versiones coincidan
    (pyproject.toml, __init__.py y, salvo con --no-rpm, el spec), que estén las herramientas (gh, gpg; salvo con
-   --no-rpm, rpmbuild, rpmsign y copr-cli), el token de Codeberg (el de la cuenta "codeberg" en
-   ~/.config/tea/config.yml, o $CODEBERG_TOKEN) y la clave de firma en gpg;
+   --no-rpm, rpmbuild, rpmsign y copr-cli) y la clave de firma en gpg;
 2. corre las pruebas, todas a la vez (tools/test.py), salvo con --no-tests;
 3. hace en build/release/ la rueda y el paquete fuente (uv build), el ZIP del código (git archive de HEAD) y,
    salvo con --no-appimage, la AppImage (tools/bundle-appimage.py), y en build/rpm/ el RPM firmado
@@ -26,25 +24,22 @@ Los pasos, en orden:
    temporal (tools/sign_release.py);
 4. salvo con --no-rpm o --no-copr, manda el RPM fuente firmado a Copr (proyecto nivaca/py-svg2tikz) y espera
    su resultado. Va primero: Copr vuelve a correr las pruebas en cada Fedora, y si falla, el script se
-   detiene antes de la etiqueta, sin haber publicado nada en las forjas;
+   detiene antes de la etiqueta, sin haber publicado nada en GitHub;
 5. marca HEAD con la etiqueta vVERSIÓN, firmada (git tag --sign), y la comprueba (git tag --verify); si la
    etiqueta ya está en otro commit, se detiene, salvo con --redo;
-6. sube main y la etiqueta a origin (que empuja a GitHub y a Codeberg);
-7. en cada forja, primero GitHub y luego Codeberg, crea la versión, o completa la que haya, con los archivos
-   (los del mismo nombre se reemplazan); en Codeberg, por su API (https://codeberg.org/api/v1), nunca con tea;
+6. sube main y la etiqueta a origin, en GitHub;
+7. en GitHub crea la versión, o completa la que haya, con los archivos (los del mismo nombre se reemplazan);
 8. con --pypi, sube la rueda y el paquete fuente a PyPI (uv publish, token en $UV_PUBLISH_TOKEN);
 9. reúne el depósito de Zenodo en build/zenodo/ y, salvo con --no-zenodo, lo sube y lo publica.
 
 Al final en dist/ quedan solo el RPM, el paquete fuente (.tar.gz) y el ZIP, cada uno en lugar de los de versiones
-anteriores; build/release/ (con la AppImage) y build/zenodo/ se borran, pues las forjas y Zenodo ya tienen lo que
+anteriores; build/release/ (con la AppImage) y build/zenodo/ se borran, pues GitHub y Zenodo ya tienen lo que
 guardaban. Antes de hacer nada muestra las órdenes y pregunta; con --yes no pregunta, con --dry-run solo las muestra.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import mimetypes
 import os
 import re
 import shlex
@@ -52,9 +47,6 @@ import shutil
 import subprocess
 import sys
 import tomllib
-import urllib.error
-import urllib.request
-import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,7 +69,6 @@ SUMS = f"{OUT}/SHA256SUMS"
 # firmas no quedan en docs/)
 MANUALS = [f"{OUT}/{NAME}-{VERSION}-manual-{lang}.pdf" for lang in ("en", "es")]
 COPR_PROJECT = NAME
-CODEBERG_API = "https://codeberg.org/api/v1"
 
 
 def signing_key() -> str:
@@ -126,76 +117,6 @@ def zenodo_token() -> bool:
     return done.returncode == 0
 
 
-# --------------------------------------------------------------------- Codeberg, por su API
-
-
-def codeberg_token() -> str:
-    """$CODEBERG_TOKEN, or the token of the login "codeberg" in ~/.config/tea/config.yml."""
-    if os.environ.get("CODEBERG_TOKEN"):
-        return os.environ["CODEBERG_TOKEN"]
-    path = Path.home() / ".config" / "tea" / "config.yml"
-    try:
-        text = path.read_text()
-    except OSError:
-        return ""
-    # Cada cuenta empieza con "- name: ..."; se busca el token dentro de la de codeberg
-    for block in re.split(r"\n\s*-\s+name:\s*", "\n" + text)[1:]:
-        if block.split()[0].strip("'\"") == "codeberg":
-            m = re.search(r"^\s*token:\s*['\"]?([^'\"\s]+)", block, re.M)
-            if m:
-                return m.group(1)
-    return ""
-
-
-def codeberg_api(method: str, path: str, token: str, data: dict | None = None, upload: Path | None = None):
-    """A request to Codeberg's API: the decoded JSON (or None for an empty answer)."""
-    headers = {"Authorization": f"token {token}", "Accept": "application/json"}
-    body = None
-    if upload is not None:
-        boundary = uuid.uuid4().hex
-        kind = mimetypes.guess_type(upload.name)[0] or "application/octet-stream"
-        body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"attachment\"; filename=\"{upload.name}\"\r\n"
-                f"Content-Type: {kind}\r\n\r\n").encode() + upload.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
-        headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
-    elif data is not None:
-        body = json.dumps(data).encode()
-        headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(CODEBERG_API + path, data=body, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=300) as answer:
-        raw = answer.read()
-    return json.loads(raw) if raw else None
-
-
-def codeberg_publish(repo: str, files: list[str], notes: str) -> int:
-    """Makes (or completes) the release of TAG on Codeberg and attaches FILES, replacing those of the same name."""
-    token = codeberg_token()
-    if not token:
-        print("release.py: no Codeberg token ($CODEBERG_TOKEN or ~/.config/tea/config.yml)", file=sys.stderr)
-        return 1
-    try:
-        try:
-            release = codeberg_api("GET", f"/repos/{repo}/releases/tags/{TAG}", token)
-        except urllib.error.HTTPError as e:
-            if e.code != 404:
-                raise
-            release = codeberg_api("POST", f"/repos/{repo}/releases", token,
-                                   {"tag_name": TAG, "name": TITLE, "body": notes, "draft": False,
-                                    "prerelease": False})
-            print(f"Codeberg: made the release {TAG}")
-        there = {a["name"]: a["id"] for a in release.get("assets") or []}
-        for f in files:
-            path = ROOT / f
-            if path.name in there:
-                codeberg_api("DELETE", f"/repos/{repo}/releases/{release['id']}/assets/{there[path.name]}", token)
-            codeberg_api("POST", f"/repos/{repo}/releases/{release['id']}/assets?name={path.name}", token,
-                         upload=path)
-            print(f"Codeberg: attached {path.name}")
-    except (urllib.error.URLError, OSError) as e:
-        print(f"release.py: Codeberg: {e}", file=sys.stderr)
-        return 1
-    return 0
-
-
 # --------------------------------------------------------------------- la publicación
 
 
@@ -235,15 +156,12 @@ class Release:
         print(f"\nReleased {TAG}.")
 
     def check(self):
-        tools = ["git", "uv", "gpg"] + (["gh"] if "github" in self.forges else [])
+        tools = ["git", "uv", "gpg", "gh"]
         if self.args.rpm:
             tools += ["rpmbuild", "rpmsign"] + ([] if self.args.no_copr else ["copr-cli"])
         for tool in tools:
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} is not installed")
-        if "codeberg" in self.forges and not codeberg_token():
-            sys.exit("release.py: no Codeberg token ($CODEBERG_TOKEN, or the login codeberg of "
-                     "~/.config/tea/config.yml)")
         if self.args.pypi and not os.environ.get("UV_PUBLISH_TOKEN"):
             sys.exit("release.py: --pypi needs a PyPI API token in $UV_PUBLISH_TOKEN")
         # Todo se firma: sin la clave no hay versión
@@ -263,18 +181,14 @@ class Release:
                 sys.exit("release.py: there are changes not committed (see git status)")
             print("release.py: (dry run) there are changes not committed", file=sys.stderr)
 
-    def repos(self) -> dict[str, str]:
-        """{forge: owner/name}, from the push addresses of origin."""
+    def repo(self) -> str:
+        """owner/name on GitHub, from the push addresses of origin."""
         urls = self.read("git", "remote", "get-url", "--push", "--all", "origin", check=False).split()
-        found = {}
         for url in urls:
-            m = re.search(r"(github\.com|codeberg\.org)[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", url)
+            m = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", url)
             if m:
-                found["github" if "github" in m[1] else "codeberg"] = m[2]
-        for forge in self.forges:
-            if forge not in found:
-                sys.exit(f"release.py: origin does not push to {forge} (git remote -v)")
-        return found
+                return m[1]
+        sys.exit("release.py: origin does not push to GitHub (git remote -v)")
 
     def tests(self):
         if not self.args.no_tests:
@@ -315,7 +229,7 @@ class Release:
             self.plan("Tag HEAD, signed", "git", "tag", "--force", "--sign", "--local-user", signing_key(), TAG,
                       "--message", TITLE)
             self.plan("Check the signature of the tag", "git", "tag", "--verify", TAG)
-        self.plan(f"Push {BRANCH} (to GitHub and Codeberg)", "git", "push", "origin", BRANCH)
+        self.plan(f"Push {BRANCH} (to GitHub)", "git", "push", "origin", BRANCH)
         force = ["--force"] if self.args.redo else []
         self.plan("Push the tag", "git", "push", *force, "origin", f"refs/tags/{TAG}")
 
@@ -335,30 +249,24 @@ class Release:
             self.plan("GitHub: make the release", "gh", "release", "create", TAG, *self.files, "--title", TITLE,
                       "--verify-tag", *notes, "--repo", repo)
 
-    def codeberg(self, repo: str):
-        self.plan("Codeberg: make the release (or complete it) and attach the files, by its API", sys.executable,
-                  "tools/release.py", "--codeberg-publish", repo, "--notes", self.notes(), *self.files)
-
     def __call__(self):
         a = self.args
-        self.forges = [a.only] if a.only else ["github", "codeberg"]
         a.rpm = not a.no_rpm
         self.files = ([WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE]) + ([rpm()] if a.rpm else [])
                       + MANUALS + [PUBLIC_KEY])
         self.check()
-        repos = self.repos()
+        repo = self.repo()
         self.tests()
         self.build()
         self.sign()
-        # Siempre en este orden: Copr, la etiqueta, GitHub, Codeberg. Copr vuelve a correr las pruebas en cada
-        # Fedora, y copr-cli espera su resultado: si falla, nada se ha publicado aún en las forjas.
+        # Siempre en este orden: Copr, la etiqueta, GitHub. Copr vuelve a correr las pruebas en cada
+        # Fedora, y copr-cli espera su resultado: si falla, nada se ha publicado aún en GitHub.
         if a.rpm and not a.no_copr:
             self.plan(f"Copr: build the RPM (project {COPR_PROJECT})", "copr-cli", "build", COPR_PROJECT, srpm())
         self.tag()
         self.plan("Zenodo: collect the deposit in build/zenodo/", sys.executable, "tools/zenodo.py", "collect",
                   "--tag", TAG)
-        for forge in self.forges:
-            getattr(self, forge)(repos[forge])
+        self.github(repo)
         if a.pypi:
             self.plan("PyPI: upload the wheel and the source package", "uv", "publish", "--check-url",
                       "https://pypi.org/simple/", WHEEL, SDIST)
@@ -394,7 +302,7 @@ def keep_in_dist(root: Path = ROOT) -> int:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="tools/release.py",
-                                     description=f"Publish {TAG} on GitHub and Codeberg (wheel, source package, "
+                                     description=f"Publish {TAG} on GitHub (wheel, source package, "
                                                  "ZIP, AppImage and RPM, all signed), on Copr, PyPI and Zenodo.")
     notes = parser.add_mutually_exclusive_group()
     notes.add_argument("--notes", metavar="TEXT", help="the notes of a new release")
@@ -406,12 +314,9 @@ def main(argv=None):
     parser.add_argument("--no-appimage", action="store_true", help="without the AppImage")
     parser.add_argument("--no-tests", action="store_true", help="don't run the tests first")
     parser.add_argument("--redo", action="store_true", help=f"move {TAG} to HEAD and replace the files")
-    parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")
     parser.add_argument("--no-zenodo", action="store_true", help="don't upload the deposit to Zenodo")
     parser.add_argument("--zenodo-draft", action="store_true", help="leave it on Zenodo as a draft")
     parser.add_argument("--keep-in-dist", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--codeberg-publish", metavar="REPO", help=argparse.SUPPRESS)
-    parser.add_argument("files", nargs="*", help=argparse.SUPPRESS)
     parser.add_argument("-n", "--dry-run", action="store_true", help="only show the commands")
     parser.add_argument("-y", "--yes", action="store_true", help="don't ask before running them")
     args = parser.parse_args(argv)
@@ -419,8 +324,6 @@ def main(argv=None):
         args.notes_file = str(Path(args.notes_file).resolve())
     if args.keep_in_dist:
         sys.exit(keep_in_dist())
-    if args.codeberg_publish:
-        sys.exit(codeberg_publish(args.codeberg_publish, args.files, args.notes or ""))
     Release(args)()
 
 

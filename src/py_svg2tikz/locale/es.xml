@@ -20,8 +20,8 @@
     <tr>&amp;Ajustes</tr>
   </text>
   <text>
-    <en>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;SVG drawings into TikZ code for LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Free software, under the GNU General Public License, version 3 or later.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</en>
-    <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://codeberg.org/nivaca/py-svg2tikz"&gt;codeberg.org/nivaca/py-svg2tikz&lt;/a&gt;</tr>
+    <en>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;SVG drawings into TikZ code for LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Free software, under the GNU General Public License, version 3 or later.&lt;br&gt;&lt;a href="https://github.com/nivaca/py-svg2tikz"&gt;github.com/nivaca/py-svg2tikz&lt;/a&gt;</en>
+    <tr>&lt;b&gt;py-svg2tikz {version}&lt;/b&gt;&lt;br&gt;Dibujos SVG en código TikZ para LaTeX.&lt;br&gt;&lt;br&gt;Nicolas Vaughan &amp;lt;nicolasvaughan@proton.me&amp;gt;&lt;br&gt;Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.&lt;br&gt;&lt;a href="https://github.com/nivaca/py-svg2tikz"&gt;github.com/nivaca/py-svg2tikz&lt;/a&gt;</tr>
   </text>
   <text>
     <en>(as the canvas setting says)</en>

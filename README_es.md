@@ -215,7 +215,7 @@ fontconfig, y `--check` una instalación de LaTeX.
   [Inno Setup](https://jrsoftware.org/isinfo.php):
 
   ```bash
-  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  git clone https://github.com/nivaca/py-svg2tikz.git
   cd py-svg2tikz
   uv run python tools/bundle-installer.py --system windows   # o: --system macos
   ```
@@ -231,13 +231,12 @@ fontconfig, y `--check` una instalación de LaTeX.
 * **Desde el código fuente**, con [uv](https://docs.astral.sh/uv/):
 
   ```bash
-  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  git clone https://github.com/nivaca/py-svg2tikz.git
   cd py-svg2tikz
   uv run py-svg2tikz dibujo.svg
   ```
 
 Cada versión está en las publicaciones de
-[Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): la rueda, el
 paquete fuente, un ZIP del código, el RPM, la AppImage y los dos
 manuales, todos firmados (véase «Firmas»).

@@ -1089,14 +1089,14 @@ class Window(QMainWindow):
             if pdf.is_file():
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(pdf)))
                 return
-        webbrowser.open("https://codeberg.org/nivaca/py-svg2tikz/src/branch/main/docs")
+        webbrowser.open("https://github.com/nivaca/py-svg2tikz/tree/main/docs")
 
     def about(self):
         QMessageBox.about(self, tr("About py-svg2tikz"), tr(
             "<b>py-svg2tikz {version}</b><br>SVG drawings into TikZ code for LaTeX.<br><br>"
             "Nicolas Vaughan &lt;nicolasvaughan@proton.me&gt;<br>"
             "Free software, under the GNU General Public License, version 3 or later.<br>"
-            "<a href=\"https://codeberg.org/nivaca/py-svg2tikz\">codeberg.org/nivaca/py-svg2tikz</a>",
+            "<a href=\"https://github.com/nivaca/py-svg2tikz\">github.com/nivaca/py-svg2tikz</a>",
             version=__version__))
 
     def closeEvent(self, event):

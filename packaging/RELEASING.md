@@ -39,12 +39,11 @@
    manuals (`docs/MANUAL_en.pdf`, `docs/MANUAL_es.pdf`) with them; signs every file
    (`FILE.asc`), with `SHA256SUMS` and its signature, and checks each
    signature with only the published public key (`tools/sign_release.py`);
-   tags `vVERSION`, signed, and checks the tag; pushes `main` and the tag
-   to `origin`, which pushes to GitHub and Codeberg; makes the release on
-   GitHub (gh) and on Codeberg (through its API,
-   `https://codeberg.org/api/v1`, with the token of the login `codeberg`
-   in `~/.config/tea/config.yml` or `$CODEBERG_TOKEN`; never with tea);
-   sends the signed source RPM to Copr; with `--pypi`, uploads to PyPI
+   sends the signed source RPM to Copr and waits for its builds, which run
+   the tests again on each Fedora (if they fail, it stops there, before
+   anything is published); tags `vVERSION`, signed, and checks the tag;
+   pushes `main` and the tag to `origin`, on GitHub; makes the release on
+   GitHub (gh); with `--pypi`, uploads to PyPI
    (`$UV_PUBLISH_TOKEN`); and uploads the deposit to Zenodo. `--dry-run`
    only shows the commands. At the end `dist/` keeps only the RPM, the
    source package and the ZIP, the newest of each.
@@ -57,7 +56,7 @@
    anything else it is the command line.
 
 3. The installers for Windows and macOS are not published: since
-   December 2026 no release has them, on GitHub or on Codeberg, and
+   December 2026 no release has them, and
    `tools/release.py` has no step for them. Whoever needs one builds
    it from the source on that system, with `tools/bundle-installer.py`
    (see "Installation" in the README): an Inno Setup installer for Windows
@@ -71,12 +70,10 @@
 
 ## The remote
 
-`origin` fetches from GitHub and pushes to both forges:
+`origin` is GitHub, the only place where the project is published:
 
 ```bash
 git remote add origin git@github.com:nivaca/py-svg2tikz.git
-git remote set-url --add --push origin git@github.com:nivaca/py-svg2tikz.git
-git remote set-url --add --push origin git@codeberg.org:nivaca/py-svg2tikz.git
 ```
 
 ## What the RPM build needs

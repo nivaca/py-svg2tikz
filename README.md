@@ -228,7 +228,7 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
   and on Windows also [Inno Setup](https://jrsoftware.org/isinfo.php):
 
   ```bash
-  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  git clone https://github.com/nivaca/py-svg2tikz.git
   cd py-svg2tikz
   uv run python tools/bundle-installer.py --system windows   # or: --system macos
   ```
@@ -244,13 +244,12 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
 * **From the source**, with [uv](https://docs.astral.sh/uv/):
 
   ```bash
-  git clone https://codeberg.org/nivaca/py-svg2tikz.git
+  git clone https://github.com/nivaca/py-svg2tikz.git
   cd py-svg2tikz
   uv run py-svg2tikz drawing.svg
   ```
 
 Every version is in the releases on
-[Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): the wheel, the
 source package, a ZIP of the source, the RPM, the AppImage and the two
 manuals, each signed (see "Signatures").

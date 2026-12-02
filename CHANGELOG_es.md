@@ -2,10 +2,11 @@
 
 Los cambios de py-svg2tikz. Las versiones, con sus ruedas, paquetes
 fuente, ZIP y RPM, están en
-[Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) y
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
 ## 0.5.2 — 2026-12-01
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
+  no se mantiene al día.
 - Los instaladores para Windows y macOS ya no se publican con las
   versiones. Quien necesite uno lo hace en ese sistema desde el código,
   con `tools/bundle-installer.py` (véase «Instalación» en el README); no

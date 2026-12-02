@@ -47,9 +47,11 @@ def test_keep_in_dist(tmp_path):
     assert names == sorted([p.rsplit("/", 1)[1] for p, _ in release.KEPT] + ["py-svg2tikz-0.0.1.rpm"])
 
 
-def test_codeberg_upload_is_by_api():
+def test_publishes_on_github_only():
+    # Solo GitHub: ninguna otra forja, ni tea
     text = (ROOT / "tools" / "release.py").read_text()
-    assert "codeberg.org/api/v1" in text and not re.search(r'\["tea"', text)
+    assert '"gh", "release", "create"' in text
+    assert "codeberg" not in text.lower() and not re.search(r'\["tea"', text)
 
 
 def test_manpage_up_to_date():

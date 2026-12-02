@@ -159,8 +159,7 @@ TikZ a SVG necesita LaTeX y dvisvgm (de TeX Live). No usa internet.
 
 Fue desarrollado en Fedora 45, con Python 3.14, uv, pytest, ruff, TeX Live 2026, Inkscape 1.4 e ImageMagick.
 
-El código está en Codeberg (https://codeberg.org/nivaca/py-svg2tikz) y en GitHub
-(https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP, RPM,
+El código está en GitHub (https://github.com/nivaca/py-svg2tikz), donde están también las versiones: rueda, paquete fuente, ZIP, RPM,
 AppImage y manuales, todos firmados. Los instaladores para Windows y macOS no se publican desde diciembre de 2026: quien necesite uno lo hace en ese sistema, desde el código, con `uv run python tools/bundle-installer.py --system windows` (o `--system macos`), que pide Python 3.14, uv, internet y, en Windows, Inno Setup, y lo deja en `build/installers/`, sin firma del autor. El flujo de GitHub que los construye se corre solo a mano, sobre una rama, para comprobar que todavía se hacen. El RPM para Fedora se publica en Copr (nivaca/py-svg2tikz) y cada versión en Zenodo.
 
 La ventana se abre con `py-svg2tikz-gui` (o desde el menú del escritorio, con el RPM). Para instalarlo: `sudo dnf copr enable nivaca/py-svg2tikz && sudo dnf install py-svg2tikz` en Fedora, o

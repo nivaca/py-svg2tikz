@@ -24,7 +24,7 @@ gui = ["pyside6-essentials>=6.10"]
 
 [project.urls]
 Homepage = "https://github.com/nivaca/py-svg2tikz"
-Repository = "https://codeberg.org/nivaca/py-svg2tikz"
+Repository = "https://github.com/nivaca/py-svg2tikz"
 
 [project.scripts]
 py-svg2tikz = "py_svg2tikz.cli:main"
