@@ -5,6 +5,7 @@ source packages, ZIPs and RPMs, are on
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
 ## 0.5.2 — 2026-12-01
+
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
 - The installers for Windows and macOS are no longer published with the
