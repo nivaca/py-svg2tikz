@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-svg2tikz
-Version:        0.5.1
+Version:        0.5.2
 Release:        1%{?dist}
 Summary:        Convert SVG drawings into clean TikZ code for LaTeX
 
@@ -87,6 +87,9 @@ export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
+* Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.5.2-1
+- Spanish: línea de comandos, not línea de órdenes
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.5.1-1
 - Version 0.5.1: one window for both directions, SVG to TikZ and TikZ to SVG,
   chosen in the toolbar; the installers for Windows and macOS made only when

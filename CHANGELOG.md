@@ -5,14 +5,15 @@ source packages, ZIPs and RPMs, are on
 [Codeberg](https://codeberg.org/nivaca/py-svg2tikz/releases) and
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
-
+## 0.5.2 — 2026-12-01
 - The installers for Windows and macOS are no longer published with the
   releases. Whoever needs one builds it on that system from the source,
   with `tools/bundle-installer.py` (see "Installation" in the README); it
   carries no signature of mine. `tools/release.py --installers` is gone,
   and the workflow that builds them, run only by hand, keeps them as
   artifacts and no longer adds them to a release.
+- Spanish: «línea de comandos», not «línea de órdenes», for the command
+  line, in the interface and the documentation.
 
 ## 0.5.1 (2026-12-01)
 

@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in twenty-two stages.
+Here I explain how it was made, in twenty-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -577,6 +577,12 @@ and the installer made so carries no signature of mine. The option
 `--installers` of the release script went away, and with it the job of the
 workflow that added them to a release; the workflow stays, run by hand on
 a branch, only to check that they still build.
+
+23. «Línea de comandos»
+-----------------------
+
+In Spanish, the command line is now «línea de comandos» everywhere, in the
+interface and in the documentation, never «línea de órdenes».
 
 Testing
 -------
