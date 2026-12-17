@@ -4,7 +4,7 @@
     uv run python tools/visual.py [ARCHIVO.svg ...] [-- OPCIONES DE py-svg2tikz]
     uv run python tools/visual.py --baseline
 
-Sin archivos, mide todos los de examples/ y tests/data/. El SVG lo dibuja rsvg-convert o Inkscape; el TikZ, LuaLaTeX
+Sin archivos, mide todos los de examples/ y tests/data/. El SVG lo dibuja Inkscape (o, sin él, rsvg-convert); el TikZ, LuaLaTeX
 (un documento standalone sin borde, con el lienzo del SVG, así que las dos imágenes tienen el mismo encuadre). El
 texto se quita de los dos antes (las letras de LaTeX no son las del SVG, y eso no es un error). Las dos imágenes se
 suavizan un poco (el suavizado de bordes de cada programa es distinto) y se mide la diferencia como un número entre
@@ -41,13 +41,22 @@ def real_home() -> Path:
 
 
 def renderer() -> list[str] | None:
-    """The command that draws an SVG to PNG (before the file name), or None."""
-    if shutil.which("rsvg-convert"):
-        return ["rsvg-convert"]
-    # (antes que un inkscape del PATH, que puede ser un guion que busca la AppImage por $HOME)
+    """The command that draws an SVG to PNG (before the file name), or None: Inkscape, the reference of
+    tests/data/visual-baseline.toml, and rsvg-convert only when there is no Inkscape."""
+    # Inkscape primero: con él se midió la línea de base, y sigue SVG 2 (el width y el height de un <symbol>,
+    # que rsvg-convert 2.63 no respeta: symbol_and_use.svg salía con círculos cinco veces más grandes)
+    # (la AppImage antes que un inkscape del PATH, que puede ser un guion que busca la AppImage por $HOME)
     appimage = real_home() / "AppImages" / "inkscape.appimage"
     inkscape = str(appimage) if appimage.is_file() else shutil.which("inkscape")
-    return [inkscape] if inkscape else None
+    if inkscape:
+        return [inkscape]
+    return ["rsvg-convert"] if shutil.which("rsvg-convert") else None
+
+
+def is_reference(command: list[str] | None) -> bool:
+    """Whether COMMAND is the program the baseline was measured with (Inkscape): another one draws some SVGs
+    otherwise, and its scores can't be compared with the baseline."""
+    return bool(command) and "inkscape" in Path(command[0]).name.lower()
 
 
 def available() -> bool:

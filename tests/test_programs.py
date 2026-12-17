@@ -4,8 +4,10 @@ carpeta de configuración propia: nunca la del usuario."""
 
 import os
 import stat
+import sys
 
 import pytest
+from conftest import ROOT
 
 
 @pytest.fixture
@@ -97,3 +99,21 @@ def test_the_programs_dialog(home, monkeypatch):
 
     shiboken6.delete(dialog)
     app.processEvents()
+
+
+def test_visual_prefers_inkscape(monkeypatch, tmp_path):
+    """La línea de base de tests/test_visual.py se midió con Inkscape: es el que se elige, y rsvg-convert solo
+    sin él (y entonces la comparación se salta)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import visual
+
+    monkeypatch.setattr(visual, "real_home", lambda: tmp_path)          # (sin la AppImage)
+    which = {"inkscape": "/usr/bin/inkscape", "rsvg-convert": "/usr/bin/rsvg-convert"}
+    monkeypatch.setattr(visual.shutil, "which", which.get)
+    assert visual.renderer() == ["/usr/bin/inkscape"]
+    assert visual.is_reference(visual.renderer())
+    del which["inkscape"]
+    assert visual.renderer() == ["rsvg-convert"]
+    assert not visual.is_reference(visual.renderer())
+    del which["rsvg-convert"]
+    assert visual.renderer() is None and not visual.is_reference(None)

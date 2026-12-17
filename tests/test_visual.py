@@ -1,5 +1,5 @@
 """Las comprobaciones a ojo, hechas a máquina: cada SVG de examples/ y de tests/data/ (y algunos con simplificación o
-transformaciones) se dibuja con Inkscape o rsvg-convert y su TikZ con LuaLaTeX, y la diferencia entre las dos
+transformaciones) se dibuja con Inkscape (o rsvg-convert) y su TikZ con LuaLaTeX, y la diferencia entre las dos
 imágenes (tools/visual.py) no puede ser peor que la guardada en tests/data/visual-baseline.toml más un margen. Se
 salta si falta alguno de esos programas."""
 
@@ -22,6 +22,8 @@ def test_every_case_has_a_baseline():
     assert not missing, f"no baseline for {missing} (tools/visual.py --baseline)"
 
 
+@pytest.mark.skipif(not visual.is_reference(visual.renderer()),
+                    reason="the baseline was measured with Inkscape; rsvg-convert draws some SVGs otherwise")
 def test_drawings_look_like_their_svg():
     baseline = tomllib.loads(visual.BASELINE.read_text(encoding="utf-8"))
     items = [(n, o) for n, o in visual.cases() if visual.key(n, o) in baseline]
