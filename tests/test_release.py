@@ -137,7 +137,7 @@ def run_launcher(script: str, where, python, args) -> str:
 def test_the_launchers_open_the_window_or_the_command_line(tmp_path, system):
     if system == "appimage":
         bundle = tool("bundle-appimage")
-        script = bundle.APPRUN % {"python": "opt/python/bin/python3"}
+        script = bundle.APPRUN % {"python": "opt/python/bin/python3", "x11": bundle.X11_FOLDER}
         where, python = tmp_path / "AppRun", tmp_path / "opt" / "python" / "bin" / "python3"
     else:
         script = tool("bundle-installer").MACOS_LAUNCHER

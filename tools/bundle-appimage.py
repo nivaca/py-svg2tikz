@@ -22,11 +22,17 @@ Lo que necesita se descarga la primera vez y se guarda en la carpeta de caché d
 programa se hace con "uv build", y sus dependencias vienen de PyPI (por eso hace falta la red), en las versiones
 de uv.lock: la AppImage lleva el PySide6 y el fontTools con los que corrieron las pruebas. El ícono de 256×256 se
 dibuja del SVG del paquete con rsvg-convert, con Inkscape o, si no hay ninguno, con el QtSvg de la AppImage.
+
+Lleva también las bibliotecas de X11 que Qt pide desde la 6.5 (libxcb-cursor y otras) y que un Linux recién
+instalado puede no tener, de Debian 10, en opt/x11-libs; packaging/appimage/x11_libs.py, al final del
+sitecustomize.py de su Python, carga cada una solo si falta en el sistema.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import os
 import re
@@ -34,6 +40,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import urllib.request
@@ -55,6 +62,38 @@ PYTHON = "3.14"
 PYTHON_RELEASES = "https://api.github.com/repos/niess/python-appimage/releases/tags/python{version}"
 MANYLINUX = ("manylinux_2_28", "manylinux2014")
 APPIMAGETOOL = f"https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-{ARCH}.AppImage"
+
+# Las bibliotecas de X11 que el complemento xcb de Qt (6.5 o posterior) necesita y que muchos sistemas no traen
+# (un Ubuntu 22.04 recién instalado: "no Qt platform plugin could be initialized"). De Debian 10, hechas para
+# glibc 2.28, cada paquete fijado por su SHA-256.
+DEBIAN = "https://archive.debian.org/debian/"
+X11_DEBS = (
+    ("pool/main/x/xcb-util/libxcb-util0_0.3.8-3+b2_amd64.deb",
+     "175287e26cf38c72c8bbdb3fb1ce8bbea6bd8d5663b6c1cd24795df09da68f5d"),
+    ("pool/main/x/xcb-util/libxcb-util1_0.4.0-1+b1_amd64.deb",
+     "4c48af51fb2ac1be0490067e7450aeda27bf6c6c395165de02199eee4835336f"),
+    ("pool/main/x/xcb-util-renderutil/libxcb-render-util0_0.3.9-1+b1_amd64.deb",
+     "be4b38a63e65c84e2f1322f044d05a9baa677e0f3dc68b742a0a109a3ff40ae9"),
+    ("pool/main/x/xcb-util-image/libxcb-image0_0.4.0-1+b2_amd64.deb",
+     "ba84ffa64521f1cb49d672f8fb6d8761097239500b17cd7ce591c952f0529ec3"),
+    ("pool/main/x/xcb-util-cursor/libxcb-cursor0_0.1.1-4_amd64.deb",
+     "bab731cd0143303f77461dd0a03ad20807bd3d767d5d6af6a11ff99c3b7aeac3"),
+    ("pool/main/x/xcb-util-wm/libxcb-icccm4_0.4.1-1.1_amd64.deb",
+     "f323194cb04cd4e5ae064fafec39db6dcf8a431cbd65a0bc53fa6c359862d8ff"),
+    ("pool/main/x/xcb-util-keysyms/libxcb-keysyms1_0.4.0-1+b2_amd64.deb",
+     "aed1436db9a3e63b10d00c4ed16248b5c82b5dd2963a83a761f406af65eb4b49"),
+    ("pool/main/libx/libxcb/libxcb-xkb1_1.13.1-2_amd64.deb",
+     "9e5d709c0644ec44b4d73a7fcb48f87e3d0885fc1adaeb419dc6cc2394934754"),
+    # (libxkbcommon and its x11 library go together, of the same version)
+    ("pool/main/libx/libxkbcommon/libxkbcommon0_0.8.2-1_amd64.deb",
+     "a93729f1d325598ad9c6a7ffe00c464fbe276181a3a124855041c1e303175f0c"),
+    ("pool/main/libx/libxkbcommon/libxkbcommon-x11-0_0.8.2-1_amd64.deb",
+     "ba870cd0d5960ca62afa72e41b43ef24aec0f48f33f3f48e64dda6109e150f61"),
+)
+# Their folder in the AppImage (AppRun gives it in $PY_SVG2TIKZ_X11_LIBS), and
+# the hook that loads them, appended to the sitecustomize.py of its Python
+X11_FOLDER = "opt/x11-libs"
+X11_HOOK = ROOT / "packaging" / "appimage" / "x11_libs.py"
 
 # Parts of PySide6/Qt the program doesn't use (QML/Quick, the designer and
 # other tools, headers, type stubs), left out to make the AppImage smaller.
@@ -113,6 +152,9 @@ export PYTHONDONTWRITEBYTECODE=1
 #  another Python's settings
 export PYTHONNOUSERSITE=1
 unset PYTHONPATH PYTHONHOME PYTHONSTARTUP VIRTUAL_ENV
+#  The X11 libraries that Qt needs, for systems without them (loaded by
+#  the sitecustomize.py of the Python, only those missing)
+[ -d "$APPDIR/%(x11)s" ] && export PY_SVG2TIKZ_X11_LIBS="$APPDIR/%(x11)s"
 window=0
 if [ $# -eq 0 ]; then
     window=1
@@ -268,6 +310,61 @@ def remove(path: Path):
         path.unlink()
 
 
+def deb_files(deb: bytes) -> dict[str, bytes]:
+    """{path: contents} of the files and links (as b"link:TARGET") of the data of the Debian package DEB."""
+    if not deb.startswith(b"!<arch>\n"):
+        raise OSError("not a Debian package")
+    at, data = 8, None
+    # Un archivo ar: cabeceras de 60 bytes, cada miembro en un lugar par
+    while at + 60 <= len(deb):
+        member = deb[at:at + 16].decode("ascii").strip().rstrip("/")
+        size = int(deb[at + 48:at + 58].decode("ascii").strip())
+        if member.startswith("data.tar"):
+            data = deb[at + 60:at + 60 + size]
+        at += 60 + size + (size % 2)
+    if data is None:
+        raise OSError("not a Debian package")
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        for m in t.getmembers():
+            path = m.name.lstrip("./")
+            if m.issym():
+                out[path] = b"link:" + m.linkname.encode()
+            elif m.isfile():
+                out[path] = t.extractfile(m).read()
+    return out
+
+
+def x11_libs(folder: Path):
+    """The libraries of X11_DEBS in FOLDER, each under its soname (libxcb-cursor.so.0), and the copyright notice
+    of each package in FOLDER/copyright/; downloaded if need be and checked against their sums."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for path, sha256 in X11_DEBS:
+        deb = download(DEBIAN + path, cache_dir() / path.rsplit("/", 1)[1])
+        data = deb.read_bytes()
+        if hashlib.sha256(data).hexdigest() != sha256:
+            deb.unlink()  # (que la próxima vez se baje de nuevo)
+            raise OSError(f"{deb} does not have the expected SHA256 sum")
+        files = deb_files(data)
+        # Su aviso de copyright y licencia va con las copias
+        package = Path(path).name.split("_")[0]
+        notice = files.get(f"usr/share/doc/{package}/copyright")
+        if notice is not None and not notice.startswith(b"link:"):
+            (folder / "copyright").mkdir(exist_ok=True)
+            (folder / "copyright" / package).write_bytes(notice)
+        for member, contents in files.items():
+            # El soname es un enlace (libxcb-cursor.so.0 -> libxcb-cursor.so.0.0.0): se copia el archivo con ese
+            # nombre
+            base = member.rsplit("/", 1)[-1]
+            if not re.fullmatch(r"lib[\w+-]+\.so\.\d+", base):
+                continue
+            if contents.startswith(b"link:"):
+                linked = os.path.normpath(os.path.join(os.path.dirname(member), contents[5:].decode()))
+                contents = files.get(linked)
+            if contents is not None:
+                (folder / base).write_bytes(contents)
+
+
 def make_appdir(appdir: Path, whl: Path):
     """Turn the AppDir of the Python into that of py-svg2tikz."""
     python = bundled_python(appdir)
@@ -292,13 +389,20 @@ def make_appdir(appdir: Path, whl: Path):
         for path in appdir.glob(pattern):
             remove(path)
     missing_libraries(site / "PySide6")
+    # Las bibliotecas de X11 que Qt pide, y lo que las carga al arrancar Python (antes de importar Qt)
+    say("Adding the X11 libraries that Qt needs ...")
+    x11_libs(appdir / X11_FOLDER)
+    custom = site / "sitecustomize.py"
+    old = custom.read_text(encoding="utf-8").rstrip("\n") + "\n\n\n" if custom.exists() else ""
+    custom.write_text(old + X11_HOOK.read_text(encoding="utf-8"), encoding="utf-8")
     # Out with what makes it the Python's AppImage
     for pattern in ("AppRun", "*.desktop", "*.png", "*.svg", ".DirIcon", "usr/share/applications",
                     "usr/share/metainfo"):
         for path in appdir.glob(pattern):
             remove(path)
     apprun = appdir / "AppRun"
-    apprun.write_text(APPRUN % {"python": python.relative_to(appdir)}, encoding="utf-8", newline="\n")
+    apprun.write_text(APPRUN % {"python": python.relative_to(appdir), "x11": X11_FOLDER}, encoding="utf-8",
+                      newline="\n")
     apprun.chmod(0o755)
     (appdir / f"{APP_ID}.desktop").write_text(DESKTOP, encoding="utf-8", newline="\n")
     # El ícono: el PNG de 256×256 (el de la AppImage) y el SVG mismo, en hicolor

@@ -6,6 +6,15 @@ source packages, ZIPs and RPMs, are on
 
 ## Unreleased
 
+- The AppImage opens its window on systems without the X11 libraries that
+  Qt 6.5 and later needs (a new Ubuntu 22.04 has no `libxcb-cursor`,
+  `libxkbcommon-x11` and six others, and the AppImage ended with "no Qt
+  platform plugin could be initialized"): it carries them, from Debian 10,
+  in `opt/x11-libs/`, with their copyright notices, and
+  `packaging/appimage/x11_libs.py`, at the end of the `sitecustomize.py` of
+  its Python, loads each one only when the system lacks it
+  (`libxkbcommon` and its x11 library together). `docs/THIRD-PARTY.md`
+  lists them.
 - The Zenodo deposit holds the source of the tag as a `.zip`
   (`py-svg2tikz-VERSION-source.zip`, made by `git archive`, manuals
   included), with its signature, a signed `SHA256SUMS` and the public key;

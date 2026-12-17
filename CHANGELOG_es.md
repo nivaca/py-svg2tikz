@@ -6,6 +6,14 @@ fuente, ZIP y RPM, están en
 
 ## Sin publicar
 
+- La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que
+  Qt 6.5 y posteriores necesitan (un Ubuntu 22.04 recién instalado no
+  tiene `libxcb-cursor`, `libxkbcommon-x11` ni otras seis, y la AppImage
+  terminaba con “no Qt platform plugin could be initialized”): las lleva,
+  de Debian 10, en `opt/x11-libs/`, con sus avisos de copyright, y
+  `packaging/appimage/x11_libs.py`, al final del `sitecustomize.py` de su
+  Python, carga cada una solo si el sistema no la tiene (`libxkbcommon` y
+  su biblioteca x11, juntas). `docs/THIRD-PARTY_es.md` las enumera.
 - El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
   (`py-svg2tikz-VERSIÓN-source.zip`, hecho con `git archive`, con los
   manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
