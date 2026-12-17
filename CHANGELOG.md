@@ -4,7 +4,7 @@ All notable changes to py-svg2tikz. The releases, with their wheels,
 source packages, ZIPs and RPMs, are on
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
+## 0.5.3 — 2026-12-17
 
 - The AppImage opens its window on systems without the X11 libraries that
   Qt 6.5 and later needs (a new Ubuntu 22.04 has no `libxcb-cursor`,
@@ -20,10 +20,16 @@ source packages, ZIPs and RPMs, are on
   included), with its signature, a signed `SHA256SUMS` and the public key;
   before, it was a `.tar.gz`. `tools/zenodo.py` still takes a deposit with a
   `.tar.gz`, as older drafts have.
-- The release script (`tools/release.py`) makes the tag with
-  nicolasvaughan@proton.me, the address of the signing key, as the
-  tagger's, so that GitHub shows the tag as verified; the commits keep
-  their own address.
+- The release script (`tools/release.py`) makes the tag with the primary
+  address of the signing key, nivaca@fastmail.com, as the tagger's, so that
+  GitHub shows the tag as verified; the commits keep their own address. The
+  published key keeps nicolasvaughan@proton.me as a second identity, so
+  that older tags still verify.
+- `tests/test_visual.py` compares again with Inkscape's drawing of each
+  SVG, the one its baseline was measured with: `tools/visual.py` took
+  rsvg-convert first, once it was installed, and rsvg-convert 2.63 ignores
+  the `width` and `height` of a `<symbol>`, so three drawings seemed worse.
+  With only rsvg-convert, the comparison is skipped.
 
 ## 0.5.2 — 2026-12-01
 
@@ -35,7 +41,7 @@ source packages, ZIPs and RPMs, are on
   carries no signature of mine. `tools/release.py --installers` is gone,
   and the workflow that builds them, run only by hand, keeps them as
   artifacts and no longer adds them to a release.
-- Spanish: «línea de comandos», not «línea de órdenes», for the command
+- Spanish: “línea de comandos”, not “línea de órdenes”, for the command
   line, in the interface and the documentation.
 
 ## 0.5.1 (2026-12-01)

@@ -4,7 +4,7 @@ Los cambios de py-svg2tikz. Las versiones, con sus ruedas, paquetes
 fuente, ZIP y RPM, están en
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.5.3 — 2026-12-17
 
 - La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que
   Qt 6.5 y posteriores necesitan (un Ubuntu 22.04 recién instalado no
@@ -19,10 +19,16 @@ fuente, ZIP y RPM, están en
   manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
   era un `.tar.gz`. `tools/zenodo.py` sigue aceptando un depósito con
   `.tar.gz`, como los borradores de antes.
-- El guion de publicación (`tools/release.py`) pone la etiqueta con
-  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
+- El guion de publicación (`tools/release.py`) pone la etiqueta con la
+  dirección principal de la clave de firma, nivaca@fastmail.com, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits
-  conservan la suya.
+  conservan la suya. La clave publicada guarda nicolasvaughan@proton.me como
+  segunda identidad, y así las etiquetas anteriores se siguen comprobando.
+- `tests/test_visual.py` vuelve a comparar con el dibujo de Inkscape de cada
+  SVG, con el que se midió su línea de base: `tools/visual.py` tomaba
+  primero rsvg-convert, desde que se instaló, y rsvg-convert 2.63 no
+  respeta el `width` ni el `height` de un `<symbol>`, así que tres dibujos
+  parecían peores. Si solo está rsvg-convert, la comparación se salta.
 
 ## 0.5.2 — 2026-12-01
 
@@ -30,11 +36,11 @@ fuente, ZIP y RPM, están en
   no se mantiene al día.
 - Los instaladores para Windows y macOS ya no se publican con las
   versiones. Quien necesite uno lo hace en ese sistema desde el código,
-  con `tools/bundle-installer.py` (véase «Instalación» en el README); no
+  con `tools/bundle-installer.py` (véase “Instalación” en el README); no
   lleva firma mía. `tools/release.py --installers` ya no existe, y el
   flujo que los construye, corrido solo a mano, los guarda como artefactos
   y ya no los añade a una versión.
-- En español, «línea de comandos» en lugar de «línea de órdenes», en la
+- En español, “línea de comandos” en lugar de “línea de órdenes”, en la
   interfaz y en la documentación.
 
 ## 0.5.1 (2026-12-01)
