@@ -1,4 +1,4 @@
-# py-svg2tikz 0.5.2: descripción
+# py-svg2tikz 0.5.3: descripción
 
 ## Análisis
 
@@ -6,7 +6,7 @@ py-svg2tikz convierte dibujos SVG en código TikZ para LaTeX. Es un programa de 
 Nicolas Vaughan en noviembre de 2026, profesor asociado de Literatura en la Facultad de Artes y Humanidades de la
 Universidad de los Andes.
 
-El requisito de partida fue una conversión «inteligente»: que el resultado se parezca al código que alguien
+El requisito de partida fue una conversión “inteligente”: que el resultado se parezca al código que alguien
 escribiría a mano. Eso se concretó en cuatro exigencias: reconocer figuras (un rectángulo debe salir como
 `rectangle`, un círculo como `circle`); juntar en estilos con nombre las opciones repetidas; poner el texto como
 texto de LaTeX y no como contornos; y convertir degradados, marcadores, recortes y elementos reutilizados. A eso se
@@ -26,7 +26,7 @@ La versión 0.4.0 convierte lo que antes solo se avisaba: patrones, máscaras, m
 texto sobre un trazado, texto fluido de Inkscape, sombras y desenfoques. Añade las capas de Inkscape como
 diapositivas de Beamer, deformaciones que no son afines (perspectiva, onda, abombado), una ventana en la que se
 acerca el dibujo, se elige con un clic el elemento que se convierte y se edita el código, y comprobaciones visuales
-hechas por las pruebas mismas. Se distribuye también como AppImage, y trae un guion que hace instaladores para Windows y macOS.
+hechas por las pruebas mismas. Se distribuye también como AppImage (desde la 0.5.3, con las bibliotecas de X11 que Qt pide y muchos sistemas no traen), y trae un guion que hace instaladores para Windows y macOS.
 
 La versión 0.5.0 va también al revés, de TikZ a SVG (`py-tikz2svg`), con sus propios conjuntos de ajustes y una
 ventana donde el código se edita junto a su SVG.
@@ -34,7 +34,7 @@ ventana donde el código se edita junto a su SVG.
 Otras condiciones: funcionar solo con la biblioteca estándar de Python (fontTools es opcional, para dibujar las
 letras como contornos), leer SVG y SVGZ, convertir muchos archivos de una vez, y poder comprobar el resultado
 compilándolo. Ya existía svg2tikz, de xyz2tex, pero funciona como extensión de Inkscape y depende de su biblioteca;
-de ahí también el nombre, py-svg2tikz, pues «svg2tikz» está ocupado en PyPI.
+de ahí también el nombre, py-svg2tikz, pues “svg2tikz” está ocupado en PyPI.
 
 ## Diseño
 

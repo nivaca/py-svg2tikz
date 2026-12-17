@@ -7,7 +7,7 @@ circles, arcs, nodes and named styles, not only curves. Nicolas Vaughan
 made it in November 2026. There was already a converter, svg2tikz, which
 works as an extension of Inkscape; I wanted one that stood on its own,
 with nothing but Python, and that understood the drawing a little more.
-Here I explain how it was made, in twenty-three stages.
+Here I explain how it was made, in twenty-four stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. It runs with Python's standard library only; fontTools (MIT) is
@@ -578,11 +578,39 @@ and the installer made so carries no signature of mine. The option
 workflow that added them to a release; the workflow stays, run by hand on
 a branch, only to check that they still build.
 
-23. «Línea de comandos»
+23. “Línea de comandos”
 -----------------------
 
-In Spanish, the command line is now «línea de comandos» everywhere, in the
-interface and in the documentation, never «línea de órdenes».
+In Spanish, the command line is now “línea de comandos” everywhere, in the
+interface and in the documentation, never “línea de órdenes”.
+
+24. The AppImage on a new Ubuntu
+--------------------------------
+
+In 0.5.3 the AppImage learnt to open its window on systems that lack some
+small libraries of X11. Since 6.5, the plugin of Qt for X11 needs
+`libxcb-cursor` and seven others, which many systems do not install; a new
+Ubuntu 22.04 has none of them, and there the AppImage ended at once with
+"no Qt platform plugin could be initialized". I found it when another of
+my programs, py-words, failed the test of the catalog of AppImages, and
+then tried this one in the same container. The AppImage now carries those
+libraries, from Debian 10 (built for glibc 2.28), each package pinned by
+its SHA-256 sum and with its copyright notice, and a few lines at the end
+of the `sitecustomize.py` of its Python load each one, before Qt starts,
+only when the system lacks it. `libxkbcommon-x11` works only with the
+`libxkbcommon` of its own version, so the two come together, or both from
+the system.
+
+The visual test of stage 16 had begun to fail at the same time, with
+three drawings much worse than their baseline. The code had not changed:
+the drawing it compares with had. `tools/visual.py` took rsvg-convert
+before Inkscape, and rsvg-convert was installed here only later; it
+ignores the `width` and `height` of a `<symbol>`, so its circles in
+`symbol_and_use.svg` came out five times too big. The baseline was
+measured with Inkscape, and with Inkscape the three drawings give its very
+numbers, so Inkscape is again the reference, and with only rsvg-convert
+the comparison is skipped. The Zenodo deposit now holds the source as a
+`.zip`, and the tag is signed with the primary address of the key.
 
 Testing
 -------
