@@ -6,6 +6,11 @@ source packages, ZIPs and RPMs, are on
 
 ## Unreleased
 
+- The Zenodo deposit holds the source of the tag as a `.zip`
+  (`py-svg2tikz-VERSION-source.zip`, made by `git archive`, manuals
+  included), with its signature, a signed `SHA256SUMS` and the public key;
+  before, it was a `.tar.gz`. `tools/zenodo.py` still takes a deposit with a
+  `.tar.gz`, as older drafts have.
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep
