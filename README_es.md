@@ -11,7 +11,7 @@ un `rectangle`, un círculo un `circle`, un arco un `arc`, el texto un
 
 Soy Nicolas Vaughan (<nicolasvaughan@proton.me>) y lo escribí en 2026. Es
 software libre, bajo la Licencia Pública General de GNU, versión 3 o
-posterior (véase «Licencia»).
+posterior (véase “Licencia”).
 
 [Nicolas Vaughan](https://artehum.uniandes.edu.co/profesores/nicolas-vaughan/)
 es profesor asociado de Literatura en la Facultad de Artes y Humanidades
@@ -239,7 +239,7 @@ fontconfig, y `--check` una instalación de LaTeX.
 Cada versión está en las publicaciones de
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): la rueda, el
 paquete fuente, un ZIP del código, el RPM, la AppImage y los dos
-manuales, todos firmados (véase «Firmas»).
+manuales, todos firmados (véase “Firmas”).
 
 Uso
 ---
