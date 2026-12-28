@@ -20,10 +20,8 @@ fuente, ZIP y RPM, están en
   era un `.tar.gz`. `tools/zenodo.py` sigue aceptando un depósito con
   `.tar.gz`, como los borradores de antes.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con la
-  dirección principal de la clave de firma, nivaca@fastmail.com, como la de
-  quien etiqueta, para que GitHub la muestre como verificada; los commits
-  conservan la suya. La clave publicada guarda nicolasvaughan@proton.me como
-  segunda identidad, y así las etiquetas anteriores se siguen comprobando.
+  dirección de la clave de firma como la de quien etiqueta, para que GitHub
+  la muestre como verificada.
 - `tests/test_visual.py` vuelve a comparar con el dibujo de Inkscape de cada
   SVG, con el que se midió su línea de base: `tools/visual.py` tomaba
   primero rsvg-convert, desde que se instaló, y rsvg-convert 2.63 no

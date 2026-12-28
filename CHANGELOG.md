@@ -20,11 +20,8 @@ source packages, ZIPs and RPMs, are on
   included), with its signature, a signed `SHA256SUMS` and the public key;
   before, it was a `.tar.gz`. `tools/zenodo.py` still takes a deposit with a
   `.tar.gz`, as older drafts have.
-- The release script (`tools/release.py`) makes the tag with the primary
-  address of the signing key, nivaca@fastmail.com, as the tagger's, so that
-  GitHub shows the tag as verified; the commits keep their own address. The
-  published key keeps nicolasvaughan@proton.me as a second identity, so
-  that older tags still verify.
+- The release script (`tools/release.py`) makes the tag with the address of
+  the signing key as the tagger's, so that GitHub shows the tag as verified.
 - `tests/test_visual.py` compares again with Inkscape's drawing of each
   SVG, the one its baseline was measured with: `tools/visual.py` took
   rsvg-convert first, once it was installed, and rsvg-convert 2.63 ignores
