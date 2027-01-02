@@ -4,8 +4,12 @@ All notable changes to py-svg2tikz. The releases, with their wheels,
 source packages, ZIPs and RPMs, are on
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Unreleased
+## 0.5.4 — 2027-01-01
 
+- The documentation was revised, in English and in Spanish: plainer wording,
+  no contractions, and curly quotes in the Spanish.
+- The help of the command line and the messages of the program have no
+  contractions either.
 - `pyproject.toml` takes uv_build 0.14 too (`<0.15`, was `<0.14`): Fedora
   Rawhide has uv-build 0.14.0, and an RPM build there found nothing to
   build with; 0.14.0 makes the same wheel and source package as 0.13.
@@ -134,7 +138,7 @@ source packages, ZIPs and RPMs, are on
 - Shadows and blurs are drawn (`--filters approximate`, the default):
   `feDropShadow`, and the chain of offset, blur and flood that Inkscape
   writes, become a shadow under the shape; a plain `feGaussianBlur`, the
-  shape blurred. TikZ doesn't blur, so a blur is made of layers of growing
+  shape blurred. TikZ does not blur, so a blur is made of layers of growing
   outline whose opacities follow a Gaussian's tail. Other filters are left
   out, with a warning (`--filters ignore` leaves out all).
 - Inkscape's flowed text (`flowRoot`) becomes a node as wide as its region
@@ -143,7 +147,7 @@ source packages, ZIPs and RPMs, are on
 - Beamer overlays (`--overlays accumulate` or `single`): each Inkscape
   layer, from the bottom one, is shown from slide k on, or on slide k only
   (`\only<k->`); a layer named like `Arrows <3->` keeps its own slides. The
-  picture keeps the size of all its layers, so it doesn't move from slide
+  picture keeps the size of all its layers, so it does not move from slide
   to slide.
 - The window: the two drawings zoom with the wheel (or +, - and 0), move
   when dragged and fit again with a double click; a click on the SVG
@@ -179,8 +183,8 @@ source packages, ZIPs and RPMs, are on
   curves (it checked only the last point it merged); Ramer–Douglas–Peucker
   could drop the spikes of a closed shape; shapes with holes made by the
   direction of their parts (the nonzero rule) lost them when recognised as
-  `circle` or `rectangle`; a single path that crosses itself (a star)
-  didn't get `even odd rule`.
+  `circle` or `rectangle`; a single path that crosses itself (a star) did
+  not get `even odd rule`.
 - Greek letters and symbols such as ×, ±, ≤, ° are written as LaTeX
   commands, for any engine (`--unicode keep` leaves them).
 - `examples/`: fourteen SVG drawings, from simple to intricate, with a
@@ -225,7 +229,7 @@ source packages, ZIPs and RPMs, are on
 - Gradients whose stops differ in opacity are no longer drawn opaque: the
   opacities become a PGF fading (library `fadings`), fitted to the shape
   with the same stops and angle as the shading.
-- The test of the release signing skips itself where gpg can't make keys
+- The test of the release signing skips itself where gpg cannot make keys
   (as on Copr's builders).
 
 ## 0.1.0 (2026-11-30)
@@ -251,7 +255,7 @@ The first version.
   `--clipboard`, `--id`, `--width`, `--height`, units and origins.
 - Faster on large files (CSS rules indexed, path data read in one pass,
   styles factored in one pass), exact bounding boxes of curves and arcs,
-  exact gradients where the box of a shape can't hold them,
+  exact gradients where the box of a shape cannot hold them,
   `--precision auto`, arc angles with the decimals they need.
 - `-j` (files in parallel), `-d` without overwriting inputs of the same
   name, a configuration file, `--picture-options`; `Options.validate()`

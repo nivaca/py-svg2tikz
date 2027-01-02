@@ -4,8 +4,12 @@ Los cambios de py-svg2tikz. Las versiones, con sus ruedas, paquetes
 fuente, ZIP y RPM, están en
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases).
 
-## Sin publicar
+## 0.5.4 — 2027-01-01
 
+- La documentación, revisada en español y en inglés: redacción más llana, y
+  comillas “ ” en español.
+- En la interfaz en español, el aviso sobre el nombre de un conjunto de
+  opciones usa también “ ”.
 - `pyproject.toml` acepta también uv_build 0.14 (`<0.15`, antes `<0.14`):
   Fedora Rawhide tiene uv-build 0.14.0, y un RPM construido allí no tenía
   con qué construirse; 0.14.0 hace la misma rueda y el mismo paquete

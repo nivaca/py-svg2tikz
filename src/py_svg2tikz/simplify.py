@@ -503,7 +503,7 @@ def _dedupe(points, eps):
 
 
 def _tangent(pts, i, step, reach):
-    """The unit tangent at point I looking along STEP, from a point REACH away (noise doesn't turn it)."""
+    """The unit tangent at point I looking along STEP, from a point REACH away (noise does not turn it)."""
     here = pts[i]
     j = i + step
     reach = max(reach, 1e-12)

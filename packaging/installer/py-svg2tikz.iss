@@ -89,7 +89,7 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 english.Comment=Convert SVG drawings into TikZ code for LaTeX
 spanish.Comment=Convertir dibujos SVG en código TikZ para LaTeX
 english.TaskOpenWith=Offer py-svg2tikz in "Open with" for SVG files
-spanish.TaskOpenWith=Ofrecer py-svg2tikz en «Abrir con» para los archivos SVG
+spanish.TaskOpenWith=Ofrecer py-svg2tikz en “Abrir con” para los archivos SVG
 english.TaskPath=Add the command py-svg2tikz to PATH (for the command line)
 spanish.TaskPath=Añadir la orden py-svg2tikz al PATH (para la línea de comandos)
 english.GroupOther=Other tasks:
@@ -115,7 +115,7 @@ Name: "{autoprograms}\py-svg2tikz"; Filename: "{app}\python\pythonw.exe"; Parame
 Name: "{autodesktop}\py-svg2tikz"; Filename: "{app}\python\pythonw.exe"; Parameters: "-s ""{app}\py-svg2tikz-gui.pyw"""; WorkingDir: "{%USERPROFILE}"; IconFilename: "{app}\py-svg2tikz.ico"; Comment: "{cm:Comment}"; Tasks: desktopicon
 
 [Registry]
-; «Abrir con»: un tipo de archivo propio (sin quitarle a nadie su programa
+; “Abrir con”: un tipo de archivo propio (sin quitarle a nadie su programa
 ; predeterminado), con el nombre y el ícono de py-svg2tikz
 Root: HKA; Subkey: "Software\Classes\{#ProgId}"; ValueType: string; ValueData: "{cm:SvgFile}"; Flags: uninsdeletekey; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\{#ProgId}\DefaultIcon"; ValueType: string; ValueData: "{app}\py-svg2tikz.ico"; Tasks: openwith

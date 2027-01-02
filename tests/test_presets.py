@@ -70,7 +70,7 @@ def test_a_preset_takes_the_place_of_the_saved_defaults(drawing, capsys):
 
 def test_bad_uses(drawing, capsys):
     assert main(["--delete-preset", "compact"]) == 2
-    assert "can't be deleted" in capsys.readouterr().err
+    assert "cannot be deleted" in capsys.readouterr().err
     assert main([drawing, "--preset", "nothing"]) == 2
     assert "no preset called" in capsys.readouterr().err
     assert main(["--save-preset", "bad/name"]) == 2

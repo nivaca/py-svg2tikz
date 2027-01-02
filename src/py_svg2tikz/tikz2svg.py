@@ -7,7 +7,7 @@ transparencias, patrones y matemáticas incluidos.
 
 La entrada puede ser un documento entero, un tikzpicture suelto o solo órdenes de TikZ: lo que no es un documento se
 envuelve en uno de la clase standalone, con las bibliotecas y los paquetes que el código nombra (también en
-comentarios, como el «% Needs:» que escribe py-svg2tikz), más las de siempre y las pedidas. Cada dibujo de la entrada
+comentarios, como el “% Needs:” que escribe py-svg2tikz), más las de siempre y las pedidas. Cada dibujo de la entrada
 da un SVG.
 
 Las opciones se guardan como las de la otra dirección: valores propios en la tabla [tikz2svg] del archivo de
@@ -298,7 +298,7 @@ def delete_preset(name: str) -> Path:
         raise ValueError(f"there is no TikZ-to-SVG preset called {name!r}")
     p, builtin = known[name]
     if builtin:
-        raise ValueError(f"{name!r} comes with the program and can't be deleted")
+        raise ValueError(f"{name!r} comes with the program and cannot be deleted")
     p.unlink()
     return p
 
@@ -323,7 +323,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--zoom", type=float, help="scale of the SVG (default 1)")
     p.add_argument("--precision", type=int, metavar="N", help="decimals of the coordinates (0: automatic)")
     p.add_argument("--no-optimize", dest="optimize", action="store_false", default=None,
-                   help="don't make the SVG shorter")
+                   help="do not make the SVG shorter")
     p.add_argument("--libraries", metavar="LIST", help="TikZ libraries to load besides the usual ones")
     p.add_argument("--preamble", metavar="FILE", help="a file of preamble lines (\\usepackage...) to add")
     p.add_argument("--title", help="the SVG's title")

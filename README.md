@@ -4,10 +4,10 @@ py-svg2tikz
 *(Español: [README_es.md](README_es.md))*
 
 py-svg2tikz converts SVG drawings into TikZ code for LaTeX. It is a
-command-line program, with a window too (`py-svg2tikz-gui`), and it tries
-to write the code a person would write by hand, not a heap of Bézier curves: a rectangle in the SVG becomes a
-`rectangle`, a circle a `circle`, an arc an `arc`, text a `\node`, and
-options that repeat become named styles.
+command-line program, with a window too (`py-svg2tikz-gui`), and it tries to
+write the code a person would write by hand, not a heap of Bézier curves: a
+rectangle in the SVG becomes a `rectangle`, a circle a `circle`, an arc an
+`arc`, text a `\node`, and options that repeat become named styles.
 
 I am Nicolas Vaughan (<nicolasvaughan@proton.me>), and I wrote it in 2026.
 It is free software, under the GNU General Public License, version 3 or
@@ -91,11 +91,11 @@ What it converts
   wide as its frame, where LaTeX breaks the lines.
 * **Gradients.** Linear and radial gradients become PGF shadings, declared
   once, with the stops in their places and the angle of the gradient. When
-  the box of a shape can't hold its gradient exactly (a radial gradient off
+  the box of a shape cannot hold its gradient exactly (a radial gradient off
   its centre, a gradient in user units at an angle), the shape clips a
   rectangle with the gradient's own proportions, which is shaded instead.
-  Stops of different opacity become a PGF fading, so what lies behind
-  shows through.
+  Stops of different opacity become a PGF fading, so what lies behind shows
+  through.
 * **Patterns.** A pattern fill becomes a TikZ pattern (`patterns.meta`)
   whose tile is the pattern's own content, converted like the rest, with
   its size, its transform and where its first tile starts.
@@ -181,7 +181,7 @@ echo '\draw (0,0) circle (1);' | py-tikz2svg - > circle.svg
 ```
 
 The input may be a whole document, a `tikzpicture`, or just TikZ commands;
-what isn't a document goes into one of the class `standalone`, with the
+what is not a document goes into one of the class `standalone`, with the
 libraries and packages the code names (also in the `% Needs:` comment that
 py-svg2tikz writes). Each picture gives an SVG (`NAME-1.svg`,
 `NAME-2.svg`...). The options: `--engine lualatex|pdflatex|xelatex`,
@@ -191,29 +191,27 @@ py-svg2tikz writes). Each picture gives an SVG (`NAME-1.svg`,
 `--save-defaults` (a `[tikz2svg]` table of the configuration file). In the
 window, the direction is chosen at the left end of the toolbar (**SVG →
 TikZ** or **TikZ → SVG**; Ctrl+T switches, and a `.tex` file opened or
-dropped sets it): the same window then shows the code, editable, beside
-the SVG, which follows the edits.
+dropped sets it): the same window then shows the code, editable, beside the
+SVG, which follows the edits.
 
 Installation
 ------------
 
 The command line needs Python 3.14 or later and nothing else: it uses only
-the standard library; the window needs PySide6. `--text path` also needs [fontTools](https://github.com/fonttools/fonttools)
-and fontconfig's `fc-match`, and `--check` a LaTeX installation.
+the standard library; the window needs PySide6. `--text path` also needs
+[fontTools](https://github.com/fonttools/fonttools) and fontconfig's
+`fc-match`, and `--check` a LaTeX installation.
 
 * **Fedora** (44 or later), from Copr:
 
-  ```bash
-  sudo dnf copr enable nivaca/py-svg2tikz
-  sudo dnf install py-svg2tikz
-  ```
+  ```bash sudo dnf copr enable nivaca/py-svg2tikz sudo dnf install
+  py-svg2tikz ```
 
 * **From PyPI**, with [pipx](https://pipx.pypa.io/) or uv:
 
-  ```bash
-  pipx install py-svg2tikz            # or: uv tool install py-svg2tikz
-  pipx install "py-svg2tikz[text]"    # with fontTools, for --text path
-  ```
+  ```bash pipx install py-svg2tikz            # or: uv tool install
+  py-svg2tikz pipx install "py-svg2tikz[text]"    # with fontTools, for
+  --text path ```
 
 * **An AppImage** for Linux, with its own Python, the window and
   fontTools: download `py-svg2tikz-VERSION-x86_64.AppImage` from the
@@ -227,11 +225,9 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
   an internet connection (the script downloads the Python it puts inside),
   and on Windows also [Inno Setup](https://jrsoftware.org/isinfo.php):
 
-  ```bash
-  git clone https://github.com/nivaca/py-svg2tikz.git
-  cd py-svg2tikz
-  uv run python tools/bundle-installer.py --system windows   # or: --system macos
-  ```
+  ```bash git clone https://github.com/nivaca/py-svg2tikz.git cd py-svg2tikz
+  uv run python tools/bundle-installer.py --system windows   # or: --system
+  macos ```
 
   It leaves in `build/installers/` either
   `py-svg2tikz-VERSION-windows-x64-setup.exe` (no administrator rights
@@ -243,11 +239,8 @@ and fontconfig's `fc-match`, and `--check` a LaTeX installation.
 
 * **From the source**, with [uv](https://docs.astral.sh/uv/):
 
-  ```bash
-  git clone https://github.com/nivaca/py-svg2tikz.git
-  cd py-svg2tikz
-  uv run py-svg2tikz drawing.svg
-  ```
+  ```bash git clone https://github.com/nivaca/py-svg2tikz.git cd py-svg2tikz
+  uv run py-svg2tikz drawing.svg ```
 
 Every version is in the releases on
 [GitHub](https://github.com/nivaca/py-svg2tikz/releases): the wheel, the
@@ -293,12 +286,11 @@ them all):
   `--no-scale-text`, `--id ID` (only that element).
 * **Shapes and styles**: `--simplify LEVEL`, `--simplify-tolerance`,
   `--corner-angle`, `--despeckle`, `--no-fit-curves`, `--no-merge-paths`,
-  `--no-shapes`,
-  `--tolerance`, `--no-styles`, `--style-threshold N`, `--no-hoist`,
-  `--colors smart|inline`, `--gradients shade|flat|ignore`, `--markers
-  auto|arrows|shapes|ignore`, `--patterns tile|flat`, `--masks fade|ignore`,
-  `--filters approximate|ignore`, `--no-pics`, `--overlays
-  none|accumulate|single` (Inkscape layers as Beamer slides).
+  `--no-shapes`, `--tolerance`, `--no-styles`, `--style-threshold N`,
+  `--no-hoist`, `--colors smart|inline`, `--gradients shade|flat|ignore`,
+  `--markers auto|arrows|shapes|ignore`, `--patterns tile|flat`,
+  `--masks fade|ignore`, `--filters approximate|ignore`, `--no-pics`,
+  `--overlays none|accumulate|single` (Inkscape layers as Beamer slides).
 * **Colours**: `--color-model HTML|rgb|RGB|cmyk|gray`, `--color-filter
   none|grayscale|sepia|invert|monochrome`, `--brightness`, `--contrast`,
   `--saturation`, `--hue DEGREES`, `--replace-color FROM=TO` (every colour
@@ -311,10 +303,11 @@ them all):
   times the height high, L times the width long) and `--bulge F` (the
   middle swollen; negative, pinched).
 * **Text**: `--unicode latex|keep` (Greek letters and symbols as LaTeX
-  commands, or as they are), `--text node|path|ignore`, `--texmode math|escape|raw`,
-  `--texmode-attribute NAME` (an attribute, such as `data-texmode`, that
-  sets the mode of an element and what it holds), `--subsup text|math`,
-  `--font-size exact|latex|none`, `--no-font-family`.
+  commands, or as they are), `--text node|path|ignore`,
+  `--texmode math|escape|raw`, `--texmode-attribute NAME` (an attribute,
+  such as `data-texmode`, that sets the mode of an element and what it
+  holds), `--subsup text|math`, `--font-size exact|latex|none`,
+  `--no-font-family`.
 * **Images**: `--images include|ignore`, `--image-dir DIR`.
 
 With `-d`, inputs of the same name (the icons of a theme, in folders of
@@ -371,17 +364,16 @@ code, warnings = convert(svg_bytes, Options(simplify="medium"))
 
 ### Simplifying
 
-`--simplify` makes the code shorter at the cost of a small difference in
-the drawing; nothing moves much farther than a tolerance that grows with
-the level, as a part of the drawing's diagonal. Within it, the program
-turns nearly straight curves into lines and straightens nearly
-axis-aligned ones; fits a few Bézier curves to the smooth stretches of a
-path (dense polylines from tracing, data or a hand, and chains of curves:
-Schneider's method), keeping the corners, which it tells from noise and
-from smooth crests; reduces the polylines that aren't smooth
-(Ramer–Douglas–Peucker) and puts the corners of polygons where their
-fitted sides cross; merges consecutive commands that draw alike and drops
-exact repeats; and removes specks.
+`--simplify` makes the code shorter at the cost of a small difference in the
+drawing; nothing moves much farther than a tolerance that grows with the
+level, as a part of the drawing's diagonal. Within it, the program turns
+nearly straight curves into lines and straightens nearly axis-aligned ones;
+fits a few Bézier curves to the smooth stretches of a path (dense polylines
+from tracing, data or a hand, and chains of curves: Schneider's method),
+keeping the corners, which it tells from noise and from smooth crests;
+reduces the polylines that are not smooth (Ramer–Douglas–Peucker) and puts
+the corners of polygons where their fitted sides cross; merges consecutive
+commands that draw alike and drops exact repeats; and removes specks.
 
 | Level | Tolerance | What it does |
 |---|---|---|

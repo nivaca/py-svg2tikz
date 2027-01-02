@@ -41,7 +41,7 @@
   </text>
   <text>
     <en>A preset's name has letters, digits, spaces, '.', '_' or '-'.</en>
-    <tr>El nombre de un conjunto lleva letras, dígitos, espacios, «.», «_» o «-».</tr>
+    <tr>El nombre de un conjunto lleva letras, dígitos, espacios, “.”, “_” o “-”.</tr>
   </text>
   <text>
     <en>A setting is wrong: {error}</en>
@@ -256,7 +256,7 @@
     <tr>Dibujar la vista previa</tr>
   </text>
   <text>
-    <en>drawing the PDF of the preview, when Qt can't</en>
+    <en>drawing the PDF of the preview, when Qt cannot</en>
     <tr>dibujar el PDF de la vista previa, cuando Qt no puede</tr>
   </text>
   <text>
@@ -264,7 +264,7 @@
     <tr>dibujar el SVG</tr>
   </text>
   <text>
-    <en>drawing the SVG, when rsvg-convert isn't there</en>
+    <en>drawing the SVG, when rsvg-convert is not there</en>
     <tr>dibujar el SVG, cuando no está rsvg-convert</tr>
   </text>
   <text>

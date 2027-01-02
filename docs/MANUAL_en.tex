@@ -1,4 +1,4 @@
-\newcommand*{\version}{0.5.3}
+\newcommand*{\version}{0.5.4}
 
 \documentclass[12pt,
               article,
@@ -129,7 +129,7 @@ uses it needs TikZ and, when there are arrows, two of its libraries:
 \texttt{standalone}, which can be compiled on its own, into a PDF of the
 size of the drawing. \opt{check} compiles the result (with
 \texttt{lualatex}, or with the engine given, as in \opt{check pdflatex})
-and says whether it worked, with \LaTeX's first error if it didn't:
+and says whether it worked, with \LaTeX's first error if it did not:
 \begin{verbatim}
 py-svg2tikz drawing.svg -s -o drawing.tex --check
 \end{verbatim}
@@ -253,7 +253,7 @@ Linear and radial gradients become PGF shadings, declared once before the
 picture. PGF fits a shading to the bounding box of the path it fills;
 \prog{} places the stops and the angle of the gradient in that box, so
 the result is exact for the gradients given in the units of the box,
-which is the usual case. When the box can't hold the gradient (a radial
+which is the usual case. When the box cannot hold the gradient (a radial
 gradient off the centre of its shape, or a gradient given in user units
 at an angle on a box that is not square), the path clips a rectangle with
 the gradient's own proportions, which is shaded instead
@@ -357,7 +357,7 @@ Of SVG's filters, those that make a shadow or a blur are drawn:
 \verb|feDropShadow|, and the chain Inkscape writes for its drop shadows
 (a flood, a blur, an offset, and the shape again on top), become a shadow
 under the shape, in its colour and opacity; a Gaussian blur alone becomes
-the shape blurred. TikZ doesn't blur; the program draws each shape as
+the shape blurred. TikZ does not blur; the program draws each shape as
 several layers of growing outline, from wide and faint to narrow and
 dense, whose opacities are those of the tail of a Gaussian, in a
 \verb|transparency group| (figure~\ref{fig:filters}). It is an
@@ -443,7 +443,7 @@ command line (\texttt{py-svg2tikz-gui drawing.svg}).
   outside program was found (LuaLaTeX, pdfLaTeX, XeLaTeX, pdftoppm,
   rsvg-convert, Inkscape, fc-match), in grey, and lets another be chosen;
   \menu{Look again} searches once more. A window opened from the desktop's
-  menu doesn't get the PATH of a terminal, which the shell's configuration
+  menu does not get the PATH of a terminal, which the shell's configuration
   makes (TeX Live in \texttt{/opt/texlive} is often added there), so the
   window adds the usual folders of TeX Live at once and asks each shell
   installed for its PATH. The paths chosen go to a \texttt{[programs]}
@@ -470,7 +470,7 @@ own unit. Lines keep their widths in points.
   coordinates. By default (\texttt{auto}) they depend on the size of the
   drawing: as many as keep the rounding within 1/2000 of it (three for a
   drawing of 10\,cm, two for one of 30\,cm). The angles of arcs get as
-  many decimals as their radius needs, so that their ends don't move.
+  many decimals as their radius needs, so that their ends do not move.
 \item[\opt{scale}, \opt{width}, \opt{height}] a scale factor, or the width
   or height the drawing must have (\texttt{8cm}, \texttt{50mm},
   \texttt{3in}); with both, it fits in both. \opt{no-scale-lines} and
@@ -534,7 +534,7 @@ SVG transform list (\opt{transform}, as \texttt{"matrix(1 0 0.3 1 0
 0)"}), in that order, around the centre of its canvas. They are applied
 before shapes are recognised: a mirrored or turned circle is still a
 \verb|circle|, a stretched one becomes an \verb|ellipse|, and a rectangle
-turned by any angle but a right one becomes a polygon. TikZ can't mirror
+turned by any angle but a right one becomes a polygon. TikZ cannot mirror
 letters: mirrored text is set to read forward, at its mirrored place
 (\opt{text path} mirrors the letters too, as outlines).
 Figure~\ref{fig:transformed} shows a drawing turned, mirrored and in
@@ -552,7 +552,7 @@ circle.
 \VerbatimInput[lastline=8]{manual/cmyk.tikz}
 
 \index{distortions}\index{perspective}\index{wave}\index{bulge}%
-The transformations above keep straight lines straight. Three more don't,
+The transformations above keep straight lines straight. Three more do not,
 and come after them: \opt{perspective} \textit{F} narrows the top edge of
 the canvas by the part \textit{F} (from 0 to 0.95; a negative value
 narrows the bottom edge), as a drawing on the floor seen from in front;
@@ -564,7 +564,7 @@ the centre and nothing at the edge of the ellipse that fits in the
 canvas. Each segment is cut into short pieces (at most a fortieth of the
 canvas's diagonal); the ends of each piece go through the distortion, and
 its control points through its derivative, so the curves keep their
-tangents and don't break at the joins (figure~\ref{fig:distortions}).
+tangents and do not break at the joins (figure~\ref{fig:distortions}).
 Perspective keeps lines straight, and leaves them as lines; the others
 turn them into curves, so circles and rectangles are no longer recognised.
 Text is moved and turned with the drawing, but its letters are not
@@ -600,7 +600,7 @@ every slide, the second from the second slide on, and so on
 own slide only (\verb|\only<2>|). A layer whose name ends in Beamer's
 slides between angle brackets, as \texttt{Arrows <3->}, keeps those. The
 picture is given the box of all its layers (\verb|\useasboundingbox|), so
-it doesn't move from one slide to the next. In a frame:
+it does not move from one slide to the next. In a frame:
 
 \begin{Verbatim}
 \begin{frame}{How it works}
@@ -635,7 +635,7 @@ nothing moves much farther than that. Within it, the program:
   where its curves sum it up;
 \item \index{merging}joins consecutive commands that draw alike into one,
   and leaves out exact repeats (never with transparency or arrow tips, and
-  fills only if they don't touch);
+  fills only if they do not touch);
 \item \index{specks}removes specks smaller than \opt{despeckle}.
 \end{itemize}
 The levels:
@@ -715,7 +715,7 @@ font that has them. \opt{subsup math} writes superscripts and subscripts as math
 \index{outlines}\index{fonttools@fontTools}%
 \opt{text path} draws the letters as filled outlines, with the font that
 fontconfig finds for the family of the text, so the drawing looks the
-same whatever the fonts of the document; the text can't be edited any
+same whatever the fonts of the document; the text cannot be edited any
 more. It needs fontTools and \texttt{fc-match}; without them, the text
 stays as nodes, with a warning. \opt{text ignore} leaves text out.
 
@@ -739,7 +739,7 @@ echo '\draw (0,0) circle (1);' | py-tikz2svg - > circle.svg
 \end{Verbatim}
 
 The input may be a whole document, a \verb|tikzpicture| or just TikZ
-commands. What isn't a document goes into one of the class
+commands. What is not a document goes into one of the class
 \texttt{standalone}, with the libraries and packages the code names (in
 comments too, as the \verb|% Needs:| line py-svg2tikz writes), the usual
 libraries, and those of \opt{libraries} and \opt{preamble}. Each picture
@@ -811,8 +811,8 @@ no-comments = true
 picture-options = "font=\\small"
 \end{verbatim}
 The options of the command line go before those of the file.
-\opt{no-config} reads no file. A key that isn't an option, or a value that
-it can't take, stops the program with a message that says which.
+\opt{no-config} reads no file. A key that is not an option, or a value that
+it cannot take, stops the program with a message that says which.
 
 \index{reset}%
 \opt{reset-defaults} forgets the saved defaults, keeping the window's own
@@ -828,7 +828,7 @@ the window back, without touching the file.
 A preset is a named set of options, kept as a file of the same kind in
 \nolinkurl{~/.config/py-svg2tikz/presets/}, whose first comment line says
 what it is for. A preset takes the place of the saved defaults; options
-it doesn't name keep their usual values. Several are applied in order,
+it does not name keep their usual values. Several are applied in order,
 and the command line goes above them all:
 \begin{verbatim}
 py-svg2tikz --save-preset slides --unit mm --simplify low
@@ -842,7 +842,7 @@ values (where the output goes, and \opt{jobs} or \opt{check}, are not
 kept). \opt{preset} also takes the path of a \texttt{.toml} file, which
 makes a preset easy to share.
 
-Five presets come with the program, and can't be deleted (a preset of
+Five presets come with the program, and cannot be deleted (a preset of
 yours with the same name goes before one of them):
 \begin{description}
 \item[compact] paths simplified (\opt{simplify medium}), two decimals, no
@@ -883,7 +883,7 @@ code, warnings = convert(svg_bytes, options)
 \label{sec:limits}
 
 \index{warnings}\index{limits}%
-What can't be converted is said in a warning, on the standard error
+What cannot be converted is said in a warning, on the standard error
 (\texttt{-q} silences them), and the program draws what it can:
 \begin{itemize}
 \item filters other than shadows and blurs (turbulence, lighting,
@@ -901,7 +901,7 @@ What can't be converted is said in a warning, on the standard error
 \section{Troubleshooting}
 
 \begin{description}
-\item[The document doesn't compile] compile the drawing alone with
+\item[The document does not compile] compile the drawing alone with
   \opt{check}: if it works, the document lacks a package or a library
   (see the comment \texttt{\% Needs:} at the top of the output). With
   \opt{texmode raw}, the text must be correct \LaTeX.

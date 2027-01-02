@@ -24,11 +24,10 @@ taken on PyPI by the converter of xyz2tex, so the program is py-svg2tikz,
 like my other programs. As for libraries, there are good ones for reading
 SVG (lxml, svgelements, Inkscape's own inkex), but each of them is one more
 thing to package for Fedora and to keep up to date, and the parts of SVG a
-converter needs are not so many: the XML, the path data, the transforms,
-the colours and a little CSS. I chose to write those parts with the
-standard library, and to leave fontTools as the only optional dependency,
-for the one task where it really can't be avoided, reading the shapes of
-letters.
+converter needs are not so many: the XML, the path data, the transforms, the
+colours and a little CSS. I chose to write those parts with the standard
+library, and to leave fontTools as the only optional dependency, for the one
+task where it really cannot be avoided, reading the shapes of letters.
 
 The program has three layers. `document.py` walks the SVG tree, resolves
 each element's style and transform, and fills an intermediate model
@@ -80,11 +79,10 @@ counted as a difference.
 ---------------------------
 
 Styles come from presentation attributes, the `style` attribute and
-`<style>` sheets. I wrote a small CSS reader for what SVG files really
-use: type, class and id selectors, descendant and child combinators,
-specificity and `!important`; @-rules are skipped, and selectors it
-doesn't understand are reported. Inheritance follows SVG's list of
-inherited properties.
+`<style>` sheets. I wrote a small CSS reader for what SVG files really use:
+type, class and id selectors, descendant and child combinators, specificity
+and `!important`; @-rules are skipped, and selectors it does not understand
+are reported. Inheritance follows SVG's list of inherited properties.
 
 The writer works in two passes. First each object becomes a command with
 its options, and only the options that differ from TikZ's defaults are
@@ -182,16 +180,16 @@ line with those of before: they were the same.
 
 Precision came next. The bounding boxes were measured on sampled points,
 which always fall a little short of a curve's extremes; they are now exact
-(where the derivative of a curve is zero, and the extreme angles of an
-arc). That matters for the radii of recognised ellipses, for cropping and
-for gradients. Gradients that the box of their shape can't hold, a radial
-one off the centre or one in user units at an angle on a wide box, were
-drawn approximately, with a warning; now the shape clips a rectangle with
-the gradient's own proportions, which is shaded instead, and the
-comparison with Inkscape showed every case right. The number of decimals
-became automatic by default, from the size of the drawing (the rounding
-within 1/2000 of it), and the angles of arcs get as many decimals as their
-radius needs, so that the end of an arc doesn't move.
+(where the derivative of a curve is zero, and the extreme angles of an arc).
+That matters for the radii of recognised ellipses, for cropping and for
+gradients. Gradients that the box of their shape cannot hold, a radial one
+off the centre or one in user units at an angle on a wide box, were drawn
+approximately, with a warning; now the shape clips a rectangle with the
+gradient's own proportions, which is shaded instead, and the comparison with
+Inkscape showed every case right. The number of decimals became automatic by
+default, from the size of the drawing (the rounding within 1/2000 of it),
+and the angles of arcs get as many decimals as their radius needs, so that
+the end of an arc does not move.
 
 The flexibility came from use. Converting the icons with `-d` gave only
 782 files from 2,000: icons of the same name in folders of each size
@@ -204,18 +202,18 @@ picture, and, for use from Python, `Options` checks its values and
 9. The manuals
 --------------
 
-The user manuals, in English and in Spanish, follow the template of my
-other manuals, for pdfLaTeX, with its preamble in `docs/mypreamble.tex`,
-shared by both. Since a manual of this program is itself LaTeX, its
-examples could be real: `tools/manual_examples.py` converts each SVG of
-`docs/manual/` and writes its TikZ, which the manual prints as code and
-draws with `\input`, beside the picture of the same SVG drawn by Inkscape.
-The table of the levels of simplification is made the same way. A test
-checks that the examples are those the program gives now, so the manual
-can't fall behind the program. Writing the examples found two small
-things: a CSS class named `node` can't name a TikZ style (it is one of
-TikZ's own keys), and `draw=black` was written in `\filldraw` where black
-is already TikZ's colour.
+The user manuals, in English and in Spanish, follow the template of my other
+manuals, for pdfLaTeX, with its preamble in `docs/mypreamble.tex`, shared by
+both. Since a manual of this program is itself LaTeX, its examples could be
+real: `tools/manual_examples.py` converts each SVG of `docs/manual/` and
+writes its TikZ, which the manual prints as code and draws with `\input`,
+beside the picture of the same SVG drawn by Inkscape. The table of the
+levels of simplification is made the same way. A test checks that the
+examples are those the program gives now, so the manual cannot fall behind
+the program. Writing the examples found two small things: a CSS class named
+`node` cannot name a TikZ style (it is one of TikZ's own keys), and
+`draw=black` was written in `\filldraw` where black is already TikZ's
+colour.
 
 10. The drawing, not the canvas
 -------------------------------
@@ -234,7 +232,7 @@ colours, made into a fading. Drawn over black lines, every case matched
 Inkscape, the clipped ones too.
 
 The release itself taught one more thing. Copr's builders have gpg but
-can't make keys, and the test of the release signing, which makes a key of
+cannot make keys, and the test of the release signing, which makes a key of
 its own, stopped the build there; the test now skips itself where that
 happens, and the package was built again as 0.1.0-2.
 
@@ -242,15 +240,15 @@ happens, and the package was built again as 0.1.0-2.
 ------------
 
 The last stage was a window, `py-svg2tikz-gui`, made with PySide6, which
-stays optional: the command line still needs nothing but Python. I wanted
-it simple, a place to try the settings on a drawing and see what they do.
-Its settings are the options of the command line, and it doesn't
-interpret them by itself: it writes the arguments that the values stand
-for and reads them with the command line's own parser, so the window and
-the command can't understand an option in two ways. Its defaults are kept
-in the same configuration file, with a `[gui]` table for what belongs only
-to the window (the language, the LaTeX engine, the recent files), which
-the command line now skips.
+stays optional: the command line still needs nothing but Python. I wanted it
+simple, a place to try the settings on a drawing and see what they do. Its
+settings are the options of the command line, and it does not interpret them
+by itself: it writes the arguments that the values stand for and reads them
+with the command line's own parser, so the window and the command cannot
+understand an option in two ways. Its defaults are kept in the same
+configuration file, with a `[gui]` table for what belongs only to the window
+(the language, the LaTeX engine, the recent files), which the command line
+now skips.
 
 The window shows the SVG and its TikZ side by side, the second drawn by
 LaTeX. The first picture of the window showed a problem with the other
@@ -275,86 +273,84 @@ than 0.1.1, which had not been released.
 12. Colours and transformations
 -------------------------------
 
-Then I wanted more control over the result: its colours and its shape.
-Every colour of the drawing (fills, strokes, gradient stops, text and
-arrow tips) now passes through one transformation on its way out: colours
-replaced first, then hue, saturation, brightness and contrast, then a
-filter (grayscale, sepia, invert, monochrome). It had to come before the
-writer decides anything from a colour: black is TikZ's default and is
-left out of a `\draw`, but after `invert` black is white and must be
-written. The colours can also be written in another model, `rgb`, `RGB`,
-`cmyk` or `gray` besides `HTML`, for `\definecolor`, for the colours
-written inline (with xcolor's colour expressions, which I compiled first
-to see that they give the colours they should) and for the shadings,
-which PGF makes in CMYK and in grey too.
+Then I wanted more control over the result: its colours and its shape. Every
+colour of the drawing (fills, strokes, gradient stops, text and arrow tips)
+now passes through one transformation on its way out: colours replaced
+first, then hue, saturation, brightness and contrast, then a filter
+(greyscale, sepia, invert, monochrome). It had to come before the writer
+decides anything from a colour: black is TikZ's default and is left out of a
+`\draw`, but after `invert` black is white and must be written. The colours
+can also be written in another model, `rgb`, `RGB`, `cmyk` or `gray` besides
+`HTML`, for `\definecolor`, for the colours written inline (with xcolor's
+colour expressions, which I compiled first to see that they give the colours
+they should) and for the shadings, which PGF makes in CMYK and in grey too.
 
-The transformations of the whole drawing (mirror, rotation, skews,
-stretches and any SVG transform list) are one more matrix at the root, in
-the SVG's pixels and around the centre of its canvas, so they reach every
-coordinate before shapes are recognised: a turned circle is still a
-`circle`, and a stretched one an `ellipse`. The first picture of a drawing
-mirrored and turned showed its text upside down: its angle was taken from
-the mirrored baseline, which runs backwards. TikZ can't mirror letters, so
-mirrored text is now set to read forward, along the turned baseline, with
-the ends of its anchor swapped. The same picture showed a needless
-warning: a round radial gradient was said to be turned, although a turned
-circle is the same circle. Distortions that are not affine (perspective,
-waves) were left out on purpose: they would turn every shape into Bézier
-curves, against what the program is for.
+The transformations of the whole drawing (mirror, rotation, skews, stretches
+and any SVG transform list) are one more matrix at the root, in the SVG's
+pixels and around the centre of its canvas, so they reach every coordinate
+before shapes are recognised: a turned circle is still a `circle`, and a
+stretched one an `ellipse`. The first picture of a drawing mirrored and
+turned showed its text upside down: its angle was taken from the mirrored
+baseline, which runs backwards. TikZ cannot mirror letters, so mirrored text
+is now set to read forward, along the turned baseline, with the ends of its
+anchor swapped. The same picture showed a needless warning: a round radial
+gradient was said to be turned, although a turned circle is the same circle.
+Distortions that are not affine (perspective, waves) were left out on
+purpose: they would turn every shape into Bézier curves, against what the
+program is for.
 
 13. Presets, and going back
 ---------------------------
 
-With so many options, I wanted to keep sets of them under a name, and to
-go back to the usual values at once. A preset is a file of the same kind
-as the configuration file, in a folder beside it; it is read by the same
-code, with the same checks, so a key that isn't an option, or a value it
-can't take, is refused with its name. The one decision was how a preset
-meets the saved defaults. Mixing them would make the result depend on
-what happened to be saved, so a preset takes their place: options it
-doesn't name keep their usual values, several presets go on top of each
-other in order, and the command line goes above them all. The window
-behaves the same way, so a preset gives the same result in both.
-`--save-preset` keeps what differs from the usual values, but not where
-the output goes or how the program runs (`--jobs`, `--check`), which
-belong to one use and not to a way of converting. Five presets come with
-the program and can't be deleted. Going back has two meanings, and both
-are there: the window's **Back to the usual values** resets its settings
-and leaves the file alone, and `--reset-defaults` (or **Forget my saved
-defaults**) empties the file of its options, keeping the window's own
-table.
+With so many options, I wanted to keep sets of them under a name, and to go
+back to the usual values at once. A preset is a file of the same kind as the
+configuration file, in a folder beside it; it is read by the same code, with
+the same checks, so a key that is not an option, or a value it cannot take,
+is refused with its name. The one decision was how a preset meets the saved
+defaults. Mixing them would make the result depend on what happened to be
+saved, so a preset takes their place: options it does not name keep their
+usual values, several presets go on top of each other in order, and the
+command line goes above them all. The window behaves the same way, so a
+preset gives the same result in both. `--save-preset` keeps what differs
+from the usual values, but not where the output goes or how the program runs
+(`--jobs`, `--check`), which belong to one use and not to a way of
+converting. Five presets come with the program and cannot be deleted. Going
+back has two meanings, and both are there: the window's **Back to the usual
+values** resets its settings and leaves the file alone, and
+`--reset-defaults` (or **Forget my saved defaults**) empties the file of its
+options, keeping the window's own table.
 
 14. A gallery of hard drawings
 ------------------------------
 
 I wanted examples that show what the program can do, and that are hard
-enough to find what it can't. `tools/make_examples.py` makes fourteen of
+enough to find what it cannot. `tools/make_examples.py` makes fourteen of
 them in `examples/`: arcs with every combination of flags, Bézier art with
 packed path data, a flowchart and a chart styled by CSS, transparency and
 clipping, symbols used many times, typography with mathematics and Greek,
-nested transforms and nested `<svg>`, compound paths, generative drawings
-(a spirograph of 2000 points, a fractal tree of a thousand lines, a Koch
-snowflake), a traced drawing with noise and dust, an Inkscape document and
-a drawing program's export. `tools/examples.py` writes the TikZ of each,
-draws each beside its SVG, and makes a gallery page in English and
-Spanish; the tests convert and compile them all.
+nested transforms and nested `<svg>`, compound paths, generative drawings (a
+spirograph of 2000 points, a fractal tree of a thousand lines, a Koch
+snowflake), a traced drawing with noise and dust, an Inkscape document and a
+drawing program's export. `tools/examples.py` writes the TikZ of each, draws
+each beside its SVG, and makes a gallery page in English and Spanish; the
+tests convert and compile them all.
 
 Drawing them side by side found four faults. A ring whose hole comes from
 the direction of its parts (the nonzero rule) lost the hole: recognised as
-`circle`s, both parts ran the same way. A small LaTeX test settled which
-way TikZ's primitives run (`circle` counter-clockwise, `rectangle` from
-lower left to upper right clockwise), and where the direction matters a
-rectangle is now written with its corners in the right order and a circle
-that runs the other way stays as arcs. A star drawn in one stroke with the
-even-odd rule was filled solid: the rule was written only for paths of
-several parts, and now also for one that crosses itself. Greek letters
-vanished, since LaTeX's usual fonts don't have them (and pdfLaTeX stops at
-them); they and a few symbols are now written as LaTeX commands, and
-`--unicode keep` leaves them. The fourth was an old one, found under the
-new simplification: the cleaning before shape recognition joined
-collinear lines checking only the last point it joined, so with a larger
-tolerance a gentle curve could become a straight line, step by step. It
-now checks every point the joined line replaces.
+`circle`s, both parts ran the same way. A small LaTeX test settled which way
+TikZ's primitives run (`circle` counter-clockwise, `rectangle` from lower
+left to upper right clockwise), and where the direction matters a rectangle
+is now written with its corners in the right order and a circle that runs
+the other way stays as arcs. A star drawn in one stroke with the even-odd
+rule was filled solid: the rule was written only for paths of several parts,
+and now also for one that crosses itself. Greek letters vanished, since
+LaTeX's usual fonts do not have them (and pdfLaTeX stops at them); they and
+a few symbols are now written as LaTeX commands, and `--unicode keep` leaves
+them. The fourth was an old one, found under the new simplification: the
+cleaning before shape recognition joined collinear lines checking only the
+last point it joined, so with a larger tolerance a gentle curve could become
+a straight line, step by step. It now checks every point the joined line
+replaces.
 
 15. Simplifying again
 ---------------------
@@ -387,14 +383,14 @@ traced square is a `rectangle` again, and a fitted curve that is nearly
 straight is a line.
 
 Consecutive commands that draw alike are now merged into one (never with
-transparency or arrows, and fills only if they don't touch), exact repeats
+transparency or arrows, and fills only if they do not touch), exact repeats
 are dropped, and specks are removed, with `--despeckle` to choose their
 size; `--simplify-tolerance`, `--corner-angle`, `--no-fit-curves` and
 `--no-merge-paths` adjust the rest, and the program says what it did. The
 first merging re-wrapped the growing path at each step, which took a heavy
 file from three seconds to twenty-four; it now wraps once, and keeps each
-merged command under twenty thousand characters, so that TeX's memory
-holds it.
+merged command under twenty thousand characters, so that TeX's memory holds
+it.
 
 16. Checking by sight, by machine
 --------------------------------
@@ -434,13 +430,12 @@ the tiles must move with it, or the tiles shift.
 
 Masks became fadings: the mask's content drawn in grey, the grey of each
 colour's luminance, on black. Two things went wrong before it worked. A
-scope fading did nothing when given to the scope itself; it must be set by
-a path inside the scope. And the fading picture, declared before the
-`tikzpicture` as shadings are, broke every document made with
-`standalone` and its option `tikz`, which makes a page of every
-`tikzpicture`, the hidden one of the fading included. It is now declared
-inside the picture, where `standalone` doesn't look, and kept out of the
-picture's bounding box.
+scope fading did nothing when given to the scope itself; it must be set by a
+path inside the scope. And the fading picture, declared before the
+`tikzpicture` as shadings are, broke every document made with `standalone`
+and its option `tikz`, which makes a page of every `tikzpicture`, the hidden
+one of the fading included. It is now declared inside the picture, where
+`standalone` does not look, and kept out of the picture's bounding box.
 
 Markers in the middle of paths, and markers on closed paths, are now drawn
 as shapes: the marker's content placed at each vertex and turned halfway
@@ -466,54 +461,54 @@ It is an approximation, and the manual says so.
 
 Then Beamer: with `--overlays`, each Inkscape layer goes in `\only<k->`,
 from the bottom layer up, or in the slides a layer's name gives between
-angle brackets; the picture keeps the box of all its layers, so it doesn't
+angle brackets; the picture keeps the box of all its layers, so it does not
 jump from slide to slide.
 
 18. The window, and distortions
 -------------------------------
 
-The previews of the window became views that zoom and move. A click on
-the SVG now converts only the element there: the reader remembers, for
-each thing it draws, the innermost element with an id that drew it, and
-`pick.py` finds the topmost shape under the pointer with the program's own
-geometry, inside its fill or near its stroke. The element chosen is a
-setting like the others, so the command line's `--id` does the work, but
-it is never saved with the defaults. The code can be edited, with the
-preview following the edits, and a whole folder can be converted at once.
-The first test of the folder never ended either: the message at its end
-waited for a click on a screen that the tests don't have.
+The previews of the window became views that zoom and move. A click on the
+SVG now converts only the element there: the reader remembers, for each
+thing it draws, the innermost element with an id that drew it, and `pick.py`
+finds the topmost shape under the pointer with the program's own geometry,
+inside its fill or near its stroke. The element chosen is a setting like the
+others, so the command line's `--id` does the work, but it is never saved
+with the defaults. The code can be edited, with the preview following the
+edits, and a whole folder can be converted at once. The first test of the
+folder never ended either: the message at its end waited for a click on a
+screen that the tests do not have.
 
 Last came the distortions that are not affine: perspective, a wave and a
-bulge. An affine transform takes Béziers to Béziers; these don't, so each
+bulge. An affine transform takes Béziers to Béziers; these do not, so each
 segment is cut into short pieces whose ends go through the distortion and
 whose control points go through its derivative, which keeps the tangents.
-Perspective is a homography and keeps lines straight, so lines stay
-lines. My first bulge, a power of the distance to the centre, had an
-infinite derivative at the centre, and the grid near it folded; the one
-used now magnifies the centre by a finite amount, grows everywhere, and
-meets the untouched outside with the same slope.
+Perspective is a homography and keeps lines straight, so lines stay lines.
+My first bulge, a power of the distance to the centre, had an infinite
+derivative at the centre, and the grid near it folded; the one used now
+magnifies the centre by a finite amount, grows everywhere, and meets the
+untouched outside with the same slope.
 
 19. An AppImage and installers
 ------------------------------
 
-Until now the program reached Fedora through Copr and everyone else
-through Python. I took the AppImage maker of py-redact and the installers
-of py-slowdown, and fitted them to this program. The AppImage carries a
-Python of its own with the program, PySide6 and fontTools in the versions
-of `uv.lock`, without the parts of Qt the window doesn't use; with no
+Until now the program reached Fedora through Copr and everyone else through
+Python. I took the AppImage maker of py-redact and the installers of
+py-slowdown, and fitted them to this program. The AppImage carries a Python
+of its own with the program, PySide6 and fontTools in the versions of
+`uv.lock`, without the parts of Qt the window does not use; with no
 arguments, or one SVG, it opens the window, and with others it is the
-command line, so one file serves both. Before it is published, the
-release script runs it with an empty home folder, as a user with nothing
-installed would.
+command line, so one file serves both. Before it is published, the release
+script runs it with an empty home folder, as a user with nothing installed
+would.
 
 The installers for Windows (made with Inno Setup) and macOS (a disk image
-with the application) can only be built on those systems, so GitHub
-built them after each tag. Each was installed there, asked for its
-version, made to convert a drawing, and removed; then `tools/release.py
---installers` downloaded them, signed them with my key, checked the
-signatures with only the published key, and added them to both releases.
-They are not signed by Microsoft or Apple, which needs certificates I
-don't have. This changed twice afterwards (stage 22).
+with the application) can only be built on those systems, so GitHub built
+them after each tag. Each was installed there, asked for its version, made
+to convert a drawing, and removed; then `tools/release.py --installers`
+downloaded them, signed them with my key, checked the signatures with only
+the published key, and added them to both releases. They are not signed by
+Microsoft or Apple, which needs certificates I do not have. This changed
+twice afterwards (stage 22).
 
 20. Finding LaTeX
 -----------------
@@ -537,17 +532,17 @@ application, when Python ended, and Qt fell; it is now deleted in the test.
 
 Trying the window, I found several things to mend. The arrow of the
 showcase, an Inkscape dart, came out as a `Latex` tip, which it only
-resembles; now a tip is used only where it has the marker's very shape,
-and every other marker is drawn exactly. The gray colour model left blue
-and purple behind, because xcolor's base colours were written by name and
-never passed through the model. Narrowing the settings panel hid its
-buttons, a new preset left the SVG's drawing empty, and the groups of
-settings now open and close. Opening them left gaps, but only sometimes,
-and never in the tests: they ran with PySide6 from PyPI, while the program
-I use runs with Fedora's, on a real screen. With that, the gaps came at
-once. The rows that moved their labels above their fields when the panel
-was narrow made each group's height depend on its width, and the scroll
-area measured the panel at another width than the one it had.
+resembles; now a tip is used only where it has the marker's very shape, and
+every other marker is drawn exactly. The grey colour model left blue and
+purple behind, because xcolor's base colours were written by name and never
+passed through the model. Narrowing the settings panel hid its buttons, a
+new preset left the SVG's drawing empty, and the groups of settings now open
+and close. Opening them left gaps, but only sometimes, and never in the
+tests: they ran with PySide6 from PyPI, while the program I use runs with
+Fedora's, on a real screen. With that, the gaps came at once. The rows that
+moved their labels above their fields when the panel was narrow made each
+group's height depend on its width, and the scroll area measured the panel
+at another width than the one it had.
 
 Then the converse: TikZ to SVG. A parser of TikZ would have understood a
 part of it, since TikZ is a language, with macros and loops and computed
@@ -590,16 +585,15 @@ interface and in the documentation, never “línea de órdenes”.
 In 0.5.3 the AppImage learnt to open its window on systems that lack some
 small libraries of X11. Since 6.5, the plugin of Qt for X11 needs
 `libxcb-cursor` and seven others, which many systems do not install; a new
-Ubuntu 22.04 has none of them, and there the AppImage ended at once with
-"no Qt platform plugin could be initialized". I found it when another of
-my programs, py-words, failed the test of the catalog of AppImages, and
-then tried this one in the same container. The AppImage now carries those
-libraries, from Debian 10 (built for glibc 2.28), each package pinned by
-its SHA-256 sum and with its copyright notice, and a few lines at the end
-of the `sitecustomize.py` of its Python load each one, before Qt starts,
-only when the system lacks it. `libxkbcommon-x11` works only with the
-`libxkbcommon` of its own version, so the two come together, or both from
-the system.
+Ubuntu 22.04 has none of them, and there the AppImage ended at once with "no
+Qt platform plugin could be initialized". I found it when another of my
+programs, py-words, failed the test of the catalogue of AppImages, and then
+tried this one in the same container. The AppImage now carries those
+libraries, from Debian 10 (built for glibc 2.28), each package pinned by its
+SHA-256 sum and with its copyright notice, and a few lines at the end of the
+`sitecustomize.py` of its Python load each one, before Qt starts, only when
+the system lacks it. `libxkbcommon-x11` works only with the `libxkbcommon`
+of its own version, so the two come together, or both from the system.
 
 The visual test of stage 16 had begun to fail at the same time, with
 three drawings much worse than their baseline. The code had not changed:

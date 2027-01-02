@@ -11,7 +11,7 @@ uv.lock:
 
 * Windows: build/installers/py-svg2tikz-VERSIÓN-windows-x64-setup.exe, hecho con Inno Setup
   (packaging/installer/py-svg2tikz.iss): para el usuario (sin permisos de administrador) o para todos, con la
-  ventana en el menú Inicio, un ícono en el escritorio si se pide, py-svg2tikz en «Abrir con» de los .svg y
+  ventana en el menú Inicio, un ícono en el escritorio si se pide, py-svg2tikz en “Abrir con” de los .svg y
   los .svgz, la línea de comandos (py-svg2tikz.cmd) en el PATH y el desinstalador en Configuración >
   Aplicaciones. Necesita ISCC, es decir, Windows.
 * macOS: build/installers/py-svg2tikz-VERSIÓN-macos-ARQ.dmg (arm64 o x86_64; PySide6 trae ruedas universal2
@@ -117,7 +117,7 @@ set "PYTHONHOME="
 "%~dp0python\\python.exe" -s -m py_svg2tikz %*
 exit /b %ERRORLEVEL%
 """
-# ...y la ventana, que corre pythonw.exe (los accesos directos y «Abrir con»)
+# ...y la ventana, que corre pythonw.exe (los accesos directos y “Abrir con”)
 WINDOWS_GUI = """# py-svg2tikz, the window (run by pythonw.exe; see tools/bundle-installer.py)
 import sys
 

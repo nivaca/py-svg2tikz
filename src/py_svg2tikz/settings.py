@@ -19,7 +19,7 @@ def path() -> Path:
 
 
 def read(where: Path | None = None) -> dict:
-    """The whole file as a dict ({} if it isn't there or can't be read)."""
+    """The whole file as a dict ({} if it is not there or cannot be read)."""
     try:
         return tomllib.loads((where or path()).read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
@@ -154,13 +154,13 @@ def save_preset(name: str, options: dict, comment: str = "") -> Path:
 
 
 def delete_preset(name: str) -> Path:
-    """Deletes the user's preset NAME (built-in ones can't be deleted; raises ValueError)."""
+    """Deletes the user's preset NAME (built-in ones cannot be deleted; raises ValueError)."""
     known = presets()
     if name not in known:
         raise ValueError(f"there is no preset called {name!r}")
     p, builtin = known[name]
     if builtin:
-        raise ValueError(f"{name!r} comes with the program and can't be deleted")
+        raise ValueError(f"{name!r} comes with the program and cannot be deleted")
     p.unlink()
     return p
 

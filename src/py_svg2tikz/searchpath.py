@@ -30,7 +30,7 @@ def _current() -> list[str]:
 
 
 def add(folders) -> list[str]:
-    """FOLDERS that exist and aren't in PATH yet, added at its end; those added."""
+    """FOLDERS that exist and are not in PATH yet, added at its end; those added."""
     have = _current()
     seen = set(have)
     new = []

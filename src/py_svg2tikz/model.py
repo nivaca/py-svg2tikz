@@ -33,7 +33,7 @@ class Gradient:
     obb: bool = True  # en unidades de la caja del objeto (objectBoundingBox)
 
     def average(self) -> Color:
-        """A single colour for when a gradient can't be used (strokes, --gradients flat)."""
+        """A single colour for when a gradient cannot be used (strokes, --gradients flat)."""
         if not self.stops:
             return Color(0, 0, 0)
         if len(self.stops) == 1:
@@ -53,7 +53,7 @@ class Pattern:
     cm: tuple  # (a, b, c, d, e, f)
 
     def average(self):
-        """A single colour for when the pattern can't be drawn: the first fill or stroke of its content."""
+        """A single colour for when the pattern cannot be drawn: the first fill or stroke of its content."""
         for it in self.items:
             st = getattr(it, "style", None)
             for paint in (getattr(st, "fill", None), getattr(st, "stroke", None)):

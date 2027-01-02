@@ -68,8 +68,8 @@ Métodos tomados de trabajos publicados
   las notas de implementación de la especificación SVG 1.1 (W3C, apéndice
   F.6).
 - La unión de curvas (`--simplify medium` y más) ajusta una cúbica por
-  mínimos cuadrados, como en Philip J. Schneider, «An Algorithm for
-  Automatically Fitting Digitized Curves», *Graphics Gems* (1990).
+  mínimos cuadrados, como en Philip J. Schneider, “An Algorithm for
+  Automatically Fitting Digitized Curves”, *Graphics Gems* (1990).
 - La reducción de poligonales es el algoritmo de Ramer–Douglas–Peucker.
 - La perspectiva (`--perspective`) es la homografía que lleva las cuatro
   esquinas del lienzo a las de un trapecio, resuelta con los cuatro pares

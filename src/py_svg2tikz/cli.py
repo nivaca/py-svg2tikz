@@ -126,7 +126,7 @@ def parser() -> argparse.ArgumentParser:
     out.add_argument("--clipboard", action="store_true", help="also copy the result to the clipboard")
     out.add_argument("--check", nargs="?", const="lualatex", metavar="ENGINE",
                      help="compile the result to check it (lualatex by default, or pdflatex, xelatex)")
-    out.add_argument("-q", "--quiet", action="store_true", help="don't show warnings")
+    out.add_argument("-q", "--quiet", action="store_true", help="do not show warnings")
     out.add_argument("-j", "--jobs", type=int, default=0, metavar="N",
                      help="convert several files N at a time (default: as many as there are processors)")
     out.add_argument("--picture-options", metavar="OPTIONS", default="",
@@ -135,7 +135,7 @@ def parser() -> argparse.ArgumentParser:
     st = p.add_argument_group("settings and presets")
     st.add_argument("--config", metavar="FILE",
                     help=f"read default options from FILE (default: {CONFIG_HINT}, if it exists)")
-    st.add_argument("--no-config", action="store_true", help="don't read any configuration file")
+    st.add_argument("--no-config", action="store_true", help="do not read any configuration file")
     st.add_argument("--reset-defaults", action="store_true",
                     help="forget the saved defaults (the options in the configuration file; the window's own "
                          "settings stay)")
@@ -182,18 +182,18 @@ def parser() -> argparse.ArgumentParser:
                     help="remove specks smaller than LENGTH (0.2mm, 0.1%%): dust of traced drawings (by default "
                          "only with --simplify high or extreme)")
     sh.add_argument("--no-fit-curves", action="store_true",
-                    help="with --simplify, don't fit curves to dense lines and chains of curves")
+                    help="with --simplify, do not fit curves to dense lines and chains of curves")
     sh.add_argument("--no-merge-paths", action="store_true",
-                    help="with --simplify, don't join consecutive commands that draw alike")
+                    help="with --simplify, do not join consecutive commands that draw alike")
     sh.add_argument("--no-shapes", action="store_true",
-                    help="don't recognise rectangles, circles and ellipses: plain paths")
+                    help="do not recognise rectangles, circles and ellipses: plain paths")
     sh.add_argument("--tolerance", type=float, default=1e-3,
                     help="relative tolerance of shape recognition (default 0.001)")
-    sh.add_argument("--no-styles", action="store_true", help="don't turn repeated options into named styles")
+    sh.add_argument("--no-styles", action="store_true", help="do not turn repeated options into named styles")
     sh.add_argument("--style-threshold", type=int, default=3, metavar="N",
                     help="uses that make a named style (default 3)")
     sh.add_argument("--no-hoist", action="store_true",
-                    help="don't move the most common line width, cap, join and font to the picture")
+                    help="do not move the most common line width, cap, join and font to the picture")
     sh.add_argument("--colors", choices=("smart", "inline"), default="smart",
                     help="smart: xcolor names and \\definecolor (default); inline: rgb values in the options")
     sh.add_argument("--gradients", choices=("shade", "flat", "ignore"), default="shade",
@@ -267,7 +267,7 @@ def parser() -> argparse.ArgumentParser:
                     help="exact: \\fontsize (default); latex: the nearest size command (\\small, \\large...); "
                          "none: the document's size")
     tx.add_argument("--no-font-family", action="store_true",
-                    help="don't map font families to \\rmfamily, \\sffamily, \\ttfamily")
+                    help="do not map font families to \\rmfamily, \\sffamily, \\ttfamily")
 
     im = p.add_argument_group("images")
     im.add_argument("--images", choices=("include", "ignore"), default="include",
@@ -373,7 +373,7 @@ def code_only(text: str) -> str:
 
 
 def check(code: str, engine: str, standalone: bool, folder: Path | None = None) -> tuple[bool, str]:
-    """Compiles CODE (made into a standalone document if it isn't one). (ok, the first error)."""
+    """Compiles CODE (made into a standalone document if it is not one). (ok, the first error)."""
     from . import programs, searchpath
 
     # (también las carpetas de TeX Live que el PATH no tenga, y la ruta fijada en la configuración)
@@ -568,7 +568,7 @@ def main(argv=None) -> int:
     from . import settings
 
     argv = list(sys.argv[1:] if argv is None else argv)
-    # Al revés, de TikZ a SVG: con «tikz2svg» delante, o si todas las entradas son de LaTeX
+    # Al revés, de TikZ a SVG: con “tikz2svg” delante, o si todas las entradas son de LaTeX
     if argv[:1] == ["tikz2svg"]:
         from . import tikz2svg
 

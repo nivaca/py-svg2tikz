@@ -845,7 +845,7 @@ class Reader:
         return self.place_gradient(el, attr, stops, m, user_subpaths, which), alpha
 
     def place_gradient(self, el, attr, stops, m, user_subpaths, which):
-        """The Gradient in output space, or a single colour when it can't be one."""
+        """The Gradient in output space, or a single colour when it cannot be one."""
         if len(stops) == 1:
             return stops[0].color
         if which == "stroke" or self.o.gradients == "flat":

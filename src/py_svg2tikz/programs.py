@@ -22,9 +22,9 @@ PROGRAMS: dict[str, tuple[str, tuple[str, ...], str]] = {
     "lualatex": ("LuaLaTeX", ("lualatex",), N_("the preview of the TikZ, and --check")),
     "pdflatex": ("pdfLaTeX", ("pdflatex",), N_("the preview, with that engine")),
     "xelatex": ("XeLaTeX", ("xelatex",), N_("the preview, with that engine")),
-    "pdftoppm": ("pdftoppm (Poppler)", ("pdftoppm",), N_("drawing the PDF of the preview, when Qt can't")),
+    "pdftoppm": ("pdftoppm (Poppler)", ("pdftoppm",), N_("drawing the PDF of the preview, when Qt cannot")),
     "rsvg-convert": ("rsvg-convert (librsvg)", ("rsvg-convert",), N_("drawing the SVG")),
-    "inkscape": ("Inkscape", ("inkscape",), N_("drawing the SVG, when rsvg-convert isn't there")),
+    "inkscape": ("Inkscape", ("inkscape",), N_("drawing the SVG, when rsvg-convert is not there")),
     "fc-match": ("fc-match (fontconfig)", ("fc-match",), N_("finding fonts, for --text path")),
     "dvisvgm": ("dvisvgm", ("dvisvgm",), N_("TikZ to SVG")),
 }
@@ -83,7 +83,7 @@ def given_but_missing(ident: str) -> str:
 
 
 def missing(ident: str) -> str:
-    """What to say when IDENT can't be found."""
+    """What to say when IDENT cannot be found."""
     name = PROGRAMS[ident][0] if ident in PROGRAMS else ident
     bad = given_but_missing(ident)
     if bad:

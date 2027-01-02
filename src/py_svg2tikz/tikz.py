@@ -798,7 +798,7 @@ class Writer:
     def image_cmd(self, im: ImageItem) -> Cmd | None:
         self.has_nodes = True
         if self.fx.active:
-            self.warn("the colour settings don't change raster images")
+            self.warn("the colour settings do not change raster images")
         opts = ["anchor=south west"]
         extra = []
         if abs(im.rotation) > 0.005:
@@ -1066,7 +1066,7 @@ def mergeable(a: Cmd, b: Cmd) -> bool:
 
 
 def disjoint(a, b) -> bool:
-    """Whether two boxes don't touch (fills of one path that overlap could make holes)."""
+    """Whether two boxes do not touch (fills of one path that overlap could make holes)."""
     if a is None or b is None:
         return False
     return a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1]
