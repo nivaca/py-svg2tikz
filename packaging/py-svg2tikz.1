@@ -1,4 +1,4 @@
-.TH PY-SVG2TIKZ 1 "" "py-svg2tikz 0.5.3" "py-svg2tikz"
+.TH PY-SVG2TIKZ 1 "" "py-svg2tikz 0.5.4" "py-svg2tikz"
 .SH NAME
 py-svg2tikz \- convert SVG drawings into TikZ code for LaTeX
 .SH SYNOPSIS
@@ -46,7 +46,7 @@ also copy the result to the clipboard
 compile the result to check it (lualatex by default, or pdflatex, xelatex)
 .TP
 \fB\-q, \-\-quiet\fR
-don't show warnings
+do not show warnings
 .TP
 \fB\-j, \-\-jobs\fR N
 convert several files N at a time (default: as many as there are processors)
@@ -59,7 +59,7 @@ more options for the tikzpicture, e.g. 'scale=0.5, transform shape'
 read default options from FILE (default: ~/.config/py\-svg2tikz/config.toml, if it exists)
 .TP
 \fB\-\-no\-config\fR
-don't read any configuration file
+do not read any configuration file
 .TP
 \fB\-\-reset\-defaults\fR
 forget the saved defaults (the options in the configuration file; the window's own settings stay)
@@ -124,25 +124,25 @@ where the way turns more than this, \-\-simplify keeps a corner (default 35)
 remove specks smaller than LENGTH (0.2mm, 0.1%): dust of traced drawings (by default only with \-\-simplify high or extreme)
 .TP
 \fB\-\-no\-fit\-curves\fR
-with \-\-simplify, don't fit curves to dense lines and chains of curves
+with \-\-simplify, do not fit curves to dense lines and chains of curves
 .TP
 \fB\-\-no\-merge\-paths\fR
-with \-\-simplify, don't join consecutive commands that draw alike
+with \-\-simplify, do not join consecutive commands that draw alike
 .TP
 \fB\-\-no\-shapes\fR
-don't recognise rectangles, circles and ellipses: plain paths
+do not recognise rectangles, circles and ellipses: plain paths
 .TP
 \fB\-\-tolerance\fR TOLERANCE
 relative tolerance of shape recognition (default 0.001)
 .TP
 \fB\-\-no\-styles\fR
-don't turn repeated options into named styles
+do not turn repeated options into named styles
 .TP
 \fB\-\-style\-threshold\fR N
 uses that make a named style (default 3)
 .TP
 \fB\-\-no\-hoist\fR
-don't move the most common line width, cap, join and font to the picture
+do not move the most common line width, cap, join and font to the picture
 .TP
 \fB\-\-colors\fR {smart,inline}
 smart: xcolor names and \edefinecolor (default); inline: rgb values in the options
@@ -241,7 +241,7 @@ superscripts and subscripts as \etextsuperscript (default) or $^{...}$
 exact: \efontsize (default); latex: the nearest size command (\esmall, \elarge...); none: the document's size
 .TP
 \fB\-\-no\-font\-family\fR
-don't map font families to \ermfamily, \esffamily, \ettfamily
+do not map font families to \ermfamily, \esffamily, \ettfamily
 .SH IMAGES
 .TP
 \fB\-\-images\fR {include,ignore}

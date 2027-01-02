@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-svg2tikz
-Version:        0.5.3
+Version:        0.5.4
 Release:        1%{?dist}
 Summary:        Convert SVG drawings into clean TikZ code for LaTeX
 
@@ -87,6 +87,9 @@ export HOME="$PWD/check-home" QT_QPA_PLATFORM=offscreen
 %{_mandir}/man1/py-svg2tikz.1*
 
 %changelog
+* Fri Jan 01 2027 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.5.4-1
+- Documentation revised in English and Spanish
+
 * Thu Dec 17 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.5.3-1
 - Version 0.5.3: the AppImage carries the X11 libraries that Qt needs and
   many systems lack; the visual test compares with Inkscape again
