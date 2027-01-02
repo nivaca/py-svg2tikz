@@ -6,7 +6,7 @@ fuente, ZIP y RPM, están en
 
 ## 0.5.4 — 2027-01-01
 
-- La documentación, revisada en español y en inglés: redacción más llana, y
+- La documentación, revisada en español y en inglés: redacción más sucinta, y
   comillas “ ” en español.
 - En la interfaz en español, el aviso sobre el nombre de un conjunto de
   opciones usa también “ ”.
